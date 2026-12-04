@@ -1,0 +1,39 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+
+export type Query<T> = { data: T | undefined; error: string | null; reload: () => void };
+
+/** Reads from the chain, and again every few seconds while the page is visible. */
+export function useQuery<T>(key: string, load: () => Promise<T>, everyMs = 12_000): Query<T> {
+  const [state, setState] = useState<{ key: string; data?: T; error: string | null }>({ key, error: null });
+  const [tick, setTick] = useState(0);
+
+  useEffect(() => {
+    let live = true;
+    load().then(
+      (data) => live && setState({ key, data, error: null }),
+      (err: unknown) =>
+        live &&
+        setState((s) => ({
+          key,
+          data: s.key === key ? s.data : undefined,
+          error: err instanceof Error ? err.message : String(err),
+        })),
+    );
+    return () => {
+      live = false;
+    };
+    // `load` is rebuilt every render; `key` says when it really changed.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key, tick]);
+
+  useEffect(() => {
+    const timer = setInterval(() => document.visibilityState === "visible" && setTick((t) => t + 1), everyMs);
+    return () => clearInterval(timer);
+  }, [everyMs]);
+
+  const reload = useCallback(() => setTick((t) => t + 1), []);
+  const current = state.key === key;
+  return { data: current ? state.data : undefined, error: current ? state.error : null, reload };
+}

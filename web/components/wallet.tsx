@@ -1,0 +1,145 @@
+"use client";
+
+// The Adena browser extension signs every write. The app never sees a key.
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { CHAIN_ID, CHAIN_NAME, REALM_PATH, RPC_URL } from "@/lib/config";
+
+type AdenaReply = { status: "success" | "failure"; type: string; message: string; data?: Record<string, unknown> };
+type Adena = {
+  AddEstablish(name: string): Promise<AdenaReply>;
+  GetAccount(): Promise<AdenaReply>;
+  AddNetwork(network: { chainId: string; chainName: string; rpcUrl: string }): Promise<AdenaReply>;
+  SwitchNetwork(chainId: string): Promise<AdenaReply>;
+  DoContract(request: { messages: { type: string; value: Record<string, unknown> }[]; memo?: string }): Promise<AdenaReply>;
+  On?(event: "changedAccount" | "changedNetwork", handler: () => void): void;
+};
+
+declare global {
+  interface Window {
+    adena?: Adena;
+  }
+}
+
+export type WalletStatus = "checking" | "mobile" | "missing" | "disconnected" | "connected";
+
+type Wallet = {
+  status: WalletStatus;
+  address: string | null;
+  error: string | null;
+  connect: () => Promise<void>;
+  /** Asks Adena to sign and send one call to the Rubric realm. */
+  call: (func: string, args: string[], sendUgnot?: number) => Promise<void>;
+  /** Goes up after every successful call, so pages know to read again. */
+  version: number;
+};
+
+const WalletContext = createContext<Wallet | null>(null);
+
+export function useWallet(): Wallet {
+  const wallet = useContext(WalletContext);
+  if (!wallet) throw new Error("WalletProvider is missing");
+  return wallet;
+}
+
+function failure(reply: AdenaReply): Error {
+  const detail = reply.data?.log ?? reply.data?.error;
+  return new Error(typeof detail === "string" && detail ? `${reply.message} ${detail.slice(0, 300)}` : reply.message);
+}
+
+async function account(adena: Adena): Promise<string> {
+  let reply = await adena.GetAccount();
+  if (reply.status !== "success") throw failure(reply);
+  if (reply.data?.chainId !== CHAIN_ID) {
+    const switched = await adena.SwitchNetwork(CHAIN_ID);
+    if (switched.status !== "success" && switched.type === "UNADDED_NETWORK") {
+      const added = await adena.AddNetwork({ chainId: CHAIN_ID, chainName: CHAIN_NAME, rpcUrl: RPC_URL });
+      if (added.status !== "success") throw failure(added);
+      await adena.SwitchNetwork(CHAIN_ID);
+    }
+    reply = await adena.GetAccount();
+    if (reply.status !== "success" || reply.data?.chainId !== CHAIN_ID) {
+      throw new Error(`Switch Adena to ${CHAIN_NAME} (${CHAIN_ID}) and try again.`);
+    }
+  }
+  return String(reply.data.address);
+}
+
+const REMEMBER = "rubric:connected";
+const remember = (on: boolean) => {
+  try {
+    if (on) localStorage.setItem(REMEMBER, "1");
+    else localStorage.removeItem(REMEMBER);
+  } catch {
+    // storage is optional
+  }
+};
+
+export function WalletProvider({ children }: { children: ReactNode }) {
+  const [status, setStatus] = useState<WalletStatus>("checking");
+  const [address, setAddress] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [version, setVersion] = useState(0);
+
+  const connect = useCallback(async () => {
+    const adena = window.adena;
+    if (!adena) return;
+    setError(null);
+    try {
+      const reply = await adena.AddEstablish("Rubric");
+      if (reply.status !== "success" && reply.type !== "ALREADY_CONNECTED") throw failure(reply);
+      setAddress(await account(adena));
+      setStatus("connected");
+      remember(true);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
+    }
+  }, []);
+
+  useEffect(() => {
+    let tries = 0;
+    // Extensions inject window.adena shortly after the page loads.
+    const timer = setInterval(() => {
+      if (window.adena) {
+        clearInterval(timer);
+        setStatus("disconnected");
+        const refresh = () => void connect();
+        let wanted = false;
+        try {
+          wanted = localStorage.getItem(REMEMBER) === "1";
+        } catch {
+          // storage is optional
+        }
+        if (wanted) refresh();
+        window.adena.On?.("changedAccount", refresh);
+        window.adena.On?.("changedNetwork", refresh);
+      } else if (++tries > 10) {
+        clearInterval(timer);
+        setStatus(/Android|iPhone|iPad|iPod|Mobi/i.test(navigator.userAgent) ? "mobile" : "missing");
+      }
+    }, 150);
+    return () => clearInterval(timer);
+  }, [connect]);
+
+  const call = useCallback(async (func: string, args: string[], sendUgnot = 0) => {
+    const adena = window.adena;
+    if (!adena) throw new Error("Adena is not installed.");
+    const caller = await account(adena);
+    const reply = await adena.DoContract({
+      messages: [
+        {
+          type: "/vm.m_call",
+          value: { caller, send: sendUgnot ? `${sendUgnot}ugnot` : "", pkg_path: REALM_PATH, func, args },
+        },
+      ],
+      memo: "Rubric",
+    });
+    if (reply.status !== "success") throw failure(reply);
+    setVersion((v) => v + 1);
+  }, []);
+
+  const value = useMemo(
+    () => ({ status, address, error, connect, call, version }),
+    [status, address, error, connect, call, version],
+  );
+  return <WalletContext.Provider value={value}>{children}</WalletContext.Provider>;
+}

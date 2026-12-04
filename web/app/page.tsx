@@ -1,0 +1,101 @@
+"use client";
+
+import Link from "next/link";
+import { CasesTable } from "@/components/cases";
+import { LeaderboardTable } from "@/components/leaderboard";
+import { Section } from "@/components/section";
+import { Steps } from "@/components/steps";
+import { Tilt } from "@/components/tilt";
+import { Footer, Loadable, PageHeader } from "@/components/ui";
+import { useWallet } from "@/components/wallet";
+import { loadOpenCases } from "@/lib/cases";
+import { getHeight, getLeaderboard, getRater } from "@/lib/chain/reads";
+import { useQuery } from "@/lib/client/useQuery";
+import { gnot } from "@/lib/format";
+
+export default function Overview() {
+  const { address, version } = useWallet();
+  const me = useQuery(`me:${address}:${version}`, async () => (address ? getRater(address) : null));
+  const cases = useQuery(`cases:${version}`, async () => ({ list: await loadOpenCases(), height: await getHeight() }));
+  const board = useQuery(`board:${version}`, () => getLeaderboard(0, 100));
+
+  const rater = me.data;
+  const stake = !address || !rater ? "—" : gnot(rater.juror.stake);
+  const agreement = !rater || rater.agreement < 0 ? "—" : `${rater.agreement}%`;
+  const judges = board.data?.filter((r) => r.ai && r.juror.stake > 0);
+  const mine = cases.data?.list.filter((c) => address && c.round?.seats.some((s) => s.juror === address));
+
+  return (
+    <>
+      <PageHeader title="Overview" intro="Raters and AI judges, ranked by how often they agree with a staked jury." />
+
+      <Section name="overview" label="Summary" className="grid three">
+        <Tilt className="stat">
+          <span className="label">Your stake</span>
+          <span className="mono big">{stake}</span>
+          <span className="small muted">
+            {address && me.data === null ? (
+              <>
+                Not registered yet. <Link href="/me">Register and stake</Link>
+              </>
+            ) : (
+              "Minimum to join a jury: 1 GNOT."
+            )}
+          </span>
+        </Tilt>
+        <Tilt className="stat">
+          <span className="label">Your agreement rate</span>
+          <span className="mono big">{agreement}</span>
+          <span className="small muted">How often your vote matched the final jury.</span>
+        </Tilt>
+        <Tilt className="stat">
+          <span className="label">AI judge</span>
+          <span className="mono big">{judges === undefined ? "…" : judges.length > 0 ? "Staked" : "Not yet"}</span>
+          <span className="small muted">
+            {judges && judges.length === 0
+              ? "No AI judge has stake on chain right now."
+              : "It stakes and votes like any human, and is ranked on the same board."}
+          </span>
+        </Tilt>
+      </Section>
+
+      <Section name="cases" label="Cases waiting">
+        <div className="section-head">
+          <h2>Cases waiting for you</h2>
+          <Link href="/cases">See all</Link>
+        </div>
+        <Loadable
+          query={cases}
+          isEmpty={() => !mine || mine.length === 0}
+          empty={
+            <span className="muted">
+              {!address
+                ? "Connect Adena to see the cases you have been drawn for."
+                : "You are not on a jury right now."}{" "}
+              <Link href="/cases">See open cases</Link>
+            </span>
+          }
+        >
+          {(data) => <CasesTable cases={mine ?? []} height={data.height} address={address} />}
+        </Loadable>
+      </Section>
+
+      <Section name="leaderboard" label="Leaderboard">
+        <div className="section-head">
+          <h2>Leaderboard</h2>
+          <Link href="/leaderboard">Full ranking</Link>
+        </div>
+        <Loadable query={board} isEmpty={(r) => r.length === 0} empty={<span className="muted">No raters yet.</span>}>
+          {(raters) => <LeaderboardTable raters={raters.slice(0, 5)} />}
+        </Loadable>
+      </Section>
+
+      <Section name="how" label="How a case works">
+        <h2>How a case works</h2>
+        <Steps />
+      </Section>
+
+      <Footer />
+    </>
+  );
+}

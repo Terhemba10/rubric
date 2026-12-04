@@ -41,3 +41,7 @@ Thumbs.db
 # Old material from an earlier idea; not part of Rubric
 docs/archive/
 agent_unused/
+
+# Local preview config
+.claude/
+web/next-env.d.ts

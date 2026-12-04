@@ -1,32 +1,66 @@
+<img src="web/public/logo.svg" width="64" height="64" alt="Rubric logo">
+
 # Rubric
 
 [![gno test](https://github.com/Terhemba10/rubric/actions/workflows/gno-test.yml/badge.svg)](https://github.com/Terhemba10/rubric/actions/workflows/gno-test.yml)
+[![web](https://github.com/Terhemba10/rubric/actions/workflows/web.yml/badge.svg)](https://github.com/Terhemba10/rubric/actions/workflows/web.yml)
 
 **Kleros-style juries meet Sapien-style evaluator records, as a reusable Gno package, with an AI judge that has to earn its rank like every human.**
 
-> Status: work in progress for the Gnome Tavern hackathon. The jury package and the Rubric realm are written and tested; they are **not deployed yet**.
+> Status: work in progress for the Gnome Tavern hackathon. The jury package and the Rubric realm are **live on the Onyx testnet**; and there is a web app. The cloud AI judge and drawer job is written but not yet switched on.
 
 ## The problem
 
 People who evaluate AI (raters, annotators, AI trainers) cannot prove their quality: their track record is locked inside each platform. Rubric gives every evaluator, human or AI, a public, verifiable accuracy record, earned by agreeing with a staked jury on public calibration tasks.
 
-## Planned layout
+## Layout
 
 | Path | What it is |
 |---|---|
-| `jury/p/jury` | Reusable Gno package: cases, stake-weighted juror draw, commit-reveal voting, appeals, rewards and penalties |
-| `jury/r/rubric` | The Rubric app realm: tasks, evaluator registration and staking, records, leaderboard |
-| `judge/` | AI judge agent (TypeScript) that stakes, votes and is ranked like any human, and the drawer's key tools |
-| `web/` | Web app (Next.js + Adena), built last |
+| `jury/p/jury` | Reusable Gno package (`gno.land/p/nym-rubric001/jury/v1`): cases, stake-weighted juror draw, commit-reveal voting, appeals, rewards and penalties |
+| `jury/r/rubric` | The Rubric app realm (`gno.land/r/nym-rubric001/rubric/v1`): tasks, evaluator registration and staking, records, leaderboard |
+| `jury/examples/arbiter` | A small example realm built on the jury package (tested in CI, not deployed) |
+| `judge/` | Key tools for the AI judge and the drawer |
+| `web/` | Web app (Next.js + Adena) and the cloud job (`/api/tick`) that draws juries, settles cases and runs the AI judge |
 | `setup/hello` | Setup smoke test realm |
 
 ## Live
 
+- Rubric realm: <https://onyx.testnets.gno.land/r/nym-rubric001/rubric/v1>
+- Jury package: <https://onyx.testnets.gno.land/p/nym-rubric001/jury/v1>
+- Published code cannot be changed, so fixes will ship as `v2`. The published files leave out the tests, which are here in the repository.
 - Setup smoke test: <https://onyx.testnets.gno.land/r/g1sndpl8jj05c33lpm82p63vm3hfkvyu38565l6p/hello>
+
+## The web app
+
+It reads everything from the chain. Writes (register, stake, commit, reveal, withdraw) are signed by you in the Adena extension; the app never holds user keys. The commit salt is made and kept in your browser, with a download as backup: **without it you cannot reveal, and you lose part of your stake.** Phones can view everything but not vote.
+
+Run it locally (Node 24 or newer):
+
+```sh
+cd web
+npm ci
+npm run dev
+```
+
+## The cloud job
+
+`GET /api/tick` with `Authorization: Bearer $CRON_SECRET` runs one pass: advance cases whose phase has ended, draw waiting juries, and let the AI judge commit and reveal. `.github/workflows/tick.yml` calls it on a schedule. GitHub's scheduler is best effort and can be late by many minutes.
+
+| Where | Name | What |
+|---|---|---|
+| Vercel env | `CRON_SECRET` | any long random string |
+| Vercel env | `DRAWER_MNEMONIC` | the drawer's seed phrase (also seeds its secret chain) |
+| Vercel env | `JUDGE_MNEMONIC` | the AI judge's seed phrase |
+| Vercel env | `ANTHROPIC_API_KEY` | for the AI judge; `JUDGE_MODEL` is optional |
+| GitHub secret | `CRON_SECRET` | the same string |
+| GitHub variable | `TICK_URL` | `https://<app>/api/tick` |
+
+The AI judge asks the model about an A/B task once per case and votes that answer. (Asking in both orders is a planned addition.)
 
 ## Development
 
-Users need nothing but a browser and the Adena wallet. For contributors, tests run in GitHub Actions on every push (`.github/workflows/gno-test.yml`, Linux, gno v1.8.1 to match Onyx).
+Users need nothing but a browser and the Adena wallet. For contributors, tests run in GitHub Actions on every push (`.github/workflows/gno-test.yml`, Linux, gno v1.8.1 to match Onyx; `web.yml` for typecheck, lint, tests and a production build of the web app). Gas and storage figures are in [docs/gas.md](docs/gas.md).
 
 Optional local runner on Windows: the native Windows `gno` CLI cannot resolve imports, so `scripts/gno.sh` runs the official Linux build in Docker:
 
@@ -69,6 +103,8 @@ Other limits:
 - **Last revealer.** The last juror to reveal can see the pool and choose to reveal or not (and lose the penalty), which changes the pool for later draws.
 - **The majority is assumed right.** Rubric measures agreement with a staked jury, not truth. It does not stop off-chain collusion or bribery.
 - **Votes are only hidden until the count.** The task text is public, and a juror can tell others their vote off-chain.
+
+Test records visible on chain: the end-to-end run left raters named `e2e …` and two tasks in the category `e2e-test`.
 
 Test GNOT only. Unaudited code; a full security review is planned before 16 December.
 
