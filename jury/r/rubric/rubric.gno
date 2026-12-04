@@ -7,7 +7,7 @@
 // builds a public record by category.
 //
 // The jury logic (draws, commit-reveal, appeals, payouts) lives in the
-// reusable package gno.land/p/nym-rubric001/jury. This realm checks
+// reusable package gno.land/p/nym-rubric001/jury/v1. This realm checks
 // callers, moves the real coins, stores the task text and keeps
 // per-category records.
 //
@@ -19,11 +19,12 @@ import (
 	"chain/banker"
 	"chain/runtime"
 	"chain/runtime/unsafe"
+	"encoding/hex"
 	"strconv"
 
 	"gno.land/p/nt/avl/v0"
 	"gno.land/p/nt/ownable/v0"
-	"gno.land/p/nym-rubric001/jury"
+	"gno.land/p/nym-rubric001/jury/v1"
 )
 
 const denom = "ugnot"
@@ -42,7 +43,7 @@ const (
 	maxAnswer   = 900
 	maxRubric   = 400
 	maxCategory = 24
-	maxName     = 24
+	maxName     = 24 // also the limit for an AI rater's model label
 )
 
 // MaxTaskBytes bounds the total text of one task.
@@ -66,9 +67,11 @@ type task struct {
 // rater is the realm-side profile of a juror. Stakes and totals live in
 // the jury package; this holds the display data and category records.
 type rater struct {
-	name string
-	ai   bool
-	cats []*catRecord // small: one entry per category the rater has sat in
+	name  string
+	ai    bool
+	model string       // AI raters only, e.g. "Claude Sonnet"; may be empty
+	rank  string       // this rater's key in ranks
+	cats  []*catRecord // small: one entry per category the rater has sat in
 }
 
 // catRecord is a rater's settled results in one category.
@@ -79,21 +82,25 @@ type catRecord struct {
 	incoherent int
 	missed     int
 	neutral    int
+	abstained  int
 	won        int64
 	lost       int64
 }
 
 // publicDrawDelay is how long, in blocks (about 1 hour), only the owner or
-// the drawer may start a draw. After it, anyone may.
+// the drawer may start a draw, using the next draw secret. After it, anyone
+// may, without a secret.
 const publicDrawDelay int64 = 975
 
 var (
 	drawer address // may also start draws; "" means none
+	anchor string  // hex sha256 the next draw secret must hash to; "" means unset
 	owner  *ownable.Ownable
 	court  *jury.Court
 	tasks  *avl.Tree // caseKey(id) -> *task
 	raters *avl.Tree // address -> *rater
 	open   *avl.Tree // caseKey(id) -> true, for cases not yet final or cancelled
+	ranks  *avl.Tree // rankKey -> address, one per rater, best first
 )
 
 func init() {
@@ -106,13 +113,15 @@ func init() {
 	tasks = avl.NewTree()
 	raters = avl.NewTree()
 	open = avl.NewTree()
+	ranks = avl.NewTree()
 }
 
 // Config returns the jury rules used by this realm: 3 jurors (7 and 15 on
 // appeal), 1 GNOT minimum stake, 0.5 GNOT locked per seat, 20% of that
 // lost for a wrong or missing vote, phases of about 2 hours (commit), 2
-// hours (reveal) and 20 minutes (appeal window) at ~3.7-second blocks,
-// and at most 200 raters.
+// hours (reveal) and 20 minutes (appeal window) at ~3.7-second blocks, at
+// most 200 raters, stake changes that count in draws after about 10
+// minutes, and abstaining (which this realm allows only to AI judges).
 func Config() jury.Config {
 	cfg := jury.DefaultConfig()
 	cfg.CommitBlocks = 1950 // ~2 h
@@ -120,6 +129,8 @@ func Config() jury.Config {
 	cfg.AppealBlocks = 325  // ~20 min
 	cfg.DrawBlocks = 1950   // ~2 h for an appeal round to be drawn: the second hour is open to anyone
 	cfg.MaxJurors = 200
+	cfg.ActivationBlocks = 165 // ~10 min
+	cfg.AllowAbstain = true    // see Reveal: AI judges only
 	return cfg
 }
 
@@ -128,7 +139,8 @@ func Config() jury.Config {
 // Register joins the rater pool. Send the stake (at least 1 GNOT) with the
 // call. name is an optional display name (letters, digits, space, '_', '-',
 // '.'; up to 24 bytes). entropy is the hex sha256 of a secret you keep; it
-// is mixed into the randomness that draws juries.
+// is mixed into the randomness that draws juries. You can be drawn after
+// about 10 minutes.
 func Register(cur realm, name, entropy string) {
 	caller := cur.Previous().Address()
 	stake := receive(cur)
@@ -137,11 +149,13 @@ func Register(cur realm, name, entropy string) {
 	}
 	must(court.Join(caller, stake, entropy))
 	raters.Set(caller.String(), &rater{name: name})
+	setRank(caller)
 	assertSolvent()
 	chain.Emit("Register", "rater", caller.String(), "stake", itoa64(stake))
 }
 
-// AddStake adds the coins sent with the call to your stake.
+// AddStake adds the coins sent with the call to your stake. They count in
+// draws after about 10 minutes.
 func AddStake(cur realm) {
 	caller := cur.Previous().Address()
 	amount := receive(cur)
@@ -150,13 +164,34 @@ func AddStake(cur realm) {
 	chain.Emit("AddStake", "rater", caller.String(), "amount", itoa64(amount))
 }
 
-// Withdraw sends amount ugnot of your free (not locked) stake back to you.
-// What stays must be 0 or at least the minimum stake.
+// RequestWithdraw announces that you will withdraw amount ugnot. About 10
+// minutes later that stake stops counting in draws and Withdraw can send it
+// to you. Until then it can still be drawn and locked.
+func RequestWithdraw(cur realm, amount int64) {
+	caller := cur.Previous().Address()
+	noCoins(cur)
+	must(court.RequestWithdraw(caller, amount))
+	chain.Emit("RequestWithdraw", "rater", caller.String(), "amount", itoa64(amount))
+}
+
+// CancelWithdraw drops your withdrawal request. If the stake had already
+// stopped counting in draws, it counts again after about 10 minutes.
+func CancelWithdraw(cur realm) {
+	caller := cur.Previous().Address()
+	noCoins(cur)
+	must(court.CancelWithdraw(caller))
+	chain.Emit("CancelWithdraw", "rater", caller.String())
+}
+
+// Withdraw sends amount ugnot of your free (not locked) stake back to you,
+// at least about 10 minutes after RequestWithdraw covered it. What stays
+// must be 0 or at least the minimum stake.
 func Withdraw(cur realm, amount int64) {
 	caller := cur.Previous().Address()
 	noCoins(cur)
 	must(court.Withdraw(caller, amount))
 	if _, ok := court.Juror(caller); !ok {
+		ranks.Remove(getRater(caller).rank)
 		raters.Remove(caller.String()) // never sat on a jury: nothing to keep
 	}
 	send(cur, caller, amount)
@@ -213,9 +248,14 @@ func CancelTask(cur realm, id uint64) {
 
 // Draw picks the jury for the next round of a case, in a later block than
 // the one that opened the case or appeal. It must be a direct wallet call,
-// not made through a script or another realm. For the first hour only the
-// owner or the drawer can call it; after that anyone can.
-func Draw(cur realm, id uint64) {
+// not made through a script or another realm.
+//
+// For about the first hour only the owner or the drawer can call it, and
+// they must pass the next secret of the draw hash chain: a value whose
+// sha256 is DrawAnchor(). The secret becomes the new anchor, so each one
+// works once and was fixed before the case existed. After that hour anyone
+// can call it with an empty secret.
+func Draw(cur realm, id uint64, secret string) {
 	if !cur.Previous().IsUserCall() {
 		panic("draw must be a direct wallet call")
 	}
@@ -224,11 +264,22 @@ func Draw(cur realm, id uint64) {
 	if !ok {
 		panic("unknown case")
 	}
-	caller := cur.Previous().Address()
-	if c.Phase == jury.PhaseOpen && !mayDrawNow(caller, c) {
-		panic("only the owner or drawer can draw yet; anyone can from block " + itoa64(c.DrawFrom+publicDrawDelay))
+	if secret == "" {
+		if c.Phase == jury.PhaseOpen && runtime.ChainHeight() < c.DrawFrom+publicDrawDelay {
+			panic("early draws need the owner or drawer with the next draw secret; anyone can draw without one from block " + itoa64(c.DrawFrom+publicDrawDelay))
+		}
+		must(court.Draw(id))
+	} else {
+		caller := cur.Previous().Address()
+		if !owner.OwnedBy(caller) && (drawer == "" || caller != drawer) {
+			panic("only the owner or drawer can use a draw secret")
+		}
+		if anchor == "" || jury.SecretHash(secret) != anchor {
+			panic("secret does not match the draw anchor")
+		}
+		must(court.DrawWithSecret(id, secret))
+		anchor = secret
 	}
-	must(court.Draw(id))
 	chain.Emit("Draw", "case", u64s(id))
 }
 
@@ -242,10 +293,18 @@ func Commit(cur realm, id uint64, commitment string) {
 }
 
 // Reveal opens your sealed vote. For "ab" tasks vote 1 = A and 2 = B; for
-// "score" tasks the vote is the score, 1 to 5.
+// "score" tasks the vote is the score, 1 to 5. An AI judge may reveal 255
+// (jury.VoteAbstain) to abstain, for example when asking in both answer
+// orders gave different verdicts: the seat is not counted, rewarded or
+// penalized.
 func Reveal(cur realm, id uint64, vote int, salt string) {
 	caller := cur.Previous().Address()
 	noCoins(cur)
+	if vote == jury.VoteAbstain {
+		if r := getRater(caller); r == nil || !r.ai {
+			panic("only AI judges can abstain")
+		}
+	}
 	must(court.Reveal(id, caller, vote, salt))
 	chain.Emit("Reveal", "case", u64s(id), "rater", caller.String())
 }
@@ -274,6 +333,7 @@ func Advance(cur realm, id uint64) {
 	t := getTask(id)
 	for _, p := range set.Payouts {
 		recordPayout(p, t.category)
+		setRank(p.Juror)
 	}
 	if set.Refund.Amount > 0 {
 		send(cur, set.Refund.To, set.Refund.Amount)
@@ -284,16 +344,38 @@ func Advance(cur realm, id uint64) {
 
 // ---------- owner ----------
 
-// MarkAI labels a rater as an AI judge (or not). It only changes how the
-// rater is shown; the rules are the same for everyone. Owner only.
-func MarkAI(cur realm, rater address, isAI bool) {
+// MarkAI labels a rater as an AI judge (or not), with an optional model name
+// such as "Claude Sonnet" (same characters and length as a display name).
+// The money rules are the same for everyone; only a rater labelled AI may
+// abstain. Owner only.
+func MarkAI(cur realm, rater address, isAI bool, model string) {
 	owner.AssertOwnedBy(cur.Previous().Address())
 	noCoins(cur)
 	r := getRater(rater)
 	if r == nil {
 		panic("not a registered rater")
 	}
+	if !validName(model) {
+		panic("invalid model name")
+	}
+	if !isAI && model != "" {
+		panic("only AI raters have a model name")
+	}
 	r.ai = isAI
+	r.model = model
+	chain.Emit("MarkAI", "rater", rater.String(), "ai", strconv.FormatBool(isAI), "model", model)
+}
+
+// SetDrawAnchor starts a new draw hash chain: anchor is the hex sha256 of
+// the first secret that Draw will accept. Owner only.
+func SetDrawAnchor(cur realm, newAnchor string) {
+	owner.AssertOwnedBy(cur.Previous().Address())
+	noCoins(cur)
+	if b, err := hex.DecodeString(newAnchor); err != nil || len(b) != 32 {
+		panic("anchor must be 64 hex characters (a sha256)")
+	}
+	anchor = newAnchor
+	chain.Emit("SetDrawAnchor", "anchor", newAnchor)
 }
 
 // TakeTreasury sends amount ugnot from the treasury (pots of cases with no
@@ -319,7 +401,7 @@ func SweepSurplus(cur realm) {
 }
 
 // SetDrawer names an address that, like the owner, can start draws at once
-// ("" removes it). Owner only.
+// with the next draw secret ("" removes it). Owner only.
 func SetDrawer(cur realm, addr address) {
 	owner.AssertOwnedBy(cur.Previous().Address())
 	noCoins(cur)
@@ -334,13 +416,6 @@ func SetDrawer(cur realm, addr address) {
 func TransferOwnership(cur realm, newOwner address) {
 	noCoins(cur)
 	must(owner.TransferOwnership(0, cur, newOwner))
-}
-
-func mayDrawNow(caller address, c jury.CaseInfo) bool {
-	if owner.OwnedBy(caller) || (drawer != "" && caller == drawer) {
-		return true
-	}
-	return runtime.ChainHeight() >= c.DrawFrom+publicDrawDelay
 }
 
 // ---------- coins ----------
@@ -403,7 +478,7 @@ func assertSolvent() {
 }
 
 func realmAddress() address {
-	return chain.PackageAddress("gno.land/r/nym-rubric001/rubric")
+	return chain.PackageAddress("gno.land/r/nym-rubric001/rubric/v1")
 }
 
 // ---------- helpers ----------
@@ -493,6 +568,8 @@ func recordPayout(p jury.Payout, category string) {
 		cr.missed++
 	case jury.ResultNeutral:
 		cr.neutral++
+	case jury.ResultAbstained:
+		cr.abstained++
 	}
 	if p.Delta > 0 {
 		cr.won += p.Delta
@@ -507,6 +584,46 @@ func getRater(a address) *rater {
 		return nil
 	}
 	return v.(*rater)
+}
+
+// setRank moves a to its current place on the leaderboard.
+func setRank(a address) {
+	r := getRater(a)
+	j, ok := court.Juror(a)
+	if r == nil || !ok {
+		return
+	}
+	key := rankKey(j)
+	if key == r.rank {
+		return
+	}
+	if r.rank != "" {
+		ranks.Remove(r.rank)
+	}
+	r.rank = key
+	ranks.Set(key, a)
+}
+
+// rankKey orders raters: those with a counted vote first, by agreement rate,
+// then number of counted votes, then net stake change (all descending);
+// the rest by address.
+func rankKey(j jury.JurorInfo) string {
+	s := j.Stats
+	n := s.Coherent + s.Incoherent + s.Missed
+	if n == 0 {
+		return "1" + j.Address.String()
+	}
+	return "0" + pad(int64(100-Agreement(s)), 3) + pad(int64(1_000_000_000-n), 10) +
+		pad((1<<62)-(s.Won-s.Lost), 19) + j.Address.String()
+}
+
+// pad writes a non-negative n with leading zeros to the given width.
+func pad(n int64, width int) string {
+	s := itoa64(n)
+	for len(s) < width {
+		s = "0" + s
+	}
+	return s
 }
 
 func getTask(id uint64) *task {
@@ -532,4 +649,4 @@ func must(err error) {
 }
 
 func itoa64(n int64) string { return strconv.FormatInt(n, 10) }
-func u64s(n uint64) string   { return strconv.FormatUint(n, 10) }
+func u64s(n uint64) string  { return strconv.FormatUint(n, 10) }

@@ -12,7 +12,7 @@ import (
 	"gno.land/p/nt/testutils/v0"
 	"gno.land/p/nt/uassert/v0"
 	"gno.land/p/nt/urequire/v0"
-	"gno.land/p/nym-rubric001/jury"
+	"gno.land/p/nym-rubric001/jury/v1"
 )
 
 const (
@@ -34,12 +34,47 @@ func resetState() {
 	tasks = avl.NewTree()
 	raters = avl.NewTree()
 	open = avl.NewTree()
+	ranks = avl.NewTree()
 	drawer = ""
+	anchor = drawChain[0]
 	baseline = balanceOf(realmAddress())
 }
 
 func balanceOf(a address) int64 {
 	return banker.NewReadonlyBanker().GetCoins(a).AmountOf(denom)
+}
+
+// drawChain is a test draw hash chain: drawChain[i] = hash(drawChain[i+1]).
+var drawChain = makeChain("test draw seed", 40)
+
+func makeChain(seed string, n int) []string {
+	out := make([]string, n+1)
+	out[n] = seed
+	for i := n - 1; i >= 0; i-- {
+		out[i] = jury.SecretHash(out[i+1])
+	}
+	return out
+}
+
+// nextSecret returns the secret the current anchor accepts.
+func nextSecret() string {
+	for i, v := range drawChain {
+		if v == anchor {
+			return drawChain[i+1]
+		}
+	}
+	panic("anchor is not in the test chain")
+}
+
+// activate waits until new stake counts in draws.
+func activate() { testing.SkipHeights(Config().ActivationBlocks) }
+
+// takeOut requests a withdrawal, waits for it and takes it. The caller must
+// already be set to the rater.
+func takeOut(cur realm, amount int64) {
+	RequestWithdraw(cross(cur), amount)
+	activate()
+	Withdraw(cross(cur), amount)
 }
 
 // pay sets the coins sent with the next call, and credits them to the realm
@@ -68,7 +103,8 @@ func saltFor(a address) string { return "salt-" + a.String()[:20] }
 
 var names = []string{"amaka", "tunde", "lina", "joel", "zed", "kemi", "femi", "ada", "ife", "bola", "dayo", "sola"}
 
-// registerN registers the first n names with stake each.
+// registerN registers the first n names with stake each and waits until the
+// stake counts in draws.
 func registerN(cur realm, t *testing.T, n int, stake int64) {
 	for _, name := range names[:n] {
 		testing.SetRealm(testing.NewUserRealm(addrOf(name)))
@@ -76,6 +112,7 @@ func registerN(cur realm, t *testing.T, n int, stake int64) {
 		Register(cross(cur), name, entropyFor(name))
 	}
 	pay(0)
+	activate()
 }
 
 // newABTask posts a standard A/B task as the owner and returns its id.
@@ -92,7 +129,7 @@ func drawNext(cur realm, id uint64) {
 	testing.SkipHeights(1)
 	testing.SetRealm(testing.NewUserRealm(initialOwner))
 	pay(0)
-	Draw(cross(cur), id)
+	Draw(cross(cur), id, nextSecret())
 }
 
 func lastRound(id uint64) jury.RoundInfo {
@@ -190,14 +227,14 @@ func TestRegisterStakeWithdraw(cur realm, t *testing.T) {
 	testing.SetRealm(testing.NewUserRealm(a))
 	pay(0)
 	before := balanceOf(a)
-	Withdraw(cross(cur), 2*gn)
+	takeOut(cur, 2*gn)
 	uassert.Equal(t, gn, stakeOf(a))
 	uassert.Equal(t, before+2*gn, balanceOf(a), "coins sent back")
 	checkSolvent(t)
 
 	testing.SetRealm(testing.NewUserRealm(a))
-	uassert.AbortsContains(t, cur, "minimum", func() { Withdraw(cross(cur), 1) })
-	Withdraw(cross(cur), gn)
+	uassert.AbortsContains(t, cur, "minimum", func() { RequestWithdraw(cross(cur), 1) })
+	takeOut(cur, gn)
 	uassert.Equal(t, int64(0), stakeOf(a))
 	uassert.Equal(t, before+3*gn, balanceOf(a))
 	checkSolvent(t)
@@ -240,13 +277,13 @@ func TestSetNameAndMarkAI(cur realm, t *testing.T) {
 	r, _ := Rater(a)
 	uassert.Equal(t, "amaka_2", r.Name)
 	uassert.AbortsContains(t, cur, "invalid name", func() { SetName(cross(cur), "<b>") })
-	uassert.AbortsContains(t, cur, "not owner", func() { MarkAI(cross(cur), a, true) })
+	uassert.AbortsContains(t, cur, "not owner", func() { MarkAI(cross(cur), a, true, "") })
 
 	testing.SetRealm(testing.NewUserRealm(initialOwner))
-	MarkAI(cross(cur), a, true)
+	MarkAI(cross(cur), a, true, "")
 	r, _ = Rater(a)
 	uassert.True(t, r.AI)
-	uassert.AbortsContains(t, cur, "not a registered rater", func() { MarkAI(cross(cur), addrOf("nobody"), true) })
+	uassert.AbortsContains(t, cur, "not a registered rater", func() { MarkAI(cross(cur), addrOf("nobody"), true, "") })
 
 	testing.SetRealm(testing.NewUserRealm(addrOf("nobody")))
 	uassert.AbortsContains(t, cur, "not a registered rater", func() { SetName(cross(cur), "x") })
@@ -290,7 +327,9 @@ func TestFunctionsWithoutPaymentRejectCoins(cur realm, t *testing.T) {
 	for _, f := range []func(){
 		func() { Withdraw(cross(cur), 1) },
 		func() { SetName(cross(cur), "x") },
-		func() { Draw(cross(cur), id) },
+		func() { Draw(cross(cur), id, "") },
+		func() { RequestWithdraw(cross(cur), 1) },
+		func() { CancelWithdraw(cross(cur)) },
 		func() { Commit(cross(cur), id, CommitHash(1, saltFor(addrOf("amaka")), addrOf("amaka"))) },
 		func() { Reveal(cross(cur), id, 1, saltFor(addrOf("amaka"))) },
 		func() { Advance(cross(cur), id) },
@@ -301,7 +340,8 @@ func TestFunctionsWithoutPaymentRejectCoins(cur realm, t *testing.T) {
 	testing.SetRealm(testing.NewUserRealm(initialOwner))
 	testing.SetOriginSend(chain.Coins{{denom, 1}})
 	uassert.AbortsContains(t, cur, "does not take coins", func() { CancelTask(cross(cur), id) })
-	uassert.AbortsContains(t, cur, "does not take coins", func() { MarkAI(cross(cur), addrOf("amaka"), true) })
+	uassert.AbortsContains(t, cur, "does not take coins", func() { MarkAI(cross(cur), addrOf("amaka"), true, "") })
+	uassert.AbortsContains(t, cur, "does not take coins", func() { SetDrawAnchor(cross(cur), drawChain[0]) })
 }
 
 // ---------- tasks ----------
@@ -325,7 +365,7 @@ func TestNewTaskValidation(cur realm, t *testing.T) {
 	pay(0)
 	long := func(n int) string { return strings.Repeat("x", n+1) }
 	cases := []struct {
-		want                                                string
+		want                                               string
 		kind, category, question, prompt, ansA, ansB, rubr string
 	}{
 		{"kind", "poll", "c", "q", "p", "a", "b", "r"},
@@ -393,7 +433,10 @@ func TestFullCaseAndRecords(cur realm, t *testing.T) {
 	a, b, c := r.Seats[0].Juror, r.Seats[1].Juror, r.Seats[2].Juror
 
 	testing.SetRealm(testing.NewUserRealm(a))
+	RequestWithdraw(cross(cur), 2*gn)
+	activate()
 	uassert.AbortsContains(t, cur, "locked", func() { Withdraw(cross(cur), 2*gn) })
+	CancelWithdraw(cross(cur))
 
 	// a and b vote A; c never shows up.
 	vote(cur, id, []int{1, 1, 0})
@@ -426,7 +469,7 @@ func TestFullCaseAndRecords(cur realm, t *testing.T) {
 	// Everything is withdrawable afterwards.
 	testing.SetRealm(testing.NewUserRealm(a))
 	pay(0)
-	Withdraw(cross(cur), 2*gn+550_000)
+	takeOut(cur, 2*gn+550_000)
 	checkSolvent(t)
 }
 
@@ -456,7 +499,7 @@ func TestCategoryRecordsAddUp(cur realm, t *testing.T) {
 	checkSolvent(t)
 
 	// Leaderboard: the two coherent raters rank above the odd one.
-	board := Leaderboard()
+	board := Leaderboard(0, 100)
 	urequire.Equal(t, 3, len(board))
 	uassert.Equal(t, odd.Address, board[2].Address)
 	uassert.Equal(t, 100, board[0].Agreement)
@@ -472,7 +515,7 @@ func TestLeaderboardPutsUntestedRatersLast(cur realm, t *testing.T) {
 	testing.SetRealm(testing.NewUserRealm(addrOf("newbie")))
 	pay(gn)
 	Register(cross(cur), "newbie", entropyFor("newbie"))
-	board := Leaderboard()
+	board := Leaderboard(0, 100)
 	uassert.Equal(t, addrOf("newbie"), board[3].Address)
 	uassert.Equal(t, 0, board[2].Agreement, "a wrong vote still ranks above no record")
 }
@@ -534,10 +577,9 @@ func TestAbandonedAppealRefundsAppellant(cur realm, t *testing.T) {
 	}
 	testing.SetRealm(testing.NewUserRealm(leaver))
 	pay(0)
-	Withdraw(cross(cur), gn)
-	testing.SkipHeights(1)
+	takeOut(cur, gn)
 	testing.SetRealm(testing.NewUserRealm(initialOwner))
-	uassert.AbortsContains(t, cur, "not enough", func() { Draw(cross(cur), id) })
+	uassert.AbortsContains(t, cur, "not enough", func() { Draw(cross(cur), id, nextSecret()) })
 
 	ti, _ := Task(id)
 	skipPast(ti.Case.DrawDeadline)
@@ -707,11 +749,11 @@ func TestWithdrawAllRemovesUnusedProfile(cur realm, t *testing.T) {
 	a := addrOf("amaka")
 	testing.SetRealm(testing.NewUserRealm(a))
 	pay(0)
-	Withdraw(cross(cur), gn)
+	takeOut(cur, gn)
 	_, ok := Rater(a)
 	uassert.False(t, ok)
 	uassert.Equal(t, 0, RaterCount())
-	uassert.Equal(t, 0, len(Leaderboard()))
+	uassert.Equal(t, 0, len(Leaderboard(0, 100)))
 	pay(gn)
 	Register(cross(cur), "again", entropyFor("amaka"))
 	uassert.Equal(t, 1, RaterCount())
@@ -729,16 +771,17 @@ func TestOnlyOwnerOrDrawerDrawsAtFirst(cur realm, t *testing.T) {
 
 	testing.SetRealm(testing.NewUserRealm(addrOf("stranger")))
 	pay(0)
-	uassert.AbortsContains(t, cur, "only the owner or drawer", func() { Draw(cross(cur), first) })
+	uassert.AbortsContains(t, cur, "early draws need", func() { Draw(cross(cur), first, "") })
+	uassert.AbortsContains(t, cur, "only the owner or drawer", func() { Draw(cross(cur), first, nextSecret()) })
 	uassert.AbortsContains(t, cur, "not owner", func() { SetDrawer(cross(cur), addrOf("stranger")) })
 
 	testing.SetRealm(testing.NewUserRealm(initialOwner))
 	SetDrawer(cross(cur), addrOf("keeper"))
 	uassert.Equal(t, addrOf("keeper"), Drawer())
-	Draw(cross(cur), first)
+	Draw(cross(cur), first, nextSecret())
 
 	testing.SetRealm(testing.NewUserRealm(addrOf("keeper")))
-	Draw(cross(cur), second)
+	Draw(cross(cur), second, nextSecret())
 	ti, _ := Task(second)
 	uassert.Equal(t, 1, ti.Case.Rounds)
 
@@ -755,9 +798,9 @@ func TestAnyoneDrawsAfterAboutAnHour(cur realm, t *testing.T) {
 	skipPast(open - 2) // one block early
 	testing.SetRealm(testing.NewUserRealm(addrOf("stranger")))
 	pay(0)
-	uassert.AbortsContains(t, cur, "only the owner or drawer", func() { Draw(cross(cur), id) })
+	uassert.AbortsContains(t, cur, "early draws need", func() { Draw(cross(cur), id, "") })
 	testing.SkipHeights(1)
-	Draw(cross(cur), id)
+	Draw(cross(cur), id, "")
 	uassert.Equal(t, int64(0), PublicDrawHeight(id))
 }
 
@@ -779,9 +822,9 @@ func TestDrawThroughARealmFails(cur realm, t *testing.T) {
 
 	testing.SkipHeights(1)
 	testing.SetRealm(testing.NewCodeRealm("gno.land/r/attacker/proxy"))
-	uassert.AbortsContains(t, cur, "direct wallet call", func() { Draw(cross(cur), id) })
+	uassert.AbortsContains(t, cur, "direct wallet call", func() { Draw(cross(cur), id, nextSecret()) })
 	skipPast(PublicDrawHeight(id))
-	uassert.AbortsContains(t, cur, "direct wallet call", func() { Draw(cross(cur), id) })
+	uassert.AbortsContains(t, cur, "direct wallet call", func() { Draw(cross(cur), id, "") })
 	ti, _ := Task(id)
 	uassert.Equal(t, 0, ti.Case.Rounds)
 }

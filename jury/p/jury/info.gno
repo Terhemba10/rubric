@@ -44,6 +44,7 @@ const (
 	ResultIncoherent               // voted against it: penalized
 	ResultMissed                   // did not commit or reveal: penalized
 	ResultNeutral                  // revealed, but the ruling was "no majority"
+	ResultAbstained                // revealed VoteAbstain: no reward, no penalty
 )
 
 func (r Result) String() string {
@@ -58,6 +59,8 @@ func (r Result) String() string {
 		return "missed"
 	case ResultNeutral:
 		return "neutral"
+	case ResultAbstained:
+		return "abstained"
 	}
 	return "unknown"
 }
@@ -69,6 +72,7 @@ type Stats struct {
 	Incoherent int   // seats that voted against it
 	Missed     int   // seats with no reveal
 	Neutral    int   // seats in cases with no majority
+	Abstained  int   // seats where the juror revealed VoteAbstain
 	Won        int64 // total rewards
 	Lost       int64 // total penalties
 }
@@ -79,6 +83,11 @@ type JurorInfo struct {
 	Stake       int64
 	Locked      int64
 	Free        int64
+	DrawWeight  int64 // free stake that counts in a draw in this block
+	Pending     int64 // added stake that does not count in draws yet
+	PendingAt   int64 // first height at which Pending counts
+	Withdrawing int64 // stake asked to be withdrawn
+	WithdrawAt  int64 // first height at which Withdrawing can be taken
 	ActiveCases []uint64
 	Stats       Stats
 }
@@ -104,6 +113,7 @@ type RoundInfo struct {
 	Tallied   bool
 	Winner    int   // valid when Tallied; 0 = no majority
 	Tally     []int // Tally[v] = votes for option v (index 0 unused); empty until tallied
+	Abstained int   // revealed VoteAbstain; 0 until tallied
 	Appellant address
 	Fee       int64
 	Seats     []SeatInfo
@@ -151,6 +161,12 @@ func (c *Court) Holdings() int64 { return c.totalStake + c.escrow + c.treasury }
 // EntropyPool returns the current (public) entropy pool as hex.
 func (c *Court) EntropyPool() string { return hex.EncodeToString(c.pool) }
 
+// DrawPool returns, as hex, the (public) pool value a draw in this block
+// would read: the current pool, or an older one with an activation delay.
+func (c *Court) DrawPool() string {
+	return hex.EncodeToString(c.drawPool(runtime.ChainHeight()))
+}
+
 // Juror returns a copy of a juror's state.
 func (c *Court) Juror(addr address) (JurorInfo, bool) {
 	j := c.getJuror(addr)
@@ -176,14 +192,22 @@ func (c *Court) Jurors(offset, limit int) []JurorInfo {
 func jurorInfo(addr address, j *juror) JurorInfo {
 	active := make([]uint64, len(j.active))
 	copy(active, j.active)
-	return JurorInfo{
+	now := runtime.ChainHeight()
+	info := JurorInfo{
 		Address:     addr,
 		Stake:       j.stake,
 		Locked:      j.locked,
 		Free:        j.stake - j.locked,
+		DrawWeight:  weight(j, now),
+		Withdrawing: j.out,
+		WithdrawAt:  j.outAt,
 		ActiveCases: active,
 		Stats:       j.stats,
 	}
+	if now < j.freshAt {
+		info.Pending, info.PendingAt = j.fresh, j.freshAt
+	}
+	return info
 }
 
 // Case returns a copy of a case's state.
@@ -252,8 +276,10 @@ func (c *Court) Round(id uint64, ri int) (RoundInfo, bool) {
 		}
 		if r.tallied {
 			si.Vote = s.vote
-			if s.vote > 0 {
+			if counted(s.vote) {
 				info.Tally[s.vote]++
+			} else if s.vote == VoteAbstain {
+				info.Abstained++
 			}
 		}
 		info.Seats = append(info.Seats, si)

@@ -7,7 +7,7 @@ type Payout struct {
 	Juror  address
 	Round  int    // 0-based round index
 	Vote   int    // 0 = did not reveal
-	Result Result // Coherent, Incoherent, Missed or Neutral
+	Result Result // Coherent, Incoherent, Missed, Neutral or Abstained
 	Delta  int64  // stake change: reward (> 0), penalty (< 0) or 0
 }
 
@@ -81,13 +81,13 @@ func (c *Court) Advance(id uint64) (Settlement, bool, error) {
 func tally(r *round) {
 	counts := map[int]int{}
 	for _, s := range r.seats {
-		if s.vote > 0 {
+		if counted(s.vote) {
 			counts[s.vote]++
 		}
 	}
 	best, bestN, tie := 0, 0, false
 	for _, s := range r.seats { // iterate seats, not the map, for a fixed order
-		if s.vote == 0 {
+		if !counted(s.vote) {
 			continue
 		}
 		n := counts[s.vote]
@@ -124,6 +124,9 @@ func (c *Court) finalize(cs *caseData, ref Refund) Settlement {
 				s.result = ResultMissed
 				loss = penalty
 				j.stats.Missed++
+			case s.vote == VoteAbstain:
+				s.result = ResultAbstained
+				j.stats.Abstained++
 			case ruling == 0:
 				s.result = ResultNeutral
 				j.stats.Neutral++
@@ -174,7 +177,7 @@ func (c *Court) finalize(cs *caseData, ref Refund) Settlement {
 	for ri, r := range cs.rounds {
 		for _, s := range r.seats {
 			if c.getJuror(s.juror).stake == 0 {
-				c.staked.Remove(s.juror.String()) // penalties emptied it
+				c.emptied(s.juror, c.getJuror(s.juror)) // penalties emptied it
 			}
 			set.Payouts = append(set.Payouts, Payout{
 				Juror: s.juror, Round: ri, Vote: s.vote, Result: s.result, Delta: s.delta,
@@ -185,6 +188,9 @@ func (c *Court) finalize(cs *caseData, ref Refund) Settlement {
 	cs.state = PhaseFinal
 	return set
 }
+
+// counted reports whether a revealed vote is for one of the options.
+func counted(vote int) bool { return vote > 0 && vote != VoteAbstain }
 
 func removeID(ids []uint64, id uint64) []uint64 {
 	for i, v := range ids {

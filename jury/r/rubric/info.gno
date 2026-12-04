@@ -1,7 +1,7 @@
 package rubric
 
 import (
-	"gno.land/p/nym-rubric001/jury"
+	"gno.land/p/nym-rubric001/jury/v1"
 )
 
 // TaskInfo is a copy of a task and its case.
@@ -25,6 +25,7 @@ type CategoryStats struct {
 	Incoherent int
 	Missed     int
 	Neutral    int
+	Abstained  int
 	Won        int64
 	Lost       int64
 }
@@ -34,6 +35,7 @@ type RaterInfo struct {
 	Address    address
 	Name       string
 	AI         bool
+	Model      string         // AI raters only; may be empty
 	Juror      jury.JurorInfo // stake, locks, active cases, totals
 	Agreement  int            // percent, see Agreement; -1 if no settled vote yet
 	Categories []CategoryStats
@@ -41,7 +43,7 @@ type RaterInfo struct {
 
 // Agreement returns how often a rater's vote matched the final jury, in
 // percent: coherent / (coherent + incoherent + missed). Cases that ended
-// with no majority do not count. It returns -1 when there is nothing to
+// with no majority and abstentions do not count. It returns -1 when there is nothing to
 // count yet.
 func Agreement(s jury.Stats) int {
 	n := s.Coherent + s.Incoherent + s.Missed
@@ -123,11 +125,18 @@ func TotalStake() int64 { return court.TotalStake() }
 // Treasury returns pots of no-majority cases held for the owner.
 func Treasury() int64 { return court.Treasury() }
 
-// EntropyPool returns the public entropy pool that seeds draws.
+// EntropyPool returns the public entropy pool.
 func EntropyPool() string { return court.EntropyPool() }
+
+// DrawPool returns the (older) pool value a draw in this block would read.
+func DrawPool() string { return court.DrawPool() }
 
 // Drawer returns the extra address allowed to start draws ("" if none).
 func Drawer() address { return drawer }
+
+// DrawAnchor returns the hex sha256 the next draw secret must hash to ("" if
+// no chain is set).
+func DrawAnchor() string { return anchor }
 
 // PublicDrawHeight returns the first block at which anyone may draw case
 // id, or 0 if the case is not waiting for a draw.
@@ -147,10 +156,11 @@ func raterInfo(j jury.JurorInfo) RaterInfo {
 	if r := getRater(j.Address); r != nil {
 		info.Name = r.name
 		info.AI = r.ai
+		info.Model = r.model
 		for _, c := range r.cats {
 			info.Categories = append(info.Categories, CategoryStats{
 				Category: c.category, Seats: c.seats, Coherent: c.coherent,
-				Incoherent: c.incoherent, Missed: c.missed, Neutral: c.neutral,
+				Incoherent: c.incoherent, Missed: c.missed, Neutral: c.neutral, Abstained: c.abstained,
 				Won: c.won, Lost: c.lost,
 			})
 		}
@@ -158,37 +168,31 @@ func raterInfo(j jury.JurorInfo) RaterInfo {
 	return info
 }
 
-// Leaderboard returns all raters ranked: first those with a settled vote,
-// by agreement rate, then by number of counted votes, then by net stake
-// change; then the rest by address. It lists every rater with a record:
-// the pool (at most 200) and past jurors who have withdrawn.
-func Leaderboard() []RaterInfo {
-	all := Raters(0, court.RecordCount())
-	// insertion sort: the list stays small
-	for i := 1; i < len(all); i++ {
-		for k := i; k > 0 && ranksBefore(all[k], all[k-1]); k-- {
-			all[k], all[k-1] = all[k-1], all[k]
-		}
+// maxBoardPage bounds one Leaderboard call.
+const maxBoardPage = 100
+
+// Leaderboard returns up to limit (at most 100) raters in rank order, after
+// offset: first those with a counted vote, by agreement rate, then number of
+// counted votes, then net stake change; then the rest by address. It covers
+// every rater with a record: the pool and past jurors who have withdrawn.
+func Leaderboard(offset, limit int) []RaterInfo {
+	var out []RaterInfo
+	if offset < 0 || limit <= 0 {
+		return out
 	}
-	return all
+	if limit > maxBoardPage {
+		limit = maxBoardPage
+	}
+	ranks.IterateByOffset(offset, limit, func(_ string, v any) bool {
+		j, _ := court.Juror(v.(address))
+		out = append(out, raterInfo(j))
+		return false
+	})
+	return out
 }
 
-func ranksBefore(a, b RaterInfo) bool {
-	if (a.Agreement < 0) != (b.Agreement < 0) {
-		return a.Agreement >= 0
-	}
-	if a.Agreement != b.Agreement {
-		return a.Agreement > b.Agreement
-	}
-	ca := a.Juror.Stats.Coherent + a.Juror.Stats.Incoherent + a.Juror.Stats.Missed
-	cb := b.Juror.Stats.Coherent + b.Juror.Stats.Incoherent + b.Juror.Stats.Missed
-	if ca != cb {
-		return ca > cb
-	}
-	na := a.Juror.Stats.Won - a.Juror.Stats.Lost
-	nb := b.Juror.Stats.Won - b.Juror.Stats.Lost
-	return na > nb
-}
+// LeaderboardSize returns the number of raters on the leaderboard.
+func LeaderboardSize() int { return ranks.Size() }
 
 func parseKey(k string) uint64 {
 	var n uint64

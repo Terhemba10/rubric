@@ -84,7 +84,7 @@ The pen costs 50 naira. If the pen costs p, the notebook costs p + 1,000, so 2p 
 **Answer:**
 
 ```text
-Hello, the tap in my flat has been leaking for two weeks. Could you please arrange a repair as soon as possible? Please let me know which day suits you. Thank you.
+Hello, my tap has been leaking for two weeks. Could you please arrange for it to be fixed as soon as possible? Thank you.
 ```
 
 **Rubric:** 5: polite, clear, keeps both facts (leaking tap, two weeks), asks for the repair and adds no new facts. Take off points for each of these it misses.

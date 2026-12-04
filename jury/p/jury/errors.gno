@@ -33,4 +33,7 @@ var (
 	ErrWrongFee          = errors.New("jury: appeal fee must be paid exactly")
 	ErrNothingToAdvance  = errors.New("jury: nothing to advance yet")
 	ErrInsufficientFunds = errors.New("jury: treasury too small")
+	ErrInvalidSecret     = errors.New("jury: draw secret must not be empty")
+	ErrNoWithdrawRequest = errors.New("jury: no withdrawal requested")
+	ErrWithdrawPending   = errors.New("jury: a withdrawal is already requested")
 )

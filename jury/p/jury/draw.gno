@@ -1,6 +1,7 @@
 package jury
 
 import (
+	"chain/runtime"
 	"crypto/sha256"
 	"encoding/hex"
 	"strconv"
@@ -16,7 +17,21 @@ func CommitHash(vote int, salt string, juror address) string {
 	return hex.EncodeToString(sum[:])
 }
 
-// candidate is a juror who may be drawn, with weight = free stake.
+// SecretHash returns hex(sha256(secret)). A realm that calls
+// DrawWithSecret can keep a hash chain: it stores an anchor, accepts a
+// secret only if SecretHash(secret) equals it, and then makes that secret
+// the new anchor.
+func SecretHash(secret string) string {
+	sum := sha256.Sum256([]byte(secret))
+	return hex.EncodeToString(sum[:])
+}
+
+// secretSeed mixes a draw secret into a seed.
+func secretSeed(seed []byte, secret string) []byte {
+	return hashParts(seed, []byte("secret"), []byte(secret))
+}
+
+// candidate is a juror who may be drawn, with weight = counted free stake.
 type candidate struct {
 	addr   address
 	weight uint64
@@ -28,8 +43,8 @@ func drawSeed(pool []byte, id uint64, ri int, blockTime int64) []byte {
 	return hashParts(pool, []byte("draw"), u64(id), u64(uint64(ri)), u64(uint64(blockTime)))
 }
 
-// eligible lists, in address order, the jurors whose free stake covers one
-// seat and who have not sat in an earlier round of cs.
+// eligible lists, in address order, the jurors whose counted free stake (see
+// weight) covers one seat and who have not sat in an earlier round of cs.
 func (c *Court) eligible(cs *caseData) []candidate {
 	seated := map[string]bool{}
 	for _, r := range cs.rounds {
@@ -38,9 +53,10 @@ func (c *Court) eligible(cs *caseData) []candidate {
 		}
 	}
 	var out []candidate
+	now := runtime.ChainHeight()
 	c.staked.Iterate("", "", func(key string, v any) bool {
 		j := v.(*juror)
-		free := j.stake - j.locked
+		free := weight(j, now)
 		if free >= c.cfg.LockAmount && !seated[key] {
 			out = append(out, candidate{addr: address(key), weight: uint64(free)})
 		}
@@ -90,8 +106,37 @@ func uniform(seed []byte, k uint64, n uint64) uint64 {
 	}
 }
 
+// drawPool returns the entropy pool a draw at height now reads. Without an
+// activation delay that is the live pool. With one, time is cut into epochs
+// of ActivationBlocks and a draw reads the pool as it was when the previous
+// epoch began, so nothing mixed in during the last ActivationBlocks counts.
+func (c *Court) drawPool(now int64) []byte {
+	d := c.cfg.ActivationBlocks
+	if d == 0 {
+		return c.pool
+	}
+	switch now/d - c.poolEpoch {
+	case 0:
+		return c.poolOlder
+	case 1:
+		return c.poolStart
+	}
+	return c.pool
+}
+
 // mix folds data into the public entropy pool.
 func (c *Court) mix(parts ...[]byte) {
+	if d := c.cfg.ActivationBlocks; d > 0 {
+		if e := runtime.ChainHeight() / d; e > c.poolEpoch {
+			if e == c.poolEpoch+1 {
+				c.poolOlder = c.poolStart
+			} else {
+				c.poolOlder = c.pool
+			}
+			c.poolStart = c.pool
+			c.poolEpoch = e
+		}
+	}
 	all := make([][]byte, 0, len(parts)+1)
 	all = append(all, c.pool)
 	all = append(all, parts...)

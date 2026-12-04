@@ -6,29 +6,43 @@ import (
 	"strings"
 
 	"gno.land/p/nt/markdown/sanitize/v0"
-	"gno.land/p/nym-rubric001/jury"
+	"gno.land/p/nym-rubric001/jury/v1"
 )
 
 // msPerBlock is Onyx's measured average block time (~3.7 s), used only to
 // show approximate time left.
 const msPerBlock = 3700
 
-const realmLink = "/r/nym-rubric001/rubric"
+const realmLink = "/r/nym-rubric001/rubric/v1"
 
-// maxHomeCases bounds the open-case table on the overview page.
-const maxHomeCases = 20
+// maxHomeCases bounds the open-case table on the overview page, homeBoard
+// and boardPage the leaderboard rows.
+const (
+	maxHomeCases = 20
+	homeBoard    = 5
+	boardPage    = 25
+)
 
-// Render serves the realm's pages: "" (overview), "leaderboard",
-// "evaluator/<address>", "case/<id>" and "how-it-works".
+// Render serves the realm's pages: "" (overview), "leaderboard" and
+// "leaderboard/<page>", "evaluator/<address>", "evaluator/<address>/card",
+// "case/<id>" and "how-it-works".
 func Render(path string) string {
 	path = strings.Trim(path, "/")
 	switch {
 	case path == "":
 		return renderHome()
 	case path == "leaderboard":
-		return renderLeaderboard()
+		return renderLeaderboard(1)
+	case strings.HasPrefix(path, "leaderboard/"):
+		n, err := strconv.Atoi(strings.TrimPrefix(path, "leaderboard/"))
+		if err != nil || n < 1 || n > 1_000_000 {
+			return notFound()
+		}
+		return renderLeaderboard(n)
 	case path == "how-it-works":
 		return renderHow()
+	case strings.HasPrefix(path, "evaluator/") && strings.HasSuffix(path, "/card"):
+		return renderCard(strings.TrimSuffix(strings.TrimPrefix(path, "evaluator/"), "/card"))
 	case strings.HasPrefix(path, "evaluator/"):
 		return renderEvaluator(strings.TrimPrefix(path, "evaluator/"))
 	case strings.HasPrefix(path, "case/"):
@@ -80,7 +94,7 @@ func renderHome() string {
 	}
 
 	b.WriteString("## Leaderboard\n\n")
-	writeBoard(&b, Leaderboard(), 5)
+	writeBoard(&b, Leaderboard(0, homeBoard), 0)
 	b.WriteString("[Full leaderboard](" + realmLink + ":leaderboard)\n\n")
 
 	b.WriteString("## How a case works\n\n")
@@ -99,32 +113,50 @@ func writeSteps(b *strings.Builder) {
 
 // ---------- leaderboard ----------
 
-func renderLeaderboard() string {
+func renderLeaderboard(page int) string {
+	pages := (LeaderboardSize() + boardPage - 1) / boardPage
+	if page > 1 && page > pages {
+		return notFound()
+	}
 	var b strings.Builder
 	b.WriteString("# Leaderboard\n\n")
 	b.WriteString(nav())
 	b.WriteString("Agreement is how often a rater's vote matched the final jury. ")
-	b.WriteString("A vote that was never revealed counts as a miss; cases with no majority do not count.\n\n")
-	writeBoard(&b, Leaderboard(), 0)
+	b.WriteString("A vote that was never revealed counts as a miss; abstentions and cases with no majority do not count.\n\n")
+	first := (page - 1) * boardPage
+	writeBoard(&b, Leaderboard(first, boardPage), first)
+	if pages > 1 {
+		b.WriteString("Page " + strconv.Itoa(page) + " of " + strconv.Itoa(pages))
+		if page > 1 {
+			b.WriteString(" · [Previous](" + realmLink + ":leaderboard/" + strconv.Itoa(page-1) + ")")
+		}
+		if page < pages {
+			b.WriteString(" · [Next](" + realmLink + ":leaderboard/" + strconv.Itoa(page+1) + ")")
+		}
+		b.WriteString("\n")
+	}
 	return b.String()
 }
 
-func writeBoard(b *strings.Builder, rows []RaterInfo, limit int) {
+// writeBoard writes rows, ranked from first+1.
+func writeBoard(b *strings.Builder, rows []RaterInfo, first int) {
 	if len(rows) == 0 {
 		b.WriteString("No raters yet.\n\n")
 		return
 	}
 	b.WriteString("| RANK | EVALUATOR | TYPE | CASES | AGREEMENT | STAKE +/− |\n|---|---|---|---|---|---|\n")
 	for i, r := range rows {
-		if limit > 0 && i >= limit {
-			break
-		}
 		s := r.Juror.Stats
-		b.WriteString("| " + strconv.Itoa(i+1) + " | " + raterLink(r.Address, r.Name) + " | " + typeLabel(r.AI) + " | " +
-			strconv.Itoa(s.Coherent+s.Incoherent+s.Missed+s.Neutral) + " | " + pct(r.Agreement) + " | " +
+		b.WriteString("| " + strconv.Itoa(first+i+1) + " | " + raterLink(r.Address, r.Name) + " | " + typeLabel(r.AI, r.Model) + " | " +
+			strconv.Itoa(settledSeats(s)) + " | " + pct(r.Agreement) + " | " +
 			signedGnot(s.Won-s.Lost) + " |\n")
 	}
 	b.WriteString("\n")
+}
+
+// settledSeats counts the seats of finished cases.
+func settledSeats(s jury.Stats) int {
+	return s.Coherent + s.Incoherent + s.Missed + s.Neutral + s.Abstained
 }
 
 // ---------- evaluator ----------
@@ -145,14 +177,26 @@ func renderEvaluator(s string) string {
 	}
 	b.WriteString("# " + title + "\n\n")
 	b.WriteString(nav())
-	b.WriteString("`" + a.String() + "` · " + typeLabel(r.AI) + "\n\n")
+	b.WriteString("`" + a.String() + "` · " + typeLabel(r.AI, r.Model) + " · [Shareable card](" + realmLink + ":evaluator/" + a.String() + "/card)\n\n")
 	st := r.Juror.Stats
 	b.WriteString("| STAKE | LOCKED | AGREEMENT | CASES | STAKE +/− |\n|---|---|---|---|---|\n")
 	b.WriteString("| " + gnot(r.Juror.Stake) + " | " + gnot(r.Juror.Locked) + " | " + pct(r.Agreement) + " | " +
-		strconv.Itoa(st.Coherent+st.Incoherent+st.Missed+st.Neutral) + " | " + signedGnot(st.Won-st.Lost) + " |\n\n")
+		strconv.Itoa(settledSeats(st)) + " | " + signedGnot(st.Won-st.Lost) + " |\n\n")
 	b.WriteString("Matched the jury " + strconv.Itoa(st.Coherent) + " times, disagreed " + strconv.Itoa(st.Incoherent) +
 		", missed " + strconv.Itoa(st.Missed) + ", no majority " + strconv.Itoa(st.Neutral) +
-		". Won " + gnot(st.Won) + ", lost " + gnot(st.Lost) + ".\n\n")
+		", abstained " + strconv.Itoa(st.Abstained) + ". Won " + gnot(st.Won) + ", lost " + gnot(st.Lost) + ".\n\n")
+
+	now := runtime.ChainHeight()
+	if r.Juror.Pending > 0 {
+		b.WriteString(gnot(r.Juror.Pending) + " added recently counts in draws in about " + duration(r.Juror.PendingAt-now) + ".\n\n")
+	}
+	if r.Juror.Withdrawing > 0 {
+		when := "can be taken now"
+		if now < r.Juror.WithdrawAt {
+			when = "can be taken in about " + duration(r.Juror.WithdrawAt-now)
+		}
+		b.WriteString("Withdrawal of " + gnot(r.Juror.Withdrawing) + " requested: it " + when + ".\n\n")
+	}
 
 	b.WriteString("## By category\n\n")
 	if len(r.Categories) == 0 {
@@ -215,7 +259,11 @@ func renderCase(s string) string {
 		writeRound(&b, ti.Kind, c, r)
 	}
 	if c.Phase == jury.PhaseFinal {
-		b.WriteString("## Ruling\n\n**" + voteLabel(ti.Kind, c.Ruling) + "**\n")
+		ruling := "No majority"
+		if c.Ruling != 0 {
+			ruling = voteLabel(ti.Kind, c.Ruling)
+		}
+		b.WriteString("## Ruling\n\n**" + ruling + "**\n")
 	}
 	return b.String()
 }
@@ -254,7 +302,14 @@ func writeRound(b *strings.Builder, kind string, c jury.CaseInfo, r jury.RoundIn
 			}
 			b.WriteString(voteLabel(kind, v) + " " + strconv.Itoa(r.Tally[v]))
 		}
-		b.WriteString(". Majority: **" + voteLabel(kind, r.Winner) + "**.")
+		if r.Abstained > 0 {
+			b.WriteString(", abstained " + strconv.Itoa(r.Abstained))
+		}
+		majority := "none"
+		if r.Winner != 0 {
+			majority = voteLabel(kind, r.Winner)
+		}
+		b.WriteString(". Majority: **" + majority + "**.")
 		if r.Appellant != "" {
 			b.WriteString(" Appealed by " + raterLink(r.Appellant, nameOf(r.Appellant)) + ".")
 		}
@@ -274,10 +329,10 @@ func nextStep(id uint64, c jury.CaseInfo) string {
 	case c.Phase == jury.PhaseOpen && c.CanDraw:
 		wait := c.DrawFrom + publicDrawDelay - runtime.ChainHeight()
 		if wait > 0 {
-			return "Waiting for a jury. The owner or drawer can start the draw with " + call("Draw") +
-				"; anyone can in about " + duration(wait) + "."
+			return "Waiting for a jury. The drawer starts the draw; if it has not, anyone can with " + call("Draw") +
+				" (empty secret) in about " + duration(wait) + "."
 		}
-		return "Waiting for a jury. Anyone can start the draw with " + call("Draw") + "."
+		return "Waiting for a jury. Anyone can start the draw with " + call("Draw") + " (empty secret)."
 	case c.Phase == jury.PhaseOpen:
 		return "Waiting for a jury. The draw opens in the next block."
 	case c.Phase == jury.PhaseCommit:
@@ -307,7 +362,8 @@ func renderHow() string {
 	b.WriteString(nav())
 	writeSteps(&b)
 	b.WriteString("## The rules\n\n")
-	b.WriteString("- Join with at least " + gnot(cfg.MinStake) + ". You can add or withdraw stake that is not locked.\n")
+	b.WriteString("- Join with at least " + gnot(cfg.MinStake) + ". New stake counts in draws after about " + duration(cfg.ActivationBlocks) +
+		". To withdraw, ask first and take the coins about " + duration(cfg.ActivationBlocks) + " later; stake locked in a case stays until it settles.\n")
 	b.WriteString("- A jury has " + strconv.Itoa(cfg.RoundSize(0)) + " seats. Each seat locks " + gnot(cfg.LockAmount) + " of the juror's stake until the case settles.\n")
 	b.WriteString("- Seal your vote within about " + duration(cfg.CommitBlocks) + ", then reveal it within about " + duration(cfg.RevealBlocks) + ". A phase ends early once every juror has acted.\n")
 	b.WriteString("- After the count, anyone can appeal for about " + duration(cfg.AppealBlocks) + ". An appeal draws a new, bigger jury (" +
@@ -316,15 +372,22 @@ func renderHow() string {
 	b.WriteString("- Jurors who voted with the final majority, in every round, share the reward, the appeal fees and the penalties.\n")
 	b.WriteString("- A vote against the final majority, or a vote never revealed, loses " + gnot(cfg.Penalty()) + ".\n")
 	b.WriteString("- A tie means no majority: revealed votes neither win nor lose, and the pot goes to the treasury.\n")
-	b.WriteString("- The AI judge stakes and votes like any human, and is ranked on the same board.\n")
+	b.WriteString("- AI judges stake and vote like any human, and are ranked on the same board. An AI judge may also abstain, " +
+		"for example when its verdict changes with the order of the answers: that seat is not counted, rewarded or penalized.\n")
 	b.WriteString("- At most " + strconv.Itoa(cfg.MaxJurors) + " raters for now, which keeps every draw cheap.\n\n")
 	b.WriteString("## How jurors are chosen\n\n")
-	b.WriteString("Gno has no built-in randomness. Rubric keeps a public entropy pool: every rater adds the hash of a secret when joining, ")
-	b.WriteString("and every revealed vote adds its salt. A draw hashes the pool with the case number, round and block time, in a later block than ")
-	b.WriteString("the one that opened the case, and picks jurors weighted by free stake. For the first " + duration(publicDrawDelay) + " only the owner ")
-	b.WriteString("or the drawer can start a draw, then anyone, always with a direct wallet call. This is weak randomness: the owner and drawer are ")
-	b.WriteString("trusted, block times are whole seconds, and the block proposer has some influence. The README explains the limits in full.\n\n")
+	b.WriteString("Gno has no built-in randomness. A draw hashes a public entropy pool (every rater adds the hash of a secret when joining, ")
+	b.WriteString("and every revealed vote adds its salt) with the case number, round and block time, in a later block than the one that opened ")
+	b.WriteString("the case, and picks jurors weighted by free stake. Joins, added stake, withdrawals and new entropy only count after about " +
+		duration(cfg.ActivationBlocks) + ". ")
+	b.WriteString("For the first " + duration(publicDrawDelay) + " only the owner or the drawer can start a draw, and must add the next secret ")
+	b.WriteString("of a hash chain fixed in advance, so nobody else can predict the jury. After that anyone can draw, without a secret. Every draw ")
+	b.WriteString("is a direct wallet call. This is not perfect randomness: the owner and drawer are trusted, block times are whole seconds, ")
+	b.WriteString("and the block proposer has some influence. The README explains the limits in full.\n\n")
 	b.WriteString("Current pool: `" + court.EntropyPool()[:16] + "…`\n\n")
+	if anchor != "" {
+		b.WriteString("Draw chain anchor: `" + sanitize.InlineText(anchor) + "`\n\n")
+	}
 	bal, owed := Solvency()
 	b.WriteString("## Coins held\n\n")
 	b.WriteString("The realm holds " + gnot(bal) + " and owes " + gnot(owed) + " (stakes, open rewards and fees, treasury " + gnot(court.Treasury()) + "). ")
@@ -349,16 +412,22 @@ func kindLabel(kind string) string {
 	return "1–5 score"
 }
 
-func typeLabel(ai bool) string {
-	if ai {
-		return "AI"
+func typeLabel(ai bool, model string) string {
+	if !ai {
+		return "Human"
 	}
-	return "Human"
+	if model != "" {
+		return "AI · " + sanitize.TableCell(model)
+	}
+	return "AI"
 }
 
 func voteLabel(kind string, v int) string {
 	if v == 0 {
 		return "—"
+	}
+	if v == jury.VoteAbstain {
+		return "Abstained"
 	}
 	if kind == KindAB {
 		if v == 1 {
@@ -400,6 +469,8 @@ func resultLabel(r jury.Result) string {
 		return "Missed"
 	case jury.ResultNeutral:
 		return "No majority"
+	case jury.ResultAbstained:
+		return "Abstained"
 	}
 	return "Pending"
 }

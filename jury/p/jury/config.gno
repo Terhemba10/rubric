@@ -1,5 +1,9 @@
 package jury
 
+// VoteAbstain is the vote a juror reveals to decline to judge a case. It is
+// accepted only when Config.AllowAbstain is set.
+const VoteAbstain = 255
+
 // MaxAmount bounds every single amount (in the smallest coin unit, e.g.
 // ugnot) so that sums can never overflow int64.
 const MaxAmount int64 = 1_000_000_000_000_000 // 1e15 = 1e9 GNOT
@@ -9,6 +13,7 @@ const (
 	maxRoundsLimit  = 5
 	maxOptionsLimit = 16
 	maxJurorsLimit  = 10_000
+	maxActivation   = 100_000
 	maxRoundSize    = 255
 	minSaltLen      = 16
 	maxSaltLen      = 128
@@ -42,13 +47,29 @@ type Config struct {
 
 	MaxOptions int // highest allowed number of choices per case (at least 2)
 	MaxJurors  int // cap on registered jurors, which bounds the cost of a draw
+
+	// ActivationBlocks delays everything a juror can change that affects who
+	// is drawn. Added stake (including a new juror's) starts counting in
+	// draws that many blocks later, and a withdrawal must be requested that
+	// many blocks before it can be taken. The entropy pool a draw reads is
+	// likewise at least that old (and at most twice that). 0 turns the
+	// delay off: changes count in the next block and withdrawals are
+	// immediate.
+	ActivationBlocks int64
+
+	// AllowAbstain lets a juror commit and reveal VoteAbstain: the seat is
+	// not counted, and is neither rewarded nor penalized. Realms that allow
+	// it should limit who may reveal it, or any juror can sit out a hard
+	// case for free.
+	AllowAbstain bool
 }
 
 // DefaultConfig returns settings sized for a public testnet: 3 jurors, up
 // to 2 appeals (3, 7, 15 jurors), 720 blocks per phase (about 45 minutes
 // at Onyx's ~3.7-second blocks), 1 GNOT minimum stake with 0.5 GNOT locked
-// per seat, a 20% penalty on the locked amount, and at most 200 jurors so
-// that a draw (which reads the whole pool) stays cheap.
+// per seat, a 20% penalty on the locked amount, at most 200 jurors so that a
+// draw (which reads the whole pool) stays cheap, a 165-block (about 10
+// minute) activation delay and no abstaining.
 func DefaultConfig() Config {
 	return Config{
 		InitialJurors:     3,
@@ -63,6 +84,7 @@ func DefaultConfig() Config {
 		AppealFeePerJuror: 100_000,
 		MaxOptions:        5,
 		MaxJurors:         200,
+		ActivationBlocks:  165,
 	}
 }
 
@@ -100,6 +122,8 @@ func (cfg Config) Validate() error {
 	case cfg.MaxOptions < 2 || cfg.MaxOptions > maxOptionsLimit:
 		return ErrInvalidConfig
 	case cfg.MaxJurors < cfg.InitialJurors || cfg.MaxJurors > maxJurorsLimit:
+		return ErrInvalidConfig
+	case cfg.ActivationBlocks < 0 || cfg.ActivationBlocks > maxActivation:
 		return ErrInvalidConfig
 	}
 	return nil

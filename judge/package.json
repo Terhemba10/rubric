@@ -4,7 +4,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "new-key": "node scripts/new-judge-key.mjs"
+    "new-key": "node scripts/new-judge-key.mjs",
+    "new-drawer-key": "node scripts/new-drawer-key.mjs"
   },
   "dependencies": {
     "@cosmjs/crypto": "^0.39.0",

@@ -8,35 +8,41 @@
 //
 // Case lifecycle:
 //
-//	Open --Draw--> Commit --> Reveal --Advance--> Appeal --Advance--> Final
-//	  ^                                              |
-//	  +------------------- Appeal -------------------+
+//		Open --Draw--> Commit --> Reveal --Advance--> Appeal --Advance--> Final
+//		  ^                                              |
+//		  +------------------- Appeal -------------------+
 //
-//   - Draw picks jurors at random, weighted by free stake, in a later block
-//     than the case (or appeal) was created, and locks LockAmount each.
-//   - Commit: each juror submits CommitHash(vote, salt, juror).
-//   - Reveal: each juror submits vote and salt; the hash must match.
-//   - Advance tallies a round when its reveal phase is over. The option
-//     with strictly the most votes wins; a tie or no votes means "no
-//     majority" (ruling 0).
-//   - Appeal (paid, during the appeal window) starts a new round with
-//     2n+1 jurors who did not sit in earlier rounds of the case.
-//   - Advance after the appeal window (or after the last round) finalizes:
-//     the ruling is the last round's winner. Jurors (from every round)
-//     who voted for it share the pot equally; jurors who voted otherwise
-//     or did not reveal lose PenaltyBps of their locked amount into the
-//     pot. If the ruling is 0, revealed jurors neither win nor lose and
-//     the pot goes to the treasury. Integer division remainders are paid
-//     one unit at a time to the first coherent jurors, so nothing is lost.
+//	  - Draw picks jurors at random, weighted by free stake, in a later block
+//	    than the case (or appeal) was created, and locks LockAmount each.
+//	  - Commit: each juror submits CommitHash(vote, salt, juror).
+//	  - Reveal: each juror submits vote and salt; the hash must match.
+//	  - Advance tallies a round when its reveal phase is over. The option
+//	    with strictly the most votes wins; a tie or no votes means "no
+//	    majority" (ruling 0).
+//	  - Appeal (paid, during the appeal window) starts a new round with
+//	    2n+1 jurors who did not sit in earlier rounds of the case.
+//	  - Advance after the appeal window (or after the last round) finalizes:
+//	    the ruling is the last round's winner. Jurors (from every round)
+//	    who voted for it share the pot equally; jurors who voted otherwise
+//	    or did not reveal lose PenaltyBps of their locked amount into the
+//	    pot. If the ruling is 0, revealed jurors neither win nor lose and
+//	    the pot goes to the treasury. Integer division remainders are paid
+//	    one unit at a time to the first coherent jurors, so nothing is lost.
+//	  - With Config.AllowAbstain a juror may reveal VoteAbstain: the vote
+//	    is not counted, and the seat neither wins nor loses.
+//	  - With Config.ActivationBlocks, added stake and withdrawals
+//	    (RequestWithdraw, then Withdraw) affect draws only after that wait.
 //
 // Randomness: there is no randomness source on gno.land. The Court keeps a
 // public rolling entropy pool, mixed with sha256 on every Join (a hash each
 // juror commits), every Reveal (the juror's salt, fixed at commit time)
-// and every Draw. A draw uses sha256(pool, case id, round, block time).
-// The block time is not known when someone prepares an earlier input, but
-// on gno.land it has whole-second precision, so it can be guessed. This is
-// weak randomness: a realm should restrict who may call Draw and read the
-// README section "How jurors are chosen and how it could be gamed".
+// and every Draw. A draw uses sha256(pool, case id, round, block time),
+// with the pool at least ActivationBlocks old, plus a secret for
+// DrawWithSecret. The block time has whole-second precision on gno.land,
+// so it can be guessed, and without a secret every other input is public.
+// This is weak randomness: a realm should restrict who may call Draw,
+// preferably require a secret fixed in advance (see SecretHash), and read
+// the README section "How jurors are chosen and how it could be gamed".
 //
 // Unaudited. Test coins only.
 package jury
@@ -55,12 +61,18 @@ import (
 // methods trust their arguments, so only your realm's guarded crossing
 // functions may reach them.
 type Court struct {
-	cfg        Config
-	jurors     *avl.Tree // address string -> *juror, every record
-	staked     *avl.Tree // address string -> *juror, those with stake > 0
-	cases      *avl.Tree // zero-padded case id -> *caseData
-	nextID     uint64
-	pool       []byte // 32-byte rolling entropy pool (public)
+	cfg    Config
+	jurors *avl.Tree // address string -> *juror, every record
+	staked *avl.Tree // address string -> *juror, those with stake > 0
+	cases  *avl.Tree // zero-padded case id -> *caseData
+	nextID uint64
+	pool   []byte // 32-byte rolling entropy pool (public)
+
+	// Earlier values of pool, so that a draw can read one that is at least
+	// ActivationBlocks old. See drawPool.
+	poolEpoch int64  // epoch of the last change to pool
+	poolStart []byte // pool as it was when poolEpoch began
+	poolOlder []byte // pool as it was when the epoch before that began
 
 	totalStake int64 // sum of all juror stakes, locked included
 	escrow     int64 // rewards and appeal fees of unfinished cases
@@ -70,6 +82,12 @@ type Court struct {
 type juror struct {
 	stake  int64
 	locked int64
+
+	fresh   int64 // recently added stake, not counted in draws before freshAt
+	freshAt int64
+	out     int64 // stake asked to be withdrawn, ignored by draws from outAt
+	outAt   int64
+
 	active []uint64 // ids of unsettled cases where this juror has a seat
 	stats  Stats
 }
@@ -113,12 +131,15 @@ func NewCourt(cfg Config) (*Court, error) {
 	if err := cfg.Validate(); err != nil {
 		return nil, err
 	}
+	pool := hashParts([]byte("gno.land/p/nym-rubric001/jury/v1 entropy pool"))
 	return &Court{
-		cfg:    cfg,
-		jurors: avl.NewTree(),
-		staked: avl.NewTree(),
-		cases:  avl.NewTree(),
-		pool:   hashParts([]byte("gno.land/p/nym-rubric001/jury/v0 entropy pool")),
+		cfg:       cfg,
+		jurors:    avl.NewTree(),
+		staked:    avl.NewTree(),
+		cases:     avl.NewTree(),
+		pool:      pool,
+		poolStart: pool,
+		poolOlder: pool,
 	}, nil
 }
 
@@ -127,7 +148,8 @@ func NewCourt(cfg Config) (*Court, error) {
 // Join registers addr as a juror with an initial stake of amount, which the
 // caller must already have received. entropy is a 64-hex-character sha256
 // of a secret the juror chose; it is mixed into the entropy pool so that
-// early draws do not depend only on public data.
+// early draws do not depend only on public data. Both the stake and the
+// entropy count in draws only after Config.ActivationBlocks.
 func (c *Court) Join(addr address, amount int64, entropy string) error {
 	if !addr.IsValid() {
 		return ErrInvalidAddress
@@ -146,6 +168,7 @@ func (c *Court) Join(addr address, amount int64, entropy string) error {
 		return ErrInvalidEntropy
 	}
 	j := &juror{stake: amount}
+	c.freshen(j, amount)
 	c.jurors.Set(addr.String(), j)
 	c.staked.Set(addr.String(), j)
 	c.totalStake += amount
@@ -154,6 +177,8 @@ func (c *Court) Join(addr address, amount int64, entropy string) error {
 }
 
 // AddStake adds amount (already received) to a registered juror's stake.
+// It counts in draws only after Config.ActivationBlocks, and adding more
+// before then restarts that wait for all the stake still waiting.
 // A juror whose stake is 0 takes a pool slot again, so it must add at
 // least MinStake and the pool must not be full.
 func (c *Court) AddStake(addr address, amount int64) error {
@@ -175,13 +200,57 @@ func (c *Court) AddStake(addr address, amount int64) error {
 	}
 	j.stake += amount
 	c.totalStake += amount
+	c.freshen(j, amount)
+	return nil
+}
+
+// RequestWithdraw announces that a juror will withdraw amount. Until
+// Config.ActivationBlocks have passed it changes nothing: the stake still
+// counts in draws and can still be locked. After that, draws ignore it and
+// Withdraw may take it. What would remain must be 0 or at least MinStake.
+// Only one request can be open at a time.
+func (c *Court) RequestWithdraw(addr address, amount int64) error {
+	j := c.getJuror(addr)
+	if j == nil {
+		return ErrUnknownJuror
+	}
+	if j.out > 0 {
+		return ErrWithdrawPending
+	}
+	if amount < 1 || amount > j.stake {
+		return ErrInvalidAmount
+	}
+	if left := j.stake - amount; left != 0 && left < c.cfg.MinStake {
+		return ErrBelowMinStake
+	}
+	j.out = amount
+	j.outAt = runtime.ChainHeight() + c.cfg.ActivationBlocks
+	return nil
+}
+
+// CancelWithdraw drops an open withdrawal request. If draws were already
+// ignoring that stake, it counts again only after Config.ActivationBlocks.
+func (c *Court) CancelWithdraw(addr address) error {
+	j := c.getJuror(addr)
+	if j == nil {
+		return ErrUnknownJuror
+	}
+	if j.out == 0 {
+		return ErrNoWithdrawRequest
+	}
+	if runtime.ChainHeight() >= j.outAt {
+		c.freshen(j, j.out)
+	}
+	j.out, j.outAt = 0, 0
 	return nil
 }
 
 // Withdraw removes amount from a juror's free (unlocked) stake. The caller
-// must then send amount to the juror. What remains must be 0 or at least
-// MinStake. At zero stake the juror leaves the pool and frees its slot; the
-// record is kept if the juror ever sat on a jury, and deleted otherwise.
+// must then send amount to the juror. With an activation delay, the amount
+// must be covered by a request made with RequestWithdraw at least
+// ActivationBlocks ago. What remains must be 0 or at least MinStake. At
+// zero stake the juror leaves the pool and frees its slot; the record is
+// kept if the juror ever sat on a jury, and deleted otherwise.
 func (c *Court) Withdraw(addr address, amount int64) error {
 	j := c.getJuror(addr)
 	if j == nil {
@@ -189,6 +258,17 @@ func (c *Court) Withdraw(addr address, amount int64) error {
 	}
 	if amount < 1 {
 		return ErrInvalidAmount
+	}
+	if c.cfg.ActivationBlocks > 0 {
+		if j.out == 0 {
+			return ErrNoWithdrawRequest
+		}
+		if runtime.ChainHeight() < j.outAt {
+			return ErrTooEarly
+		}
+		if amount > j.out {
+			return ErrInvalidAmount
+		}
 	}
 	if amount > j.stake-j.locked {
 		return ErrStakeLocked
@@ -199,8 +279,13 @@ func (c *Court) Withdraw(addr address, amount int64) error {
 	}
 	j.stake = left
 	c.totalStake -= amount
+	if j.out > amount {
+		j.out -= amount
+	} else {
+		j.out, j.outAt = 0, 0
+	}
 	if left == 0 {
-		c.staked.Remove(addr.String())
+		c.emptied(addr, j)
 		if j.stats.Seats == 0 {
 			c.jurors.Remove(addr.String())
 		}
@@ -253,11 +338,25 @@ func (c *Court) Cancel(id uint64) (int64, error) {
 }
 
 // Draw seats the jurors of the next round, only in a block after the case
-// or appeal was created (CaseInfo.DrawFrom). The block time is part of the
-// seed, so whoever chooses when to call it has some influence: the realm
-// decides who may. With too few eligible jurors it returns
-// ErrNotEnoughJurors and changes nothing.
-func (c *Court) Draw(id uint64) error {
+// or appeal was created (CaseInfo.DrawFrom). The seed is the delayed
+// entropy pool, the case, the round and the block time, all of which are
+// public or predictable, so whoever chooses when to call it has some
+// influence: the realm decides who may. With too few eligible jurors it
+// returns ErrNotEnoughJurors and changes nothing.
+func (c *Court) Draw(id uint64) error { return c.draw(id, "") }
+
+// DrawWithSecret is Draw with a secret mixed into the seed, so that nobody
+// without the secret can predict the jury. The realm must make sure the
+// secret was fixed before the case existed, for example by checking it
+// against a hash chain (see SecretHash); the Court only mixes it in.
+func (c *Court) DrawWithSecret(id uint64, secret string) error {
+	if secret == "" {
+		return ErrInvalidSecret
+	}
+	return c.draw(id, secret)
+}
+
+func (c *Court) draw(id uint64, secret string) error {
 	cs := c.getCase(id)
 	if cs == nil {
 		return ErrUnknownCase
@@ -275,7 +374,10 @@ func (c *Court) Draw(id uint64) error {
 	if len(cands) < size {
 		return ErrNotEnoughJurors
 	}
-	seed := drawSeed(c.pool, cs.id, ri, time.Now().UnixNano())
+	seed := drawSeed(c.drawPool(now), cs.id, ri, time.Now().UnixNano())
+	if secret != "" {
+		seed = secretSeed(seed, secret)
+	}
 	chosen := weightedSample(seed, cands, size)
 
 	r := &round{
@@ -323,8 +425,8 @@ func (c *Court) Commit(id uint64, addr address, commitment string) error {
 	return nil
 }
 
-// Reveal opens a juror's committed vote. The salt is mixed into the
-// entropy pool.
+// Reveal opens a juror's committed vote: an option, or VoteAbstain when the
+// rules allow it. The salt is mixed into the entropy pool.
 func (c *Court) Reveal(id uint64, addr address, vote int, salt string) error {
 	cs := c.getCase(id)
 	if cs == nil {
@@ -345,7 +447,8 @@ func (c *Court) Reveal(id uint64, addr address, vote int, salt string) error {
 	if s.vote != 0 {
 		return ErrAlreadyRevealed
 	}
-	if vote < 1 || vote > cs.options {
+	abstain := vote == VoteAbstain && c.cfg.AllowAbstain
+	if !abstain && (vote < 1 || vote > cs.options) {
 		return ErrInvalidVote
 	}
 	if len(salt) < minSaltLen || len(salt) > maxSaltLen {
@@ -427,6 +530,38 @@ func (c *Court) TakeTreasury(amount int64) error {
 }
 
 // ---- helpers ----
+
+// freshen records that amount of j's stake only counts in draws after the
+// activation delay.
+func (c *Court) freshen(j *juror, amount int64) {
+	now := runtime.ChainHeight()
+	if now >= j.freshAt {
+		j.fresh = 0
+	}
+	j.fresh += amount
+	j.freshAt = now + c.cfg.ActivationBlocks
+}
+
+// emptied takes a juror with no stake left out of the draw pool.
+func (c *Court) emptied(addr address, j *juror) {
+	j.fresh, j.freshAt, j.out, j.outAt = 0, 0, 0, 0
+	c.staked.Remove(addr.String())
+}
+
+// weight is the free stake of j that counts in a draw at height now.
+func weight(j *juror, now int64) int64 {
+	w := j.stake - j.locked
+	if now < j.freshAt {
+		w -= j.fresh
+	}
+	if j.out > 0 && now >= j.outAt {
+		w -= j.out
+	}
+	if w < 0 {
+		return 0
+	}
+	return w
+}
 
 func (c *Court) getJuror(addr address) *juror {
 	v := c.jurors.Get(addr.String())
