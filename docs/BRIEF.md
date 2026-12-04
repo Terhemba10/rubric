@@ -105,3 +105,12 @@ Skip: gold/honeypot questions (research shows colluders can detect them; the sta
 - Cards stay still. A plain hover is fine only for links, buttons and table rows (colour change, no movement).
 - Keep the sidebar showing the current page/section (indigo pill + dot), but it must not depend on mouse-move tracking over cards.
 - Remove any tilt-related code, hooks and CSS so nothing is left unused.
+
+## UPDATE: ALERTS (owner decision 2026-12-04, 23:52) - build right AFTER the cloud jobs work, BEFORE booster 1
+Raters must not lose stake because they were offline. Opt-in alerts by Telegram (first) and email (second).
+- Connect: on the rater's profile, "Connect Telegram" (bot deep link with a one-time code, valid ~10 min, only issued to the connected wallet) and "Add email" (6-digit verification code). Prove wallet ownership before linking (signed message or connected Adena session).
+- Alerts: drawn for case X (vote within ~2h) / reveal open / 30 min left to reveal (warn about the 20% penalty) / case settled with result and GNOT change. Every alert has a button/link to the case page. One-click unsubscribe; "stop" works in Telegram.
+- Privacy: chat ids and emails NEVER go on chain. Store them off-chain in a small private DB (Turso or Vercel KV), keyed by wallet address. Store emails only after verification. Delete on disconnect.
+- Sending: from the existing cloud tick job (it already sees draws/phases). No duplicate alerts (remember what was sent).
+- Secrets: TELEGRAM_BOT_TOKEN in Vercel (owner creates the bot with @BotFather and pastes the token himself). Email provider key + a verified domain later; without a domain, ship Telegram only and say so.
+- The booster-5 Telegram item is replaced by this section.
