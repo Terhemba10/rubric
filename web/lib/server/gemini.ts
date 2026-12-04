@@ -4,7 +4,7 @@
 import { z } from "zod";
 import { answerShape, type Ask, choices, question, RateLimited, SYSTEM, toVote } from "./verdict";
 
-export const GEMINI_DEFAULT_MODEL = "gemini-3.8-flash";
+export const GEMINI_DEFAULT_MODEL = "gemini-3.6-flash";
 const API = "https://generativelanguage.googleapis.com/v1beta/models";
 const TIMEOUT_MS = 45_000;
 

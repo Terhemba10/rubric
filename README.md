@@ -52,7 +52,7 @@ npm run dev
 | Vercel env | `CRON_SECRET` | any long random string |
 | Vercel env | `DRAWER_MNEMONIC` | the drawer's seed phrase (also seeds its secret chain) |
 | Vercel env | `JUDGE_MNEMONIC` | the AI judge's seed phrase |
-| Vercel env | `GEMINI_API_KEY` | the AI judge's model (Google Gemini); `GEMINI_MODEL` is optional, default `gemini-3.8-flash` |
+| Vercel env | `GEMINI_API_KEY` | the AI judge's model (Google Gemini); `GEMINI_MODEL` is optional, default `gemini-3.6-flash` |
 | Vercel env | `ANTHROPIC_API_KEY` | optional: lets a judge labelled `Claude …` vote; `CLAUDE_MODEL` is optional |
 | GitHub secret | `CRON_SECRET` | the same string |
 | GitHub variable | `TICK_URL` | `https://<app>/api/tick` |
