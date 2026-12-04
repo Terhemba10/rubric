@@ -9,7 +9,7 @@ import { getBalance, getConfig, getRater, getRound, getTask } from "../chain/rea
 import { openWallet, send, sha256hex, simulate } from "../chain/tx";
 import type { RaterInfo, TaskInfo } from "../chain/types";
 import { errorText, type Log, outOfTime } from "./job";
-import type { Ask } from "./verdict";
+import { type Ask, costText } from "./verdict";
 
 const NAME = "Claude judge";
 const REGISTER_MAX_DEPOSIT = 2_000_000;
@@ -79,6 +79,7 @@ async function judgeCase(
       return;
     }
     const verdict = await ask(task);
+    log("judge", `case ${id}: ${verdict.model} answered, ${costText(verdict.model, verdict.usage)}`);
     const sent = await send(wallet, {
       func: "Commit",
       args: [String(id), commitHash(verdict.vote, salt, me.address)],

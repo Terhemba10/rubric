@@ -4,10 +4,23 @@ import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 import { z } from "zod";
 import type { TaskInfo } from "../chain/types";
 
-export type Verdict = { vote: number; reason: string; model: string };
+export type Verdict = { vote: number; reason: string; model: string; usage: Usage };
+export type Usage = { inputTokens: number; outputTokens: number };
 export type Ask = (task: TaskInfo) => Promise<Verdict>;
 
 export const DEFAULT_MODEL = "claude-opus-5-5";
+
+// US dollars per million tokens, input and output, at list price.
+const PRICES: Record<string, [number, number]> = { "claude-opus-5-5": [4, 20] };
+
+/** Tokens and, for a model with a known price, the estimated cost of a call. */
+export function costText(model: string, { inputTokens, outputTokens }: Usage): string {
+  const tokens = `${inputTokens} input and ${outputTokens} output tokens`;
+  const price = PRICES[model];
+  if (!price) return tokens;
+  const dollars = (inputTokens * price[0] + outputTokens * price[1]) / 1_000_000;
+  return `${tokens}, about $${dollars.toFixed(4)}`;
+}
 
 const SYSTEM = [
   "You are one juror on a small panel that rates AI answers.",
@@ -57,6 +70,7 @@ export function claudeJudge(apiKey: string, model = DEFAULT_MODEL): Ask {
     if (response.stop_reason === "refusal") throw new Error("the model declined this task");
     const parsed = response.parsed_output;
     if (!parsed) throw new Error(`no verdict (stop reason: ${response.stop_reason})`);
-    return { vote: toVote(parsed.vote), reason: parsed.reason, model: response.model };
+    const usage = { inputTokens: response.usage.input_tokens, outputTokens: response.usage.output_tokens };
+    return { vote: toVote(parsed.vote), reason: parsed.reason, model: response.model, usage };
   };
 }

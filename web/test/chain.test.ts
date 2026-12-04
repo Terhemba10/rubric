@@ -4,7 +4,7 @@ import { bool, DecodeError, int, list, str } from "../lib/chain/decode";
 import { juryConfig, raterInfo, roundInfo, taskInfo } from "../lib/chain/types";
 import { drawChain, nextSecret } from "../lib/server/draw-chain";
 import { candidateVotes, commitHash, saltFor } from "../lib/server/judge";
-import { question, toVote } from "../lib/server/verdict";
+import { costText, question, toVote } from "../lib/server/verdict";
 import fixtures from "./fixtures/onyx.json";
 
 const JUDGE = "g1es30pfmd22xfujnm25hk8qjuvgrp8eytg6mps7";
@@ -88,5 +88,13 @@ describe("the package page", () => {
     const source = readFileSync(new URL("../../jury/examples/arbiter/arbiter.gno", import.meta.url), "utf8");
     const { ARBITER } = await import("../content/arbiter");
     expect(ARBITER).toBe(source.replace(/\r\n/g, "\n"));
+  });
+});
+
+describe("judging cost", () => {
+  it("prices a known model and only counts tokens for others", () => {
+    const usage = { inputTokens: 1000, outputTokens: 500 };
+    expect(costText("claude-opus-5-5", usage)).toBe("1000 input and 500 output tokens, about $0.0140");
+    expect(costText("some-other-model", usage)).toBe("1000 input and 500 output tokens");
   });
 });

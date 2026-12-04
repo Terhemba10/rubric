@@ -8,6 +8,10 @@ import { errorText, type Log, outOfTime } from "./job";
 const DRAW_MAX_DEPOSIT = 5_000_000;
 const SETTLE_MAX_DEPOSIT = 10_000_000; // first settlements create category records
 
+// The five calibration cases wait for real raters (owner decision, 2026-12-05):
+// this job does not draw them. Empty this list when they should run.
+export const HELD_CASES: ReadonlySet<number> = new Set([3, 4, 5, 6, 7]);
+
 export async function runDrawer(mnemonic: string, deadline: number, log: Log): Promise<void> {
   const wallet = await openWallet(mnemonic);
   const me = await wallet.getAddress();
@@ -24,7 +28,7 @@ export async function runDrawer(mnemonic: string, deadline: number, log: Log): P
       if (c.needsAdvance) {
         const sent = await send(wallet, { func: "Advance", args: [String(id)], maxDeposit: SETTLE_MAX_DEPOSIT });
         log("drawer", `case ${id}: advanced (${sent.hash})`);
-      } else if (isDrawer && c.phase === "open" && c.canDraw) {
+      } else if (isDrawer && c.phase === "open" && c.canDraw && !HELD_CASES.has(id)) {
         const secret = nextSecret(chain, await getDrawAnchor());
         if (!secret) {
           log("drawer", "the realm's draw anchor is not from this chain, or the chain is used up");
