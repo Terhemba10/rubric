@@ -5,6 +5,7 @@ import { juryConfig, raterInfo, roundInfo, taskInfo } from "../lib/chain/types";
 import { drawChain, nextSecret } from "../lib/server/draw-chain";
 import { candidateVotes, commitHash, saltFor } from "../lib/server/judge";
 import { costText, question, toVote } from "../lib/server/verdict";
+import { seedShapeProblem } from "../lib/server/job";
 import fixtures from "./fixtures/onyx.json";
 
 const JUDGE = "g1es30pfmd22xfujnm25hk8qjuvgrp8eytg6mps7";
@@ -96,5 +97,13 @@ describe("judging cost", () => {
     const usage = { inputTokens: 1000, outputTokens: 500 };
     expect(costText("claude-opus-5-5", usage)).toBe("1000 input and 500 output tokens, about $0.0140");
     expect(costText("some-other-model", usage)).toBe("1000 input and 500 output tokens");
+  });
+});
+
+describe("seed shape", () => {
+  it("counts words without repeating them", () => {
+    expect(seedShapeProblem(" ")).toBe("holds 0 words, not a 24-word seed phrase");
+    expect(seedShapeProblem("something-else")).toBe("holds 1 word, not a 24-word seed phrase");
+    expect(seedShapeProblem(Array(24).fill("word").join(" ") + "\n")).toBeNull();
   });
 });

@@ -15,9 +15,13 @@ export const HELD_CASES: ReadonlySet<number> = new Set([3, 4, 5, 6, 7]);
 export async function runDrawer(mnemonic: string, deadline: number, log: Log): Promise<void> {
   const wallet = await openWallet(mnemonic);
   const me = await wallet.getAddress();
-  const isDrawer = (await getDrawer()) === me;
-  if (!isDrawer) log("drawer", `${me} is not the realm's drawer yet: only advancing cases`);
-  const chain = isDrawer ? drawChain(mnemonic.trim()) : [];
+  const named = await getDrawer();
+  const isDrawer = named === me;
+  const chain = drawChain(mnemonic.trim());
+  if (!isDrawer) {
+    // Address and fingerprint are the public half of the seed.
+    log("drawer", `this seed is ${me} with chain fingerprint ${chain[0]}; the realm names ${named || "no drawer"}: only advancing cases`);
+  }
 
   for (const id of await getOpenCaseIds()) {
     if (outOfTime(deadline)) return;

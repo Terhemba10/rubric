@@ -28,9 +28,10 @@ export function candidateVotes(options: number, mayAbstain: boolean): number[] {
 
 async function register(wallet: GnoWallet, mnemonic: string, log: Log): Promise<void> {
   const { minStake } = await getConfig();
-  const balance = await getBalance(await wallet.getAddress());
+  const address = await wallet.getAddress();
+  const balance = await getBalance(address);
   if (balance < minStake + REGISTER_MAX_DEPOSIT + 1_000_000) {
-    log("judge", `needs funds to register (balance ${balance} ugnot)`);
+    log("judge", `${address} needs funds to register (balance ${balance} ugnot)`);
     return;
   }
   const entropy = sha256hex(createHmac("sha256", mnemonic).update("rubric entropy v1").digest("hex"));
@@ -40,7 +41,7 @@ async function register(wallet: GnoWallet, mnemonic: string, log: Log): Promise<
     send: minStake,
     maxDeposit: REGISTER_MAX_DEPOSIT,
   });
-  log("judge", `registered with ${minStake} ugnot stake (${sent.hash})`);
+  log("judge", `${address} registered with ${minStake} ugnot stake (${sent.hash})`);
 }
 
 /** Which vote the commitment holds: the one whose reveal the chain accepts. */
