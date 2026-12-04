@@ -31,11 +31,15 @@ export async function GET(request: Request) {
   };
   const deadline = Date.now() + 25_000; // start no new work after this
   const { DRAWER_MNEMONIC, JUDGE_MNEMONIC } = process.env;
-  const models = providers(process.env);
+  const params = new URL(request.url).searchParams;
+  // &model=gemini-... lets a probe try another Gemini model than the one configured.
+  const tried = params.get("probe") === null ? null : params.get("model");
+  const other = tried && /^gemini-[a-z0-9.-]{1,40}$/.test(tried) ? { GEMINI_MODEL: tried } : {};
+  const models = providers({ ...process.env, ...other });
 
   // ?probe=<case> asks the first model with a key about one case to check the API key and the
   // cost. The verdict is neither logged nor sent anywhere.
-  const probe = new URL(request.url).searchParams.get("probe");
+  const probe = params.get("probe");
   if (probe !== null) {
     try {
       if (models.length === 0) throw new Error("neither GEMINI_API_KEY nor ANTHROPIC_API_KEY is set");

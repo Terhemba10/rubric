@@ -11,6 +11,9 @@ on:
       probe:
         description: "Case number to cost-check with one model call (no vote is cast)"
         required: false
+      model:
+        description: "With probe: a Gemini model to try instead of the configured one"
+        required: false
 
 permissions: {}
 
@@ -25,6 +28,7 @@ jobs:
       TICK_URL: ${{ vars.TICK_URL }}
       CRON_SECRET: ${{ secrets.CRON_SECRET }}
       PROBE: ${{ inputs.probe }}
+      MODEL: ${{ inputs.model }}
     steps:
       - name: Run one pass
         run: |
@@ -37,6 +41,10 @@ jobs:
           if [ -n "$PROBE" ]; then
             case "$PROBE" in *[!0-9]*) echo "probe must be a case number"; exit 1 ;; esac
             url="$url?probe=$PROBE"
+            if [ -n "$MODEL" ]; then
+              case "$MODEL" in *[!a-z0-9.-]*) echo "not a model name"; exit 1 ;; esac
+              url="$url&model=$MODEL"
+            fi
           fi
           printf 'header = "Authorization: Bearer %s"\n' "$CRON_SECRET" |
             curl --config - --fail-with-body --silent --show-error --max-time 130 "$url"
