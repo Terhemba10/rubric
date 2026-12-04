@@ -1,5 +1,7 @@
 # Rubric
 
+[![gno test](https://github.com/Terhemba10/rubric/actions/workflows/gno-test.yml/badge.svg)](https://github.com/Terhemba10/rubric/actions/workflows/gno-test.yml)
+
 **Kleros-style juries meet Sapien-style evaluator records, as a reusable Gno package, with an AI judge that has to earn its rank like every human.**
 
 > Status: work in progress for the Gnome Tavern hackathon. Setup is verified on the Gno testnet (Onyx, `onyx-1`); the jury package is not written yet.
@@ -24,7 +26,9 @@ People who evaluate AI (raters, annotators, AI trainers) cannot prove their qual
 
 ## Development
 
-The native Windows `gno` CLI cannot resolve imports, so `scripts/gno.sh` runs the official Linux build in Docker:
+Users need nothing but a browser and the Adena wallet. For contributors, tests run in GitHub Actions on every push (`.github/workflows/gno-test.yml`, Linux, gno v1.8.1 to match Onyx).
+
+Optional local runner on Windows: the native Windows `gno` CLI cannot resolve imports, so `scripts/gno.sh` runs the official Linux build in Docker:
 
 ```sh
 scripts/gno.sh test -v ./setup/hello

@@ -1,0 +1,67 @@
+name: gno test
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  # Onyx (onyx-1) runs gno v1.8.1; keep the toolchain matched to the chain.
+  GNO_VERSION: v1.8.1
+  ONYX_RPC: https://rpc.onyx.testnets.gno.land:443
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Cache gno toolchain
+        id: cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/gno-src
+            ~/gno-bin
+          key: gno-${{ env.GNO_VERSION }}-v1
+
+      - name: Download gno ${{ env.GNO_VERSION }} (checksum-verified) and its stdlibs
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          set -euo pipefail
+          mkdir -p ~/gno-bin && cd ~/gno-bin
+          base="https://github.com/gnolang/gno/releases/download/${GNO_VERSION}"
+          curl -fsSL -o gno_linux_amd64 "$base/gno_linux_amd64"
+          curl -fsSL -o CHECKSUMS.txt "$base/CHECKSUMS.txt"
+          grep ' gno_linux_amd64$' CHECKSUMS.txt | sha256sum -c -
+          chmod +x gno_linux_amd64
+          # GNOROOT: the stdlib sources the binary was built against.
+          git clone --quiet --depth 1 --branch "$GNO_VERSION" \
+            --filter=blob:none --sparse https://github.com/gnolang/gno.git ~/gno-src
+          cd ~/gno-src && git sparse-checkout set gnovm/stdlibs gnovm/tests/stdlibs examples
+
+      - name: Put gno on PATH
+        run: |
+          echo "GNOROOT=$HOME/gno-src" >> "$GITHUB_ENV"
+          ln -sf ~/gno-bin/gno_linux_amd64 /usr/local/bin/gno
+          gno version || true
+
+      - name: Fetch on-chain dependencies from Onyx
+        run: |
+          set -euo pipefail
+          for mod in $(git ls-files '*gnomod.toml'); do
+            dir=$(dirname "$mod")
+            echo "::group::deps $dir"
+            (cd "$dir" && gno mod download -remote-overrides "gno.land=${ONYX_RPC}")
+            echo "::endgroup::"
+          done
+
+      - name: Lint
+        run: gno lint ./...
+
+      - name: Test
+        run: gno test -v ./...
