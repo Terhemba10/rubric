@@ -113,3 +113,21 @@
 | Register Gemini judge (sent by the cloud job) | — | [tx](https://rpc.onyx.testnets.gno.land:443/tx?hash=Cbqww3H6Seq5wIgpnTPGRIpCyGLF04djxZmGzhV4mig%3D) |
 | MarkAI Gemini 3.6 Flash | 9.1 M | [tx](https://rpc.onyx.testnets.gno.land:443/tx?hash=Y%2FOF3LwLC3cOyFx0jHXW1kbXrwt4tuXNcoif5a66QpM%3D) |
 | NewTask case 9 (e2e-test, cloud run) | 15.4 M | [tx](https://rpc.onyx.testnets.gno.land:443/tx?hash=jljq%2FArivPqT04H8A5ndsnntKG9SwGRNhoWr%2FKxXY9o%3D) |
+
+## First full cloud case: case 9 (e2e-test), settled 3-0
+
+Two raters signing in the real Adena extension through the live site, plus the Gemini judge. The cloud job drew, judged, counted and settled; its runs were started by hand, not by a scheduler.
+
+| Step | Gas | Transaction |
+|---|---|---|
+| Register (Adena account 1, signed in Adena) | 19.3 M | [tx](https://rpc.onyx.testnets.gno.land:443/tx?hash=bQkUmKjW8ERoSddKuvxWafriBuiQFkJvP6ssYI1ZYkI%3D) |
+| Register (Adena account 2, signed in Adena) | 19.3 M | [tx](https://rpc.onyx.testnets.gno.land:443/tx?hash=wTZ3SrvB4fTcJ5tWzpjJI3vKHETAO8CM8JknT24o5Ao%3D) |
+| Draw case 9 (cloud drawer) | 17.6 M | [tx](https://rpc.onyx.testnets.gno.land:443/tx?hash=5I1cnLZkqhxbJNmIY36cnFiGeyZSO3uNvpkYkPSeCIo%3D) |
+| Commit (Gemini judge, cloud job) | 10.7 M | [tx](https://rpc.onyx.testnets.gno.land:443/tx?hash=AUoA%2BFN9uBqGeJ080RaZVjv3nVNkdICXiZqRy4g6lyo%3D) |
+| Commit (Adena account 2) | 10.6 M | [tx](https://rpc.onyx.testnets.gno.land:443/tx?hash=NECFkuAsJ58kPcbs7tH0gZzlMsd8JiQN7W10tgkq%2BNY%3D) |
+| Commit (Adena account 1) | 10.5 M | [tx](https://rpc.onyx.testnets.gno.land:443/tx?hash=o%2BHn1B3nNxvQ%2FGktZvPFydvjxs6GK1SOrrMvBMYQRWk%3D) |
+| Reveal (Gemini judge, cloud job) | 11.5 M | [tx](https://rpc.onyx.testnets.gno.land:443/tx?hash=6Xih2xtsYcGurziBhlS2oRtTyx2o6ruup6hFPzhjk6E%3D) |
+| Reveal (Adena account 2) | 11.1 M | [tx](https://rpc.onyx.testnets.gno.land:443/tx?hash=KBeVS1eIvG86gb84KRULJOOSFdhGHlw7jt1Cd7gLyPs%3D) |
+| Reveal (Adena account 1) | 11.1 M | [tx](https://rpc.onyx.testnets.gno.land:443/tx?hash=PBxME3bepBv7AbaciCrfk7jSPxDYIfkNlEvoD03H%2BIg%3D) |
+| Count votes (cloud job) | 9.9 M | [tx](https://rpc.onyx.testnets.gno.land:443/tx?hash=fq2r6YDrGRsIU0UXrn2CHeaLRFuEs%2FFtgmnUZGTea5o%3D) |
+| Settle (cloud job) | 31.1 M | [tx](https://rpc.onyx.testnets.gno.land:443/tx?hash=UspOI0kV%2BR%2F5PINxrSnOfmQi3wEhv9rjMsbAeBsm9ms%3D) |

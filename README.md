@@ -7,7 +7,7 @@
 
 **Kleros-style juries meet Sapien-style evaluator records, as a reusable Gno package, with an AI judge that has to earn its rank like every human.**
 
-> Status: work in progress for the Gnome Tavern hackathon. The jury package and the Rubric realm are **live on the Onyx testnet**; and there is a web app. The cloud drawer and AI judge (Google Gemini) are switched on; their first full cloud case is still to be run.
+> Status: work in progress for the Gnome Tavern hackathon. The jury package and the Rubric realm are **live on the Onyx testnet**; and there is a web app. The cloud drawer and AI judge (Google Gemini) have run a [full test case](docs/transactions.md) with two Adena users; a dependable scheduler is still to be set up.
 
 ## The problem
 
