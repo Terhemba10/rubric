@@ -78,3 +78,12 @@ The product must run with ZERO installs for users except the Adena wallet. No Do
 - Tests: move off local Docker. Add GitHub Actions CI that runs `gno test` on Linux on every push, plus a status badge in the README. scripts/gno.sh (Docker) stays only as an optional local tool.
 - Check whether Adena works on mobile. If not, say so in the app ("vote from desktop").
 - Onboarding in the app: connect wallet -> faucet link -> register + stake (min ~1 GNOT) -> first case. Must work for a first-time user in under 3 minutes.
+
+## UPDATE: DESIGN (owner decision 2026-12-04) - overrides anything above
+- LIGHT MODE ONLY. No dark mode, no theme toggle, do not follow the OS dark setting.
+- Follow the approved design: https://claude.ai/artifact/F7DwwJL2vWguNt5dpCvBw8 (two screens: Overview and "Vote on a case").
+- Colors: page #F7F8FA, cards #FFFFFF, borders #E4E7EC, text #101828, secondary text #475467, accent indigo #4338CA (hover #3730A3, soft #EEF0FF), success #067647 on #ECFDF3, warning #B54708 on #FFFAEB, loss #B42318.
+- Fonts: Inter (body), Space Grotesk (headings), JetBrains Mono (numbers, addresses, case ids).
+- Layout: left sidebar (Workspace: Overview, Open cases, Leaderboard, My record; Learn: How it works, Use the jury package, View realm source; "Onyx testnet" dot at bottom). Cards 14px radius, small UPPERCASE letter-spaced labels.
+- Must work on a phone: sidebar stacks, tables scroll sideways.
+- LOGO (chosen 2026-12-04): option B "The Jury": seven seats in an arc around a verdict tick, white on indigo #4338CA rounded square. File: web/public/logo.svg. Use it in the sidebar, as the favicon and in the README. Wordmark "Rubric" in Space Grotesk 700. At 16px the dots blur: for the favicon, test it and if needed use a simplified 5-dot version.
