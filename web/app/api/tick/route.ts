@@ -2,10 +2,11 @@
 // "Authorization: Bearer $CRON_SECRET"; without that header nothing runs, so
 // strangers cannot spend the drawer's gas or the judge's API credit.
 import { timingSafeEqual } from "node:crypto";
+import { getTask } from "@/lib/chain/reads";
 import { runDrawer } from "@/lib/server/drawer";
 import { errorText, type Log, seedShapeProblem } from "@/lib/server/job";
 import { runJudge } from "@/lib/server/judge";
-import { claudeJudge, DEFAULT_MODEL } from "@/lib/server/verdict";
+import { claudeJudge, costText, DEFAULT_MODEL } from "@/lib/server/verdict";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -29,6 +30,22 @@ export async function GET(request: Request) {
   };
   const deadline = Date.now() + 25_000; // start no new work after this
   const { DRAWER_MNEMONIC, JUDGE_MNEMONIC, ANTHROPIC_API_KEY, JUDGE_MODEL } = process.env;
+
+  // ?probe=<case> asks the model about one case to check the API key and the
+  // cost. The verdict is neither logged nor sent anywhere.
+  const probe = new URL(request.url).searchParams.get("probe");
+  if (probe !== null) {
+    try {
+      if (!ANTHROPIC_API_KEY) throw new Error("ANTHROPIC_API_KEY is not set");
+      const task = /^[0-9]{1,9}$/.test(probe) ? await getTask(Number(probe)) : null;
+      if (!task) throw new Error("no such case");
+      const verdict = await claudeJudge(ANTHROPIC_API_KEY, JUDGE_MODEL || DEFAULT_MODEL)(task);
+      log("probe", `case ${task.id}: ${verdict.model} answered, ${costText(verdict.model, verdict.usage)}`);
+    } catch (err) {
+      log("probe", errorText(err));
+    }
+    return Response.json({ ran: new Date().toISOString(), log: lines });
+  }
 
   // One after the other: a draw made now can be judged in the same pass.
   const seeded = async (job: string, name: string, seed: string | undefined, run: (seed: string) => Promise<void>) => {
