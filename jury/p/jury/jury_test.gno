@@ -16,6 +16,7 @@ import (
 
 func TestConfigValidate(t *testing.T) {
 	uassert.NoError(t, DefaultConfig().Validate())
+	uassert.Equal(t, 200, DefaultConfig().MaxJurors, "hackathon rater cap")
 	uassert.NoError(t, testConfig().Validate())
 
 	bad := map[string]func(*Config){
@@ -126,9 +127,10 @@ func TestAddStakeAndWithdraw(t *testing.T) {
 	urequire.NoError(t, c.Withdraw(a, 1_000))
 	l.out(1_000)
 
-	info, ok := c.Juror(a)
-	uassert.True(t, ok, "record kept at zero stake")
-	uassert.Equal(t, int64(0), info.Stake)
+	// Never sat on a jury, so withdrawing everything deletes the record
+	// (records with history are kept: TestReturningJurorKeepsRecord...).
+	_, ok := c.Juror(a)
+	uassert.False(t, ok)
 	checkSolvent(t, c, l)
 }
 
@@ -886,4 +888,64 @@ func TestCaseInfoNeedsAdvance(t *testing.T) {
 	uassert.Equal(t, "reveal", PhaseReveal.String())
 	uassert.Equal(t, "coherent", ResultCoherent.String())
 	uassert.Equal(t, uint64(1), c.CaseCount())
+}
+
+// ---------- pool slots ----------
+
+func TestFullWithdrawalFreesTheSlot(t *testing.T) {
+	cfg := testConfig()
+	cfg.MaxJurors = 3
+	c := newCourt(t, cfg)
+	l := &ledger{}
+	joinAll(t, c, l, names("j", 3), 1_000)
+	urequire.ErrorIs(t, c.Join(addr("late"), 1_000, entropyOf("late")), ErrPoolFull)
+
+	// A juror who never sat leaves no record behind.
+	urequire.NoError(t, c.Withdraw(addr("ja"), 1_000))
+	l.out(1_000)
+	uassert.Equal(t, 2, c.JurorCount())
+	uassert.Equal(t, 2, c.RecordCount())
+	_, ok := c.Juror(addr("ja"))
+	uassert.False(t, ok)
+	urequire.NoError(t, c.Join(addr("late"), 1_000, entropyOf("late")))
+	l.in(1_000)
+	checkSolvent(t, c, l)
+}
+
+func TestReturningJurorKeepsRecordAndNeedsASlot(t *testing.T) {
+	cfg := testConfig()
+	cfg.MaxJurors = 3
+	c := newCourt(t, cfg)
+	l := &ledger{}
+	joinAll(t, c, l, names("j", 3), 1_000)
+	id := openAndDraw(t, c, l, 2, 0)
+	playRound(t, c, id, []int{1, 1, 1})
+	_, _, err := c.Advance(id)
+	urequire.NoError(t, err)
+	r, _ := c.Round(id, 0)
+	skipPast(r.RevealEnd + cfg.AppealBlocks + 1)
+	_, final, err := c.Advance(id)
+	urequire.NoError(t, err)
+	urequire.True(t, final)
+
+	a := addr("ja")
+	urequire.NoError(t, c.Withdraw(a, 1_000))
+	l.out(1_000)
+	uassert.Equal(t, 2, c.JurorCount())
+	uassert.Equal(t, 3, c.RecordCount())
+	info, ok := c.Juror(a)
+	urequire.True(t, ok)
+	uassert.Equal(t, 1, info.Stats.Coherent)
+
+	uassert.ErrorIs(t, c.Join(a, 1_000, entropyOf("ja")), ErrAlreadyJuror)
+	uassert.ErrorIs(t, c.AddStake(a, 999), ErrBelowMinStake)
+	urequire.NoError(t, c.Join(addr("new"), 1_000, entropyOf("new")))
+	l.in(1_000)
+	uassert.ErrorIs(t, c.AddStake(a, 1_000), ErrPoolFull)
+	urequire.NoError(t, c.Withdraw(addr("new"), 1_000))
+	l.out(1_000)
+	urequire.NoError(t, c.AddStake(a, 1_000))
+	l.in(1_000)
+	uassert.Equal(t, 3, c.JurorCount())
+	checkSolvent(t, c, l)
 }

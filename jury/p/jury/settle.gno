@@ -173,6 +173,9 @@ func (c *Court) finalize(cs *caseData, ref Refund) Settlement {
 
 	for ri, r := range cs.rounds {
 		for _, s := range r.seats {
+			if c.getJuror(s.juror).stake == 0 {
+				c.staked.Remove(s.juror.String()) // penalties emptied it
+			}
 			set.Payouts = append(set.Payouts, Payout{
 				Juror: s.juror, Round: ri, Vote: s.vote, Result: s.result, Delta: s.delta,
 			})

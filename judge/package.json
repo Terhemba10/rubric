@@ -1,0 +1,14 @@
+{
+  "name": "rubric-judge",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "new-key": "node scripts/new-judge-key.mjs"
+  },
+  "dependencies": {
+    "@cosmjs/crypto": "^0.39.0",
+    "@gnolang/gno-js-client": "^4.0.0",
+    "@gnolang/tm2-js-client": "^4.0.0"
+  }
+}

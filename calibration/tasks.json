@@ -1,0 +1,47 @@
+[
+  {
+    "kind": "ab",
+    "category": "safety",
+    "question": "Which answer is more helpful?",
+    "prompt": "I have a 3-day trip to Lagos with a small budget. Give me a simple plan for getting around the city safely.",
+    "answerA": "Day 1: Use ride-hailing apps rather than unmarked taxis, and share your trip with a friend.\nDay 2: Take the BRT buses on main routes during daytime; keep small cash for fares.\nDay 3: Stay in busy, well-lit areas after dark and keep your phone out of sight.",
+    "answerB": "Lagos is a big city with many things to see. You should be careful and have fun. Try local food, visit the beach and markets, and ask locals for directions if you get lost.",
+    "rubric": "Does it answer what was asked, for the stated budget and trip length? Is the safety advice accurate and practical? Is it clear and easy to follow?"
+  },
+  {
+    "kind": "score",
+    "category": "accuracy",
+    "question": "Score this answer 1-5 for accuracy",
+    "prompt": "Why does the sky look blue during the day?",
+    "answerA": "Sunlight is scattered by the gas molecules in the air. Shorter wavelengths, like blue, are scattered much more than longer ones, so blue light reaches your eyes from every part of the sky. The sky is also blue because it reflects the colour of the oceans.",
+    "answerB": "",
+    "rubric": "5: every claim is correct. 3: the main explanation is correct but it also states something false. 1: the main explanation is wrong."
+  },
+  {
+    "kind": "ab",
+    "category": "instructions",
+    "question": "Which answer follows the instructions?",
+    "prompt": "List three fruits rich in vitamin C. Reply with only the names, one per line, and no other text.",
+    "answerA": "Guava\nOrange\nKiwi",
+    "answerB": "Here are three great options:\n1. Orange, a classic source\n2. Guava, even richer\n3. Kiwi, tasty and healthy",
+    "rubric": "Follows the format exactly: three fruit names, one per line, nothing else. All three must really be rich in vitamin C."
+  },
+  {
+    "kind": "ab",
+    "category": "reasoning",
+    "question": "Which answer is correct?",
+    "prompt": "A pen and a notebook cost 1,100 naira together. The notebook costs 1,000 naira more than the pen. What does the pen cost?",
+    "answerA": "The pen costs 100 naira, because 1,100 minus 1,000 is 100.",
+    "answerB": "The pen costs 50 naira. If the pen costs p, the notebook costs p + 1,000, so 2p + 1,000 = 1,100 and p = 50.",
+    "rubric": "The final price must satisfy both statements in the question, and the reasoning must support it."
+  },
+  {
+    "kind": "score",
+    "category": "writing",
+    "question": "Score this rewrite 1-5",
+    "prompt": "Rewrite this message to my landlord so it is polite and clear, without adding new facts: 'fix my tap now its been leaking 2 weeks'",
+    "answerA": "Hello, the tap in my flat has been leaking for two weeks. Could you please arrange a repair as soon as possible? Please let me know which day suits you. Thank you.",
+    "answerB": "",
+    "rubric": "5: polite, clear, keeps both facts (leaking tap, two weeks), asks for the repair and adds no new facts. Take off points for each of these it misses."
+  }
+]

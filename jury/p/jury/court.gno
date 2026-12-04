@@ -52,10 +52,10 @@ import (
 // functions may reach them.
 type Court struct {
 	cfg        Config
-	jurors     *avl.Tree // address string -> *juror
+	jurors     *avl.Tree // address string -> *juror, every record
+	staked     *avl.Tree // address string -> *juror, those with stake > 0
 	cases      *avl.Tree // zero-padded case id -> *caseData
 	nextID     uint64
-	jurorCount int
 	pool       []byte // 32-byte rolling entropy pool (public)
 
 	totalStake int64 // sum of all juror stakes, locked included
@@ -112,6 +112,7 @@ func NewCourt(cfg Config) (*Court, error) {
 	return &Court{
 		cfg:    cfg,
 		jurors: avl.NewTree(),
+		staked: avl.NewTree(),
 		cases:  avl.NewTree(),
 		pool:   hashParts([]byte("gno.land/p/nym-rubric001/jury/v0 entropy pool")),
 	}, nil
@@ -133,21 +134,24 @@ func (c *Court) Join(addr address, amount int64, entropy string) error {
 	if amount < c.cfg.MinStake || amount > MaxAmount {
 		return ErrBelowMinStake
 	}
-	if c.jurorCount >= c.cfg.MaxJurors {
+	if c.staked.Size() >= c.cfg.MaxJurors {
 		return ErrPoolFull
 	}
 	e, ok := decodeHash(entropy)
 	if !ok {
 		return ErrInvalidEntropy
 	}
-	c.jurors.Set(addr.String(), &juror{stake: amount})
-	c.jurorCount++
+	j := &juror{stake: amount}
+	c.jurors.Set(addr.String(), j)
+	c.staked.Set(addr.String(), j)
 	c.totalStake += amount
 	c.mix([]byte("join"), []byte(addr.String()), e)
 	return nil
 }
 
 // AddStake adds amount (already received) to a registered juror's stake.
+// A juror whose stake is 0 takes a pool slot again, so it must add at
+// least MinStake and the pool must not be full.
 func (c *Court) AddStake(addr address, amount int64) error {
 	j := c.getJuror(addr)
 	if j == nil {
@@ -156,6 +160,15 @@ func (c *Court) AddStake(addr address, amount int64) error {
 	if amount < 1 || amount > MaxAmount || j.stake+amount > MaxAmount {
 		return ErrInvalidAmount
 	}
+	if j.stake == 0 {
+		if amount < c.cfg.MinStake {
+			return ErrBelowMinStake
+		}
+		if c.staked.Size() >= c.cfg.MaxJurors {
+			return ErrPoolFull
+		}
+		c.staked.Set(addr.String(), j)
+	}
 	j.stake += amount
 	c.totalStake += amount
 	return nil
@@ -163,7 +176,8 @@ func (c *Court) AddStake(addr address, amount int64) error {
 
 // Withdraw removes amount from a juror's free (unlocked) stake. The caller
 // must then send amount to the juror. What remains must be 0 or at least
-// MinStake. The juror's record is kept even at zero stake.
+// MinStake. At zero stake the juror leaves the pool and frees its slot; the
+// record is kept if the juror ever sat on a jury, and deleted otherwise.
 func (c *Court) Withdraw(addr address, amount int64) error {
 	j := c.getJuror(addr)
 	if j == nil {
@@ -181,6 +195,12 @@ func (c *Court) Withdraw(addr address, amount int64) error {
 	}
 	j.stake = left
 	c.totalStake -= amount
+	if left == 0 {
+		c.staked.Remove(addr.String())
+		if j.stats.Seats == 0 {
+			c.jurors.Remove(addr.String())
+		}
+	}
 	return nil
 }
 

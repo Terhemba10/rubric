@@ -127,8 +127,12 @@ type CaseInfo struct {
 // Config returns the Court's rules.
 func (c *Court) Config() Config { return c.cfg }
 
-// JurorCount returns the number of registered jurors.
-func (c *Court) JurorCount() int { return c.jurorCount }
+// JurorCount returns the number of jurors in the pool (stake > 0).
+func (c *Court) JurorCount() int { return c.staked.Size() }
+
+// RecordCount returns the number of juror records: the pool plus jurors who
+// withdrew everything but have a history.
+func (c *Court) RecordCount() int { return c.jurors.Size() }
 
 // CaseCount returns the number of cases created (the highest id).
 func (c *Court) CaseCount() uint64 { return c.nextID }

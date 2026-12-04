@@ -45,9 +45,10 @@ type Config struct {
 }
 
 // DefaultConfig returns settings sized for a public testnet: 3 jurors, up
-// to 2 appeals (3, 7, 15 jurors), about one hour per phase at 5-second
-// blocks, 1 GNOT minimum stake with 0.5 GNOT locked per seat, and a 20%
-// penalty on the locked amount.
+// to 2 appeals (3, 7, 15 jurors), 720 blocks per phase (about 45 minutes
+// at Onyx's ~3.7-second blocks), 1 GNOT minimum stake with 0.5 GNOT locked
+// per seat, a 20% penalty on the locked amount, and at most 200 jurors so
+// that a draw (which reads the whole pool) stays cheap.
 func DefaultConfig() Config {
 	return Config{
 		InitialJurors:     3,
@@ -61,7 +62,7 @@ func DefaultConfig() Config {
 		PenaltyBps:        2_000,
 		AppealFeePerJuror: 100_000,
 		MaxOptions:        5,
-		MaxJurors:         1_000,
+		MaxJurors:         200,
 	}
 }
 

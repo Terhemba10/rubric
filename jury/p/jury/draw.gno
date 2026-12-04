@@ -32,7 +32,7 @@ func (c *Court) eligible(cs *caseData) []candidate {
 		}
 	}
 	var out []candidate
-	c.jurors.Iterate("", "", func(key string, v any) bool {
+	c.staked.Iterate("", "", func(key string, v any) bool {
 		j := v.(*juror)
 		free := j.stake - j.locked
 		if free >= c.cfg.LockAmount && !seated[key] {
