@@ -6,7 +6,7 @@ import { answerShape, type Ask, choices, question, RateLimited, SYSTEM, toVote }
 
 export const GEMINI_DEFAULT_MODEL = "gemini-3.8-flash";
 const API = "https://generativelanguage.googleapis.com/v1beta/models";
-const TIMEOUT_MS = 30_000;
+const TIMEOUT_MS = 45_000;
 
 const reply = z.object({
   candidates: z
@@ -40,7 +40,7 @@ function errorMessage(body: string): string {
 
 export function geminiJudge(apiKey: string, model = GEMINI_DEFAULT_MODEL, request: typeof fetch = fetch): Ask {
   return async (task) => {
-    const response = await request(`${API}/${encodeURIComponent(model)}:generateContent`, {
+    const call = request(`${API}/${encodeURIComponent(model)}:generateContent`, {
       method: "POST",
       // The key goes in a header, never in the URL, so it cannot end up in a log.
       headers: { "content-type": "application/json", "x-goog-api-key": apiKey },
@@ -50,6 +50,8 @@ export function geminiJudge(apiKey: string, model = GEMINI_DEFAULT_MODEL, reques
         contents: [{ role: "user", parts: [{ text: question(task) }] }],
         generationConfig: {
           maxOutputTokens: 8000,
+          // Short thinking: a task is small and the whole run is time-limited.
+          thinkingConfig: { thinkingLevel: "LOW" },
           responseMimeType: "application/json",
           responseSchema: {
             type: "OBJECT",
@@ -59,6 +61,12 @@ export function geminiJudge(apiKey: string, model = GEMINI_DEFAULT_MODEL, reques
         },
         store: false,
       }),
+    });
+    const response = await call.catch((err) => {
+      if (err instanceof Error && err.name === "TimeoutError") {
+        throw new RateLimited(`Gemini did not answer within ${TIMEOUT_MS / 1000} s`);
+      }
+      throw err;
     });
     if (!response.ok) {
       const detail = errorMessage(await response.text()).replaceAll(apiKey, "[key]").slice(0, 200);

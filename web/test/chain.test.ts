@@ -140,6 +140,13 @@ describe("the Gemini judge", () => {
     expect(error.message).not.toContain("secret-key");
   });
 
+  it("treats no answer in time as try-later", async () => {
+    const silent = (async () => {
+      throw new DOMException("aborted", "TimeoutError");
+    }) as typeof fetch;
+    await expect(geminiJudge("k", undefined, silent)(task())).rejects.toBeInstanceOf(RateLimited);
+  });
+
   it("refuses a vote outside the choices", async () => {
     const odd = { ...good, candidates: [{ finishReason: "STOP", content: { parts: [{ text: '{"reason":"","vote":"C"}' }] } }] };
     await expect(geminiJudge("k", undefined, answer(odd) as typeof fetch)(task())).rejects.toThrow();

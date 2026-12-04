@@ -11,7 +11,7 @@ import { costText } from "@/lib/server/verdict";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
-export const maxDuration = 60;
+export const maxDuration = 120;
 
 function authorized(request: Request): boolean {
   const secret = process.env.CRON_SECRET;
@@ -41,8 +41,9 @@ export async function GET(request: Request) {
       if (models.length === 0) throw new Error("neither GEMINI_API_KEY nor ANTHROPIC_API_KEY is set");
       const task = /^[0-9]{1,9}$/.test(probe) ? await getTask(Number(probe)) : null;
       if (!task) throw new Error("no such case");
+      const started = Date.now();
       const verdict = await models[0].ask(task);
-      log("probe", `case ${task.id}: ${verdict.model} answered, ${costText(verdict.model, verdict.usage)}`);
+      log("probe", `case ${task.id}: ${verdict.model} answered, ${costText(verdict.model, verdict.usage)}, ${Math.round((Date.now() - started) / 1000)} s`);
     } catch (err) {
       log("probe", errorText(err));
     }

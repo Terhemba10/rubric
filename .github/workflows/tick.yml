@@ -39,4 +39,4 @@ jobs:
             url="$url?probe=$PROBE"
           fi
           printf 'header = "Authorization: Bearer %s"\n' "$CRON_SECRET" |
-            curl --config - --fail-with-body --silent --show-error --max-time 90 "$url"
+            curl --config - --fail-with-body --silent --show-error --max-time 130 "$url"

@@ -7,7 +7,7 @@ export type Verdict = { vote: number; reason: string; model: string; usage: Usag
 export type Usage = { inputTokens: number; outputTokens: number };
 export type Ask = (task: TaskInfo) => Promise<Verdict>;
 
-/** The provider asked the job to slow down. The vote is left for a later run. */
+/** The provider is busy or asked the job to slow down. The vote is left for a later run. */
 export class RateLimited extends Error {}
 
 // US dollars per million tokens, input and output, at list price.
