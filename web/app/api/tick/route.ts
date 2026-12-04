@@ -2,6 +2,7 @@
 // "Authorization: Bearer $CRON_SECRET"; without that header nothing runs, so
 // strangers cannot spend the drawer's gas or the judge's model quota.
 import { timingSafeEqual } from "node:crypto";
+import { after } from "next/server";
 import { getTask } from "@/lib/chain/reads";
 import { runDrawer } from "@/lib/server/drawer";
 import { errorText, type Log, seedShapeProblem } from "@/lib/server/job";
@@ -24,6 +25,16 @@ function authorized(request: Request): boolean {
 export async function GET(request: Request) {
   if (!authorized(request)) return Response.json({ error: "unauthorized" }, { status: 401 });
 
+  // ?background=1 answers at once and does the work afterwards, for schedulers
+  // that give up on a slow reply. The results are then only in the Vercel logs.
+  if (new URL(request.url).searchParams.get("background") === "1") {
+    after(() => pass(request));
+    return Response.json({ started: new Date().toISOString() }, { status: 202 });
+  }
+  return pass(request);
+}
+
+async function pass(request: Request): Promise<Response> {
   const lines: string[] = [];
   const log: Log = (job, message) => {
     console.log(`[${job}] ${message}`);

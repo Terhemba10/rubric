@@ -7,7 +7,7 @@
 
 **Kleros-style juries meet Sapien-style evaluator records, as a reusable Gno package, with an AI judge that has to earn its rank like every human.**
 
-> Status: work in progress for the Gnome Tavern hackathon. The jury package and the Rubric realm are **live on the Onyx testnet**; and there is a web app. The cloud AI judge and drawer job is written but not yet switched on.
+> Status: work in progress for the Gnome Tavern hackathon. The jury package and the Rubric realm are **live on the Onyx testnet**; and there is a web app. The cloud drawer and AI judge (Google Gemini) are switched on; their first full cloud case is still to be run.
 
 ## The problem
 
@@ -45,7 +45,7 @@ npm run dev
 
 ## The cloud job
 
-`GET /api/tick` with `Authorization: Bearer $CRON_SECRET` runs one pass: advance cases whose phase has ended, draw waiting juries, and let the AI judge commit and reveal. `.github/workflows/tick.yml` calls it on a schedule. GitHub's scheduler is best effort and can be late by many minutes.
+`GET /api/tick` with `Authorization: Bearer $CRON_SECRET` runs one pass: advance cases whose phase has ended, draw waiting juries, and let the AI judge commit and reveal. `.github/workflows/tick.yml` calls it on a schedule. GitHub's scheduler is best effort: it can be late by many minutes, and on this repository it had not started a run hours after the workflow was added. For a dependable clock, point a free scheduler such as [cron-job.org](https://cron-job.org) at `https://<app>/api/tick?background=1` every 5 minutes, with the header `Authorization: Bearer <CRON_SECRET>`. `background=1` answers at once, because that service gives up after 30 seconds and a pass that asks a model can take longer; what the pass did is then in the Vercel logs.
 
 | Where | Name | What |
 |---|---|---|
