@@ -23,6 +23,13 @@ export function duration(blocks: number): string {
   return `${two(Math.floor(s / 3600))}:${two(Math.floor((s % 3600) / 60))}:${two(s % 60)}`;
 }
 
+/** A length of time for running text: "10 minutes", "1 hour 2 minutes". */
+export function roughly(blocks: number): string {
+  const minutes = Math.max(1, Math.round((blocks * SECONDS_PER_BLOCK) / 60));
+  const part = (n: number, unit: string) => (n ? `${n} ${unit}${n === 1 ? "" : "s"}` : "");
+  return [part(Math.floor(minutes / 60), "hour"), part(minutes % 60, "minute")].filter(Boolean).join(" ");
+}
+
 export const settledSeats = (s: Stats) => s.coherent + s.incoherent + s.missed + s.neutral + s.abstained;
 
 export const kindLabel = (kind: string) => (kind === "ab" ? "A/B comparison" : "Score 1–5");

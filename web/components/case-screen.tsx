@@ -8,7 +8,7 @@ import type { JuryConfig, RaterInfo, RoundInfo, SeatInfo, TaskInfo } from "@/lib
 import { commitHash, downloadVote, loadVotes, newSalt, parseBackup, saveVote, type SealedVote } from "@/lib/client/salt";
 import { useQuery } from "@/lib/client/useQuery";
 import { CHAIN_NAME, REALM_PATH, REALM_URL, VOTE_ABSTAIN } from "@/lib/config";
-import { caseLabel, duration, gnot, kindLabel, PHASE_LABEL, shortAddress, signedGnot, voteLabel } from "@/lib/format";
+import { caseLabel, gnot, kindLabel, PHASE_LABEL, roughly, shortAddress, signedGnot, voteLabel } from "@/lib/format";
 import { timeLeft } from "./cases";
 import { Tilt } from "./tilt";
 import { Footer, Loadable, Pill, WalletButton } from "./ui";
@@ -323,7 +323,7 @@ function Action({
           open
             ? "The drawer has not drawn this jury in time, so anyone may do it now."
             : publicDraw > 0
-              ? `The drawer draws the jury. If it has not by about ${duration(publicDraw - height)} from now, anyone can.`
+              ? `The drawer draws the jury. If it has not within about ${roughly(publicDraw - height)}, anyone can.`
               : "The jury is drawn by a wallet call."
         }
       >

@@ -12,7 +12,7 @@ import type { JuryConfig, RaterInfo } from "@/lib/chain/types";
 import { newSalt, sha256hex } from "@/lib/client/salt";
 import { useQuery } from "@/lib/client/useQuery";
 import { FAUCET_URL, UGNOT_PER_GNOT } from "@/lib/config";
-import { duration, gnot } from "@/lib/format";
+import { gnot, roughly } from "@/lib/format";
 
 // Registering also pays a storage deposit (about 1.1 GNOT, docs/gas.md) and gas.
 const REGISTER_EXTRA = 1_500_000;
@@ -129,7 +129,7 @@ function Join({ balance, config }: { balance: number; config: JuryConfig }) {
           <span className="mono step-number">03</span>
           <span className="step-title">Take your first case</span>
           <span className="small muted">
-            New stake counts in jury draws after about {duration(config.activationBlocks)}. Then watch{" "}
+            New stake counts in jury draws after about {roughly(config.activationBlocks)}. Then watch{" "}
             <Link href="/cases">Open cases</Link>: a case you are drawn for shows a Vote button.
           </span>
         </Tilt>
@@ -176,12 +176,12 @@ function Stake({ rater, balance, config, height }: { rater: RaterInfo; balance: 
         </div>
         {j.pending > 0 && (
           <span className="alert warning">
-            {gnot(j.pending)} starts counting in draws in about {duration(j.pendingAt - height)}.
+            {gnot(j.pending)} starts counting in draws in about {roughly(j.pendingAt - height)}.
           </span>
         )}
         {j.withdrawing > 0 && (
           <span className="alert warning">
-            Withdrawal of {gnot(j.withdrawing)} {ready ? "can be taken now." : `can be taken in about ${duration(j.withdrawAt - height)}.`}
+            Withdrawal of {gnot(j.withdrawing)} {ready ? "can be taken now." : `can be taken in about ${roughly(j.withdrawAt - height)}.`}
           </span>
         )}
         <div className="actions">
@@ -208,7 +208,7 @@ function Stake({ rater, balance, config, height }: { rater: RaterInfo; balance: 
           )}
         </div>
         <span className="small muted">
-          Withdrawing takes two steps about {duration(config.activationBlocks)} apart, so nobody can pull stake just before a draw.
+          Withdrawing takes two steps about {roughly(config.activationBlocks)} apart, so nobody can pull stake just before a draw.
           What stays must be zero or at least {gnot(config.minStake)}.
         </span>
       </Tilt>
