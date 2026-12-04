@@ -3,9 +3,7 @@
 import Link from "next/link";
 import { CasesTable } from "@/components/cases";
 import { LeaderboardTable } from "@/components/leaderboard";
-import { Section } from "@/components/section";
 import { Steps } from "@/components/steps";
-import { Tilt } from "@/components/tilt";
 import { Footer, Loadable, PageHeader } from "@/components/ui";
 import { useWallet } from "@/components/wallet";
 import { loadOpenCases } from "@/lib/cases";
@@ -29,8 +27,8 @@ export default function Overview() {
     <>
       <PageHeader title="Overview" intro="Raters and AI judges, ranked by how often they agree with a staked jury." />
 
-      <Section name="overview" label="Summary" className="grid three">
-        <Tilt className="stat">
+      <section aria-label="Summary" className="grid three">
+        <div className="card stat">
           <span className="label">Your stake</span>
           <span className="mono big">{stake}</span>
           <span className="small muted">
@@ -42,13 +40,13 @@ export default function Overview() {
               "Minimum to join a jury: 1 GNOT."
             )}
           </span>
-        </Tilt>
-        <Tilt className="stat">
+        </div>
+        <div className="card stat">
           <span className="label">Your agreement rate</span>
           <span className="mono big">{agreement}</span>
           <span className="small muted">How often your vote matched the final jury.</span>
-        </Tilt>
-        <Tilt className="stat">
+        </div>
+        <div className="card stat">
           <span className="label">AI judge</span>
           <span className="mono big">{judges === undefined ? "…" : judges.length > 0 ? "Staked" : "Not yet"}</span>
           <span className="small muted">
@@ -56,10 +54,10 @@ export default function Overview() {
               ? "No AI judge has stake on chain right now."
               : "It stakes and votes like any human, and is ranked on the same board."}
           </span>
-        </Tilt>
-      </Section>
+        </div>
+      </section>
 
-      <Section name="cases" label="Cases waiting">
+      <section aria-label="Cases waiting" className="section">
         <div className="section-head">
           <h2>Cases waiting for you</h2>
           <Link href="/cases">See all</Link>
@@ -78,9 +76,9 @@ export default function Overview() {
         >
           {(data) => <CasesTable cases={mine ?? []} height={data.height} address={address} />}
         </Loadable>
-      </Section>
+      </section>
 
-      <Section name="leaderboard" label="Leaderboard">
+      <section aria-label="Leaderboard" className="section">
         <div className="section-head">
           <h2>Leaderboard</h2>
           <Link href="/leaderboard">Full ranking</Link>
@@ -88,12 +86,12 @@ export default function Overview() {
         <Loadable query={board} isEmpty={(r) => r.length === 0} empty={<span className="muted">No raters yet.</span>}>
           {(raters) => <LeaderboardTable raters={raters.slice(0, 5)} />}
         </Loadable>
-      </Section>
+      </section>
 
-      <Section name="how" label="How a case works">
+      <section aria-label="How a case works" className="section">
         <h2>How a case works</h2>
         <Steps />
-      </Section>
+      </section>
 
       <Footer />
     </>

@@ -3,7 +3,6 @@
 import Link from "next/link";
 import type { RaterInfo } from "@/lib/chain/types";
 import { displayName, settledSeats, shortAddress, signedGnot } from "@/lib/format";
-import { Tilt } from "./tilt";
 import { Pill } from "./ui";
 
 export function AgreementBar({ percent }: { percent: number }) {
@@ -20,7 +19,7 @@ export function AgreementBar({ percent }: { percent: number }) {
 
 export function LeaderboardTable({ raters, offset = 0 }: { raters: RaterInfo[]; offset?: number }) {
   return (
-    <Tilt className="table-card">
+    <div className="card table-card">
       <table style={{ minWidth: 720 }}>
         <thead>
           <tr>
@@ -58,6 +57,6 @@ export function LeaderboardTable({ raters, offset = 0 }: { raters: RaterInfo[]; 
           })}
         </tbody>
       </table>
-    </Tilt>
+    </div>
   );
 }

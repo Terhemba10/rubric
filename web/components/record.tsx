@@ -4,8 +4,6 @@ import { REALM_URL } from "@/lib/config";
 import type { RaterInfo } from "@/lib/chain/types";
 import { settledSeats, signedGnot } from "@/lib/format";
 import { AgreementBar } from "./leaderboard";
-import { Section } from "./section";
-import { Tilt } from "./tilt";
 
 function share(c: { coherent: number; incoherent: number; missed: number }): number {
   const n = c.coherent + c.incoherent + c.missed;
@@ -17,33 +15,33 @@ export function Record({ rater }: { rater: RaterInfo }) {
   const net = s.won - s.lost;
   return (
     <>
-      <Section name="record" label="Record summary" className="grid three">
-        <Tilt className="stat">
+      <section aria-label="Record summary" className="grid three">
+        <div className="card stat">
           <span className="label">Agreement rate</span>
           <span className="mono big">{rater.agreement < 0 ? "—" : `${rater.agreement}%`}</span>
           <span className="small muted">
             {s.coherent} matched, {s.incoherent} differed, {s.missed} missed.
           </span>
-        </Tilt>
-        <Tilt className="stat">
+        </div>
+        <div className="card stat">
           <span className="label">Cases settled</span>
           <span className="mono big">{settledSeats(s)}</span>
           <span className="small muted">
             {s.neutral} with no majority, {s.abstained} abstained.
           </span>
-        </Tilt>
-        <Tilt className="stat">
+        </div>
+        <div className="card stat">
           <span className="label">Stake +/−</span>
           <span className={`mono big ${net > 0 ? "success-text" : net < 0 ? "loss-text" : ""}`}>{signedGnot(net)}</span>
           <span className="small muted">Rewards minus penalties.</span>
-        </Tilt>
-      </Section>
-      <Section name="record" label="Record by category">
+        </div>
+      </section>
+      <section aria-label="Record by category" className="section">
         <h2>By category</h2>
         {rater.categories.length === 0 ? (
           <div className="card blank muted">No settled cases yet.</div>
         ) : (
-          <Tilt className="table-card">
+          <div className="card table-card">
             <table style={{ minWidth: 640 }}>
               <thead>
                 <tr>
@@ -68,7 +66,7 @@ export function Record({ rater }: { rater: RaterInfo }) {
                 ))}
               </tbody>
             </table>
-          </Tilt>
+          </div>
         )}
         <p className="small muted">
           Every number is read from the chain.{" "}
@@ -76,7 +74,7 @@ export function Record({ rater }: { rater: RaterInfo }) {
             Check it on Gno.land ↗
           </a>
         </p>
-      </Section>
+      </section>
     </>
   );
 }

@@ -1,4 +1,3 @@
-import { Tilt } from "./tilt";
 
 const STEPS = [
   ["01", "Drawn", "Jurors are picked at random. A bigger stake means a better chance."],
@@ -11,11 +10,11 @@ export function Steps() {
   return (
     <div className="grid four">
       {STEPS.map(([n, title, body]) => (
-        <Tilt key={n} className="step">
+        <div key={n} className="card step">
           <span className="mono step-number">{n}</span>
           <span className="step-title">{title}</span>
           <span className="small muted">{body}</span>
-        </Tilt>
+        </div>
       ))}
     </div>
   );

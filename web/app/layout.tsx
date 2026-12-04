@@ -1,7 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, JetBrains_Mono, Space_Grotesk } from "next/font/google";
 import { type ReactNode } from "react";
-import { SectionProvider } from "@/components/section";
 import { Sidebar } from "@/components/sidebar";
 import { WalletProvider } from "@/components/wallet";
 import "./globals.css";
@@ -22,12 +21,10 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html lang="en" className={`${body.variable} ${heading.variable} ${mono.variable}`}>
       <body>
         <WalletProvider>
-          <SectionProvider>
-            <div className="shell">
-              <Sidebar />
-              <main className="main">{children}</main>
-            </div>
-          </SectionProvider>
+          <div className="shell">
+            <Sidebar />
+            <main className="main">{children}</main>
+          </div>
         </WalletProvider>
       </body>
     </html>

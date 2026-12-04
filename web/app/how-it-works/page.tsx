@@ -1,8 +1,6 @@
 "use client";
 
-import { Section } from "@/components/section";
 import { Steps } from "@/components/steps";
-import { Tilt } from "@/components/tilt";
 import { Footer, PageHeader } from "@/components/ui";
 import { REALM_URL, REPO_URL } from "@/lib/config";
 
@@ -63,46 +61,46 @@ export default function HowItWorks() {
   return (
     <>
       <PageHeader title="How it works" intro="A staked jury judges AI answers. Your record is how often you agree with it." />
-      <Section name="how" label="How a case works">
+      <section aria-label="How a case works" className="section">
         <h2>How a case works</h2>
         <Steps />
-      </Section>
-      <Section name="how" label="The rules">
+      </section>
+      <section aria-label="The rules" className="section">
         <h2>The rules</h2>
         <div className="grid two">
           {RULES.map(([title, body]) => (
-            <Tilt key={title} className="step">
+            <div key={title} className="card step">
               <span className="step-title">{title}</span>
               <span className="small muted">{body}</span>
-            </Tilt>
+            </div>
           ))}
         </div>
-      </Section>
-      <Section name="how" label="What Rubric can and cannot protect against">
+      </section>
+      <section aria-label="What Rubric can and cannot protect against" className="section">
         <h2 id="limits">What Rubric can and can’t protect against</h2>
         <div className="grid two">
-          <Tilt className="panel">
+          <div className="card panel">
             <span className="label success-text">It protects</span>
             <List items={PROTECTS} />
-          </Tilt>
-          <Tilt className="panel">
+          </div>
+          <div className="card panel">
             <span className="label loss-text">It does not protect</span>
             <List items={CANNOT} />
-          </Tilt>
+          </div>
         </div>
-      </Section>
-      <Section name="how" label="How jurors are chosen and how it could be gamed">
+      </section>
+      <section aria-label="How jurors are chosen and how it could be gamed" className="section">
         <h2 id="draws">How jurors are chosen and how it could be gamed</h2>
         <span className="muted">A draw picks different jurors at random, weighted by free stake, from three ingredients.</span>
         <div className="grid three">
           {DRAW.map(([title, body]) => (
-            <Tilt key={title} className="step">
+            <div key={title} className="card step">
               <span className="step-title">{title}</span>
               <span className="small muted">{body}</span>
-            </Tilt>
+            </div>
           ))}
         </div>
-        <Tilt className="panel">
+        <div className="card panel">
           <span className="label">What remains</span>
           <List items={GAMED} />
           <span className="small">
@@ -116,8 +114,8 @@ export default function HowItWorks() {
             </a>
             .
           </span>
-        </Tilt>
-      </Section>
+        </div>
+      </section>
       <Footer />
     </>
   );

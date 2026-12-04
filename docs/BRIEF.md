@@ -99,3 +99,9 @@ Priority order (stop when time runs out):
 5. TELEGRAM ALERTS (optional): opt-in bot message when you are drawn and before your reveal deadline, so raters don't lose stake. No private data stored beyond the chat id.
 6. ADOPTION DEMO: a second tiny realm (e.g. gno.land/r/nym-rubric001/disputes, a simple escrow whose disputes are settled by the jury package) to prove the package is reusable. Link it in the README.
 Skip: gold/honeypot questions (research shows colluders can detect them; the staked majority already covers quality).
+
+## UPDATE: NO 3D MOTION (owner decision 2026-12-04, 22:51) - overrides the "3D HOVER" section above
+- REMOVE the 3D tilt completely: no perspective/rotateX/rotateY, no lift (translateY), no pointer-following movement, on every card and page.
+- Cards stay still. A plain hover is fine only for links, buttons and table rows (colour change, no movement).
+- Keep the sidebar showing the current page/section (indigo pill + dot), but it must not depend on mouse-move tracking over cards.
+- Remove any tilt-related code, hooks and CSS so nothing is left unused.

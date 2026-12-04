@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { LeaderboardTable } from "@/components/leaderboard";
-import { Section } from "@/components/section";
 import { Footer, Loadable, PageHeader } from "@/components/ui";
 import { useWallet } from "@/components/wallet";
 import { getLeaderboard, getLeaderboardSize } from "@/lib/chain/reads";
@@ -23,7 +22,7 @@ export default function Leaderboard() {
         title="Leaderboard"
         intro="Ranked on chain by agreement with the final jury, then number of counted votes, then stake won or lost."
       />
-      <Section name="leaderboard" label="Full ranking">
+      <section aria-label="Full ranking" className="section">
         <Loadable query={board} isEmpty={(d) => d.size === 0} empty={<span className="muted">No raters yet.</span>}>
           {({ raters, size }) => (
             <>
@@ -44,7 +43,7 @@ export default function Leaderboard() {
             </>
           )}
         </Loadable>
-      </Section>
+      </section>
       <Footer />
     </>
   );

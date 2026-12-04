@@ -2,8 +2,6 @@
 
 import { ARBITER } from "@/content/arbiter";
 import { GNOWEB_URL, PACKAGE_PATH, REPO_URL } from "@/lib/config";
-import { Section } from "./section";
-import { Tilt } from "./tilt";
 import { Footer, PageHeader } from "./ui";
 
 const KEEPS = [
@@ -16,26 +14,26 @@ export function PackagePage() {
   return (
     <>
       <PageHeader title="Use the jury package" intro="Any Gno realm can settle questions with a staked jury." />
-      <Section name="package" label="Import">
+      <section aria-label="Import" className="section">
         <h2>Import it</h2>
-        <Tilt className="panel">
+        <div className="card panel">
           <pre className="code">{`import "${PACKAGE_PATH}"`}</pre>
           <span className="small muted">
             <a href={`${GNOWEB_URL}/p/nym-rubric001/jury/v1`} target="_blank" rel="noreferrer">
               Read the source and docs on Gno.land ↗
             </a>
           </span>
-        </Tilt>
+        </div>
         <div className="grid three">
           {KEEPS.map(([title, body]) => (
-            <Tilt key={title} className="step">
+            <div key={title} className="card step">
               <span className="step-title">{title}</span>
               <span className="small muted">{body}</span>
-            </Tilt>
+            </div>
           ))}
         </div>
-      </Section>
-      <Section name="package" label="Example">
+      </section>
+      <section aria-label="Example" className="section">
         <h2>A complete small realm</h2>
         <span className="muted">
           Arbiter settles yes or no questions. It is an example in{" "}
@@ -48,7 +46,7 @@ export function PackagePage() {
         <div className="card code-card">
           <pre className="code">{ARBITER}</pre>
         </div>
-      </Section>
+      </section>
       <Footer />
     </>
   );

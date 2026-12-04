@@ -10,7 +10,6 @@ import { useQuery } from "@/lib/client/useQuery";
 import { CHAIN_NAME, REALM_PATH, REALM_URL, VOTE_ABSTAIN } from "@/lib/config";
 import { caseLabel, gnot, kindLabel, PHASE_LABEL, roughly, shortAddress, signedGnot, voteLabel } from "@/lib/format";
 import { timeLeft } from "./cases";
-import { Tilt } from "./tilt";
 import { Footer, Loadable, Pill, WalletButton } from "./ui";
 import { useWallet } from "./wallet";
 
@@ -110,22 +109,22 @@ function Case({ data }: { data: Data }) {
 
       <Phases phase={phase} />
 
-      <Tilt className="panel">
+      <div className="card panel">
         <span className="label">Prompt</span>
         <p className="prompt">{task.prompt}</p>
         <span className="small muted">Public calibration task posted by the realm owner. No client data.</span>
-      </Tilt>
+      </div>
 
       <Answers task={task} picked={shown} canPick={canPick} onPick={setPicked} />
 
-      <Tilt className="panel">
+      <div className="card panel">
         <span className="label">Rubric</span>
         <ul className="rubric">
           {task.rubric.split(/\n+|(?<=[.?])\s+(?=[A-Z0-9])/).map((line) => (
             <li key={line}>{line}</li>
           ))}
         </ul>
-      </Tilt>
+      </div>
 
       <Action data={data} seat={seat} picked={picked} onSealed={setMine} />
 
@@ -171,7 +170,7 @@ function Answers({
 }) {
   if (task.kind === "score") {
     return (
-      <Tilt className="panel">
+      <div className="card panel">
         <span className="answer-name">Answer</span>
         <p className="answer">{task.answerA}</p>
         {task.case.phase === "final" && task.case.ruling > 0 && <span className="pill success">Jury score: {task.case.ruling}</span>}
@@ -189,7 +188,7 @@ function Answers({
             </button>
           ))}
         </div>
-      </Tilt>
+      </div>
     );
   }
   return (
@@ -198,7 +197,7 @@ function Answers({
         ["A", task.answerA, 1],
         ["B", task.answerB, 2],
       ].map(([key, text, vote]) => (
-        <Tilt key={key} className={picked === vote ? "panel picked" : "panel"}>
+        <div key={key} className={picked === vote ? "card panel picked" : "card panel"}>
           <div className="answer-head">
             <span className="answer-name">Answer {key}</span>
             {picked === vote && <span className="pill solid">Your pick</span>}
@@ -216,7 +215,7 @@ function Answers({
               Choose {key}
             </button>
           )}
-        </Tilt>
+        </div>
       ))}
     </div>
   );
@@ -242,13 +241,13 @@ function useAction() {
 
 function Box({ tone, title, text, children }: { tone?: "done"; title: string; text: ReactNode; children?: ReactNode }) {
   return (
-    <Tilt className={tone === "done" ? "panel action done" : "panel action"}>
+    <div className={tone === "done" ? "card panel action done" : "card panel action"}>
       <div className="stack tight grow">
         <span className="strong">{title}</span>
         <span className="small">{text}</span>
       </div>
       <div className="actions">{children}</div>
-    </Tilt>
+    </div>
   );
 }
 
@@ -519,13 +518,13 @@ function Jury({ data }: { data: Data }) {
                 ? (["success", "Sealed"] as const)
                 : (["neutral", "Waiting"] as const);
           return (
-            <Tilt key={s.juror} className="seat">
+            <div key={s.juror} className="card seat">
               <Link href={`/evaluator/${s.juror}`} className="mono small">
                 {shortAddress(s.juror)}
               </Link>
               {jurors.get(s.juror)?.ai && <span className="small muted">AI judge</span>}
               <Pill tone={tone}>{text}</Pill>
-            </Tilt>
+            </div>
           );
         })}
       </div>
@@ -543,7 +542,7 @@ function Counted({ data }: { data: Data }) {
   return (
     <section className="section" aria-label="Counted rounds">
       <h2>Counted votes</h2>
-      <Tilt className="table-card">
+      <div className="card table-card">
         <table style={{ minWidth: 520 }}>
           <thead>
             <tr>
@@ -571,7 +570,7 @@ function Counted({ data }: { data: Data }) {
               ))}
           </tbody>
         </table>
-      </Tilt>
+      </div>
     </section>
   );
 }

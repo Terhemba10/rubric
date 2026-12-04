@@ -4,7 +4,6 @@ import Link from "next/link";
 import { myAction, phaseEnd, type CaseView } from "@/lib/cases";
 import type { Phase } from "@/lib/chain/types";
 import { caseLabel, duration, PHASE_LABEL } from "@/lib/format";
-import { Tilt } from "./tilt";
 import { Pill, type Tone } from "./ui";
 
 export const PHASE_TONE: Record<Phase, Tone> = {
@@ -24,7 +23,7 @@ export function timeLeft(view: CaseView, height: number): string {
 
 export function CasesTable({ cases, height, address }: { cases: CaseView[]; height: number; address: string | null }) {
   return (
-    <Tilt className="table-card">
+    <div className="card table-card">
       <table style={{ minWidth: 640 }}>
         <thead>
           <tr>
@@ -62,6 +61,6 @@ export function CasesTable({ cases, height, address }: { cases: CaseView[]; heig
           })}
         </tbody>
       </table>
-    </Tilt>
+    </div>
   );
 }

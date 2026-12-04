@@ -3,8 +3,6 @@
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { Record } from "@/components/record";
-import { Section } from "@/components/section";
-import { Tilt } from "@/components/tilt";
 import { Footer, Loadable, PageHeader, WalletButton } from "@/components/ui";
 import { useWallet } from "@/components/wallet";
 import { getBalance, getConfig, getHeight, getRater } from "@/lib/chain/reads";
@@ -90,10 +88,10 @@ function Join({ balance, config }: { balance: number; config: JuryConfig }) {
     await submit("Register", [name, await sha256hex(newSalt())], amount);
   };
   return (
-    <Section name="record" label="Become a rater">
+    <section aria-label="Become a rater" className="section">
       <h2>Become a rater</h2>
       <div className="grid three">
-        <Tilt className="step">
+        <div className="card step">
           <span className="mono step-number">01</span>
           <span className="step-title">Get test GNOT</span>
           <span className="small muted">
@@ -102,8 +100,8 @@ function Join({ balance, config }: { balance: number; config: JuryConfig }) {
           <a className="button" href={FAUCET_URL} target="_blank" rel="noreferrer">
             Open the faucet ↗
           </a>
-        </Tilt>
-        <Tilt className="step">
+        </div>
+        <div className="card step">
           <span className="mono step-number">02</span>
           <span className="step-title">Register and stake</span>
           <form className="stack" onSubmit={register}>
@@ -124,22 +122,22 @@ function Join({ balance, config }: { balance: number; config: JuryConfig }) {
               </span>
             )}
           </form>
-        </Tilt>
-        <Tilt className="step">
+        </div>
+        <div className="card step">
           <span className="mono step-number">03</span>
           <span className="step-title">Take your first case</span>
           <span className="small muted">
             New stake counts in jury draws after about {roughly(config.activationBlocks)}. Then watch{" "}
             <Link href="/cases">Open cases</Link>: a case you are drawn for shows a Vote button.
           </span>
-        </Tilt>
+        </div>
       </div>
       {error && (
         <p className="alert loss" role="alert">
           {error}
         </p>
       )}
-    </Section>
+    </section>
   );
 }
 
@@ -157,9 +155,9 @@ function Stake({ rater, balance, config, height }: { rater: RaterInfo; balance: 
   };
   const ready = j.withdrawing > 0 && height >= j.withdrawAt;
   return (
-    <Section name="record" label="Your stake">
+    <section aria-label="Your stake" className="section">
       <h2>Your stake</h2>
-      <Tilt className="panel">
+      <div className="card panel">
         <div className="facts">
           <div className="stack tight">
             <span className="label">Staked</span>
@@ -211,12 +209,12 @@ function Stake({ rater, balance, config, height }: { rater: RaterInfo; balance: 
           Withdrawing takes two steps about {roughly(config.activationBlocks)} apart, so nobody can pull stake just before a draw.
           What stays must be zero or at least {gnot(config.minStake)}.
         </span>
-      </Tilt>
+      </div>
       {error && (
         <p className="alert loss" role="alert">
           {error}
         </p>
       )}
-    </Section>
+    </section>
   );
 }
