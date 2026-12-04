@@ -1,0 +1,71 @@
+# Rubric: brief for Claude Code (read this fully before writing any code)
+
+Hackathon: Gnome Tavern (Gno.land, DoraHacks). Deadline 2026-12-18 01:00 UTC.
+Judging: technical quality 40%, user appeal 20%, creativity 20%, docs + demo 20%.
+Required: live deployment on Gno testnet + link, public repo, a real Gno realm/package, README, demo video, short description.
+Name rule: project name must NOT start with "Gno" or imply official Gno.land branding. Working name: Rubric.
+
+## One-line pitch
+Kleros-style juries meet Sapien-style evaluator records, as a reusable Gno package, with an AI judge that has to earn its rank like every human.
+
+## The real-life problem
+People who evaluate AI (raters, annotators, AI trainers) cannot prove their quality. Their record is locked inside each platform.
+Rubric gives every evaluator (human or AI) a public, verifiable accuracy record, earned by agreeing with a staked jury on public calibration tasks.
+
+## Proven references (study the ideas, write our own code)
+- Kleros (Ethereum/Arbitrum): stake-weighted random jurors, commit hashed vote, reveal, appeal; majority rewarded, minority loses part of stake. Read their docs/yellow paper for mechanism; do not copy code.
+- Sapien (Base): contributors stake, peer validation, public reputation from accuracy, reputation gates harder work.
+- Gnome Tavern check (192 entries, 2026-12-04): no entry mentions jury, juror, rubric, rater or annotator.
+
+## Network (verified 2026-12-04, docs.gno.land/resources/gnoland-networks)
+Use Onyx: chain ID onyx-1, RPC https://rpc.onyx.testnets.gno.land:443, faucet available.
+Topaz, Sapphire, Test13 are archived. Pearl/Betanet retired. Staging down. Mainnet has no faucet: never use.
+gnomcp's built-in profiles may still point to old testnets: add an Onyx profile by hand.
+Onyx runs mainnet code. Read CURRENT docs and current example realms (e.g. gno.land/r/gnoland/wugnot) before writing syntax. Do not trust memory.
+
+## Architecture
+1. jury/p/jury  (pure package, importable by ANY realm: this is the reusable part)
+   - Case lifecycle: Open -> Commit -> Reveal -> (Appeal) -> Final
+   - Juror selection: stake-weighted, random (see Randomness below)
+   - Commit = hash(vote + salt + juror address); reveal checks hash
+   - Coherence: jurors matching final majority rewarded; minority and non-revealers lose part of stake
+   - Appeal: anyone pays a fee, new round with more jurors (e.g. 2n+1)
+   - Ties, no-reveal, too few jurors: explicit, tested rules
+   - Integer math only, no floats; no dust left behind
+2. jury/r/rubric  (the app realm, uses the package)
+   - Tasks: a prompt + 2 AI answers (A/B) or 1 answer + 1-5 rubric score
+   - Evaluators register, stake test GNOT, get drawn onto cases
+   - Evaluator record: cases, coherence rate, stake won/lost, by category
+   - AI judge is a normal registered evaluator with its own key, ranked on the same board
+   - Render(): home, leaderboard, evaluator/<addr>, case/<id> (with phase, votes after reveal), how-it-works
+3. judge/  (the AI judge agent, TypeScript)
+   - Own key, own stake. Reads open cases, asks the LLM to score, commits, later reveals. Stores salt safely.
+   - Anthropic API key from env only. Never commit keys or mnemonics.
+4. web/  (optional polish, only after 1-3 work): Next.js, LIGHT mode default, dark toggle remembered (storage in try/catch), Adena wallet for signing. Clean dashboard style: left sidebar, small uppercase labels, monospace numbers, one accent colour.
+
+## Randomness (must verify, do not assume)
+Find what Gno/Onyx offers for randomness in realms. Block hash / time based randomness can be influenced: document the weakness honestly.
+Acceptable for hackathon: juror commit-reveal seeds combined, or a documented simple source. Write the README section "How jurors are chosen and how it could be gamed".
+
+## Order of work (stop wherever time runs out; 1-2 alone is a complete entry)
+1. Package + tests  2. Realm + Render + deploy on Onyx  3. AI judge agent  4. Seed 20-30 PUBLIC calibration tasks  5. Web app  6. Telegram bot for raters (only if time)
+
+## Rules for tasks / data
+NEVER use real tasks from Outlier, Turing, Micro1, Mercor or any client (confidentiality). Use public datasets or self-written tasks only. Credit any dataset used.
+
+## Security and honesty (README section required)
+Protects: hidden votes during commit; stake makes lazy/random voting costly; rules are public source on-chain.
+Does not protect: collusion / bribery outside the chain; a majority that is wrong; weak randomness; testnet resets; unaudited code. "Majority = truth" is an assumption, say so.
+Test GNOT only. No real money.
+
+## Retention prize (keep in mind)
+Judges later count unique users, transactions, other projects importing the package, community size. So: make the package easy to import (clear API, example realm, docs) and make joining as a rater easy.
+
+## UPDATE after Step 0 (2026-12-04) - these override anything above
+- Onyx runs gno v1.8.1. Use the v1.8.1 tag as the syntax reference. AVL is gno.land/p/nt/avl/v0 (paths carry /v0).
+- Windows: gno/gnokey/gnomcp built from source. Run `gno test` via scripts/gno.sh (Docker, Linux gno). Docker Desktop must be running. gnomcp has a local one-line Windows fsync patch (report upstream later).
+- Package path: register nym-rubric001 -> gno.land/p/nym-rubric001/jury and gno.land/r/nym-rubric001/rubric. If registration is costly or slow, fall back to the owner address.
+- Randomness: NO native source. Use a rolling entropy pool: pool = sha256(pool || revealed salt) on every reveal. Draw = sha256(pool || caseID || height || time), in a LATER tx than case creation. Cold start: also mix in a hash each rater commits at registration. README must explain bias by last revealer and block proposer.
+- New deploys are inert ~1 minute until approved: scripts and demo must wait for status "live".
+- Storage deposit ~0.2 GNOT per 2 KB, faucet 50 GNOT/address/24h: keep per-vote records small, keep per-rater aggregates (not full history), minimum stake ~1 GNOT.
+- Keys live in C:\Users\alumo\.rubric-secrets\ (outside repo). Never print or commit them.

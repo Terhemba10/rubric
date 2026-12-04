@@ -1,0 +1,43 @@
+# --- Secrets: never commit keys, mnemonics, passwords or API keys ---
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*.mnemonic*
+*mnemonic*.txt
+*.seed
+keys/
+keybase/
+secrets/
+.rubric-secrets/
+*.priv
+*.passphrase
+
+# AI judge: salts for committed-but-unrevealed votes, and its reasoning log
+judge/data/
+judge/salts/
+judge/*.salt.json
+judge/logs/
+
+# Node / Next.js
+node_modules/
+.next/
+out/
+dist/
+build/
+*.tsbuildinfo
+npm-debug.log*
+
+# Gno tooling
+.gno/
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Old material from an earlier idea; not part of Rubric
+docs/archive/
+agent_unused/
