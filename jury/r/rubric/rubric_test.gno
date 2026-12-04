@@ -34,6 +34,7 @@ func resetState() {
 	tasks = avl.NewTree()
 	raters = avl.NewTree()
 	open = avl.NewTree()
+	drawer = ""
 	baseline = balanceOf(realmAddress())
 }
 
@@ -89,7 +90,7 @@ func newABTask(cur realm, reward int64) uint64 {
 
 func drawNext(cur realm, id uint64) {
 	testing.SkipHeights(1)
-	testing.SetRealm(testing.NewUserRealm(addrOf("anyone")))
+	testing.SetRealm(testing.NewUserRealm(initialOwner))
 	pay(0)
 	Draw(cross(cur), id)
 }
@@ -535,6 +536,7 @@ func TestAbandonedAppealRefundsAppellant(cur realm, t *testing.T) {
 	pay(0)
 	Withdraw(cross(cur), gn)
 	testing.SkipHeights(1)
+	testing.SetRealm(testing.NewUserRealm(initialOwner))
 	uassert.AbortsContains(t, cur, "not enough", func() { Draw(cross(cur), id) })
 
 	ti, _ := Task(id)
@@ -714,4 +716,72 @@ func TestWithdrawAllRemovesUnusedProfile(cur realm, t *testing.T) {
 	Register(cross(cur), "again", entropyFor("amaka"))
 	uassert.Equal(t, 1, RaterCount())
 	checkSolvent(t)
+}
+
+// ---------- who may draw ----------
+
+func TestOnlyOwnerOrDrawerDrawsAtFirst(cur realm, t *testing.T) {
+	resetState()
+	registerN(cur, t, 3, gn)
+	first := newABTask(cur, 0)
+	second := newABTask(cur, 0)
+	testing.SkipHeights(1)
+
+	testing.SetRealm(testing.NewUserRealm(addrOf("stranger")))
+	pay(0)
+	uassert.AbortsContains(t, cur, "only the owner or drawer", func() { Draw(cross(cur), first) })
+	uassert.AbortsContains(t, cur, "not owner", func() { SetDrawer(cross(cur), addrOf("stranger")) })
+
+	testing.SetRealm(testing.NewUserRealm(initialOwner))
+	SetDrawer(cross(cur), addrOf("keeper"))
+	uassert.Equal(t, addrOf("keeper"), Drawer())
+	Draw(cross(cur), first)
+
+	testing.SetRealm(testing.NewUserRealm(addrOf("keeper")))
+	Draw(cross(cur), second)
+	ti, _ := Task(second)
+	uassert.Equal(t, 1, ti.Case.Rounds)
+
+	testing.SetRealm(testing.NewUserRealm(initialOwner))
+	SetDrawer(cross(cur), "")
+	uassert.Equal(t, address(""), Drawer())
+}
+
+func TestAnyoneDrawsAfterAboutAnHour(cur realm, t *testing.T) {
+	resetState()
+	registerN(cur, t, 3, gn)
+	id := newABTask(cur, 0)
+	open := PublicDrawHeight(id)
+	skipPast(open - 2) // one block early
+	testing.SetRealm(testing.NewUserRealm(addrOf("stranger")))
+	pay(0)
+	uassert.AbortsContains(t, cur, "only the owner or drawer", func() { Draw(cross(cur), id) })
+	testing.SkipHeights(1)
+	Draw(cross(cur), id)
+	uassert.Equal(t, int64(0), PublicDrawHeight(id))
+}
+
+func TestAppealCanStillBePubliclyDrawn(t *testing.T) {
+	uassert.True(t, Config().DrawBlocks > publicDrawDelay+100)
+}
+
+// A draw made through another realm (or a script, which is a realm too)
+// could inspect the jury and abort to try again, so it is refused for
+// everyone, the owner's address included.
+func TestDrawThroughARealmFails(cur realm, t *testing.T) {
+	resetState()
+	registerN(cur, t, 3, gn)
+	id := newABTask(cur, 0)
+	proxy := testing.NewCodeRealm("gno.land/r/attacker/proxy")
+	testing.SetRealm(testing.NewUserRealm(initialOwner))
+	pay(0)
+	SetDrawer(cross(cur), proxy.Address())
+
+	testing.SkipHeights(1)
+	testing.SetRealm(testing.NewCodeRealm("gno.land/r/attacker/proxy"))
+	uassert.AbortsContains(t, cur, "direct wallet call", func() { Draw(cross(cur), id) })
+	skipPast(PublicDrawHeight(id))
+	uassert.AbortsContains(t, cur, "direct wallet call", func() { Draw(cross(cur), id) })
+	ti, _ := Task(id)
+	uassert.Equal(t, 0, ti.Case.Rounds)
 }

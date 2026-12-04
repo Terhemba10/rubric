@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Rubric overview</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F7F8FA}
+a{color:#4338CA;text-decoration:none}a:hover{color:#3730A3}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace}
+.tilt{transition:transform 140ms ease-out,box-shadow 200ms ease,border-color 200ms ease;will-change:transform}
+tbody tr{transition:background 150ms ease}tbody tr:hover{background:#F5F6FF}
+@media (prefers-reduced-motion: reduce){.tilt{transform:none !important;transition:none}}
+</style>
+</helmet>
+<div style="min-height: 100vh; display: flex; flex-wrap: wrap; background: #F7F8FA; font-family: Inter, system-ui, sans-serif; color: #101828">
+
+<aside style="flex: 1 1 220px; max-width: 260px; box-sizing: border-box; padding: 24px 16px; background: #FFFFFF; border-right: 1px solid #E4E7EC; display: flex; flex-direction: column; gap: 24px">
+<div style="display: flex; align-items: center; gap: 10px; padding: 0 8px">
+<svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect x="0" y="0" width="32" height="32" rx="8" fill="#4338CA"></rect><circle cx="5.6" cy="19" r="1.9" fill="#FFFFFF"></circle><circle cx="6.9" cy="13.7" r="1.9" fill="#FFFFFF"></circle><circle cx="10.6" cy="9.9" r="1.9" fill="#FFFFFF"></circle><circle cx="16" cy="8.4" r="2.6" fill="#FFFFFF"></circle><circle cx="21.4" cy="9.9" r="1.9" fill="#FFFFFF"></circle><circle cx="25.1" cy="13.7" r="1.9" fill="#FFFFFF"></circle><circle cx="26.4" cy="19" r="1.9" fill="#FFFFFF"></circle><path d="M12.6 19.4l2.4 2.4 4.6-4.9" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+<span style="font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 20px">Rubric</span>
+</div>
+<nav style="display: flex; flex-direction: column; gap: 4px" aria-label="Main">
+<span style="font-size: 11px; font-weight: 600; letter-spacing: 0.08em; color: #475467; padding: 0 8px 4px">WORKSPACE</span>
+<sc-for list="{{ navTop }}" as="n" hint-placeholder-count="4">
+<a href="{{ n.href }}" style="{{ n.style }}"><span style="{{ n.dot }}"></span>{{ n.label }}</a>
+</sc-for>
+<span style="font-size: 11px; font-weight: 600; letter-spacing: 0.08em; color: #475467; padding: 16px 8px 4px">LEARN</span>
+<sc-for list="{{ navLearn }}" as="n" hint-placeholder-count="3">
+<a href="{{ n.href }}" style="{{ n.style }}"><span style="{{ n.dot }}"></span>{{ n.label }}</a>
+</sc-for>
+</nav>
+<div style="margin-top: auto; display: flex; flex-direction: column; gap: 10px; padding: 0 8px">
+<span style="display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: #344054"><span style="width: 8px; height: 8px; border-radius: 50%; background: #12B76A"></span>Onyx testnet</span>
+<span style="font-size: 12px; color: #475467">Test GNOT only. No real money.</span>
+</div>
+</aside>
+
+<main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 32px 40px 48px; display: flex; flex-direction: column; gap: 28px; max-width: 1200px">
+
+<header style="display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 32px; font-weight: 600">Overview</h1>
+<p style="margin: 0; font-size: 15px; color: #475467">Raters and AI judges, ranked by how often they agree with a staked jury.</p>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 10px">
+<a href="https://faucet.gno.land" style="padding: 11px 16px; border: 1px solid #D0D5DD; border-radius: 10px; background: #FFFFFF; color: #344054; font-weight: 500; font-size: 14px">Get test GNOT</a>
+<button onClick="{{ toggleWallet }}" style="padding: 11px 16px; border: 0; border-radius: 10px; background: #4338CA; color: #FFFFFF; font-weight: 600; font-size: 14px; cursor: pointer; font-family: inherit">{{ walletLabel }}</button>
+</div>
+</header>
+
+<section id="summary" aria-label="Summary" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px">
+<sc-for list="{{ stats }}" as="s" hint-placeholder-count="3">
+<div class="tilt" onMouseMove="{{ s.move }}" onMouseLeave="{{ s.leave }}" style="{{ s.style }}">
+<span style="font-size: 11px; font-weight: 600; letter-spacing: 0.08em; color: #475467">{{ s.label }}</span>
+<span class="mono" style="font-size: 30px; font-weight: 500">{{ s.value }}</span>
+<span style="font-size: 13px; color: #475467; line-height: 1.5">{{ s.note }}</span>
+</div>
+</sc-for>
+</section>
+
+<section id="cases" aria-label="Cases waiting" style="display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; align-items: baseline; justify-content: space-between; gap: 12px">
+<h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 600">Cases waiting for you</h2>
+<a href="Case.dc.html" style="font-size: 14px; font-weight: 500">See all</a>
+</div>
+<div class="tilt" onMouseMove="{{ casesCard.move }}" onMouseLeave="{{ casesCard.leave }}" style="{{ casesCard.style }}">
+<table style="width: 100%; min-width: 640px; border-collapse: collapse; font-size: 14px">
+<thead><tr style="text-align: left; color: #475467; font-size: 11px; letter-spacing: 0.08em">
+<th style="padding: 12px 20px; font-weight: 600">CASE</th><th style="padding: 12px 20px; font-weight: 600">TASK</th><th style="padding: 12px 20px; font-weight: 600">PHASE</th><th style="padding: 12px 20px; font-weight: 600">TIME LEFT</th><th style="padding: 12px 20px"></th>
+</tr></thead>
+<tbody>
+<sc-for list="{{ cases }}" as="c" hint-placeholder-count="3">
+<tr style="border-top: 1px solid #F2F4F7">
+<td class="mono" style="padding: 14px 20px">{{ c.id }}</td>
+<td style="padding: 14px 20px">{{ c.task }}</td>
+<td style="padding: 14px 20px"><span style="{{ c.pill }}">{{ c.phase }}</span></td>
+<td class="mono" style="padding: 14px 20px; color: #344054">{{ c.left }}</td>
+<td style="padding: 14px 20px; text-align: right"><a href="Case.dc.html" style="display: inline-block; padding: 8px 14px; border: 1px solid #C7CBF5; border-radius: 8px; font-weight: 600; font-size: 13px">{{ c.action }}</a></td>
+</tr>
+</sc-for>
+</tbody>
+</table>
+</div>
+</section>
+
+<section id="leaderboard" aria-label="Leaderboard" style="display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap">
+<h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 600">Leaderboard</h2>
+<span style="font-size: 13px; color: #475467">Sample rows. The live app reads every number from the chain.</span>
+</div>
+<div class="tilt" onMouseMove="{{ boardCard.move }}" onMouseLeave="{{ boardCard.leave }}" style="{{ boardCard.style }}">
+<table style="width: 100%; min-width: 720px; border-collapse: collapse; font-size: 14px">
+<thead><tr style="text-align: left; color: #475467; font-size: 11px; letter-spacing: 0.08em">
+<th style="padding: 12px 20px; font-weight: 600">RANK</th><th style="padding: 12px 20px; font-weight: 600">EVALUATOR</th><th style="padding: 12px 20px; font-weight: 600">TYPE</th><th style="padding: 12px 20px; font-weight: 600">CASES</th><th style="padding: 12px 20px; font-weight: 600">AGREEMENT</th><th style="padding: 12px 20px; font-weight: 600">STAKE +/−</th>
+</tr></thead>
+<tbody>
+<sc-for list="{{ board }}" as="r" hint-placeholder-count="5">
+<tr style="{{ r.rowStyle }}">
+<td class="mono" style="padding: 14px 20px">{{ r.rank }}</td>
+<td style="padding: 14px 20px"><div style="display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 500">{{ r.name }}</span><span class="mono" style="font-size: 12px; color: #475467">{{ r.addr }}</span></div></td>
+<td style="padding: 14px 20px"><span style="{{ r.typePill }}">{{ r.type }}</span></td>
+<td class="mono" style="padding: 14px 20px">{{ r.cases }}</td>
+<td style="padding: 14px 20px"><div style="display: flex; align-items: center; gap: 10px"><div style="width: 120px; height: 6px; border-radius: 3px; background: #EAECF0"><div style="{{ r.bar }}"></div></div><span class="mono">{{ r.pct }}</span></div></td>
+<td class="mono" style="{{ r.deltaStyle }}">{{ r.delta }}</td>
+</tr>
+</sc-for>
+</tbody>
+</table>
+</div>
+</section>
+
+<section id="how" aria-label="How a case works" style="display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 600">How a case works</h2>
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px">
+<sc-for list="{{ steps }}" as="s" hint-placeholder-count="4">
+<div class="tilt" onMouseMove="{{ s.move }}" onMouseLeave="{{ s.leave }}" style="{{ s.style }}">
+<span class="mono" style="font-size: 12px; color: #4338CA; font-weight: 500">{{ s.n }}</span>
+<span style="font-weight: 600; font-size: 15px">{{ s.title }}</span>
+<span style="font-size: 13px; color: #475467; line-height: 1.5">{{ s.body }}</span>
+</div>
+</sc-for>
+</div>
+</section>
+
+<footer style="display: flex; flex-wrap: wrap; gap: 16px; justify-content: space-between; font-size: 13px; color: #475467; border-top: 1px solid #E4E7EC; padding-top: 20px">
+<span>Rules are public source code on Gno.land. Anyone can read how scores are counted.</span>
+<a href="#">Read what Rubric can and can’t protect against</a>
+</footer>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"tiltStrength":{"editor":"range","default":6,"min":0,"max":12,"step":1,"unit":"°"},"$preview":{"width":1440,"height":1640}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { connected: false, tilt: {}, active: null }; }
+  card(id, section, base) {
+    const t = this.state.tilt[id];
+    const max = this.props.tiltStrength ?? 6;
+    const on = !!t;
+    const style = base + ';transform:' + (on ? 'perspective(900px) rotateX(' + t.rx.toFixed(2) + 'deg) rotateY(' + t.ry.toFixed(2) + 'deg) translateY(-4px)' : 'perspective(900px)') +
+      ';border:1px solid ' + (on ? '#4338CA' : '#E4E7EC') +
+      ';box-shadow:' + (on ? '0 0 0 3px #E0E3FF, 0 18px 36px -12px rgba(67,56,202,0.35)' : '0 1px 2px rgba(16,24,40,0.05)');
+    return {
+      style,
+      move: (e) => {
+        const r = e.currentTarget.getBoundingClientRect();
+        const x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
+        this.setState({ tilt: { [id]: { rx: -y * max, ry: x * max } }, active: section });
+      },
+      leave: () => this.setState({ tilt: {} })
+    };
+  }
+  renderVals() {
+    const pill = (bg, fg) => 'display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:500;background:' + bg + ';color:' + fg;
+    const phase = { Commit: pill('#EEF0FF', '#3730A3'), Reveal: pill('#FFFAEB', '#B54708'), Appeal: pill('#F2F4F7', '#344054') };
+    const cases = [
+      { id: '#0142', task: 'Which answer is more helpful? (A or B)', phase: 'Commit', left: '04:12:30', action: 'Vote' },
+      { id: '#0139', task: 'Score this answer 1–5 for accuracy', phase: 'Reveal', left: '00:48:05', action: 'Reveal' },
+      { id: '#0131', task: 'Which answer follows the instructions? (A or B)', phase: 'Appeal', left: '11:02:00', action: 'View' }
+    ].map(c => ({ ...c, pill: phase[c.phase] }));
+    const rows = [
+      { name: 'rater_amaka', addr: 'g1dmmz…4pm', type: 'Human', cases: 48, p: 92, d: '+6.4' },
+      { name: 'Rubric AI judge', addr: 'g1es30…ps7', type: 'AI', cases: 51, p: 88, d: '+4.1' },
+      { name: 'rater_tunde', addr: 'g1q7xk…9ra', type: 'Human', cases: 33, p: 85, d: '+2.0' },
+      { name: 'rater_lina', addr: 'g1z4mn…0te', type: 'Human', cases: 27, p: 74, d: '−0.6' },
+      { name: 'rater_joel', addr: 'g1k2pd…7cu', type: 'Human', cases: 19, p: 61, d: '−1.9' }
+    ];
+    const board = rows.map((r, i) => ({
+      ...r, rank: String(i + 1), pct: r.p + '%', delta: r.d + ' GNOT',
+      rowStyle: r.type === 'AI' ? 'border-top:1px solid #F2F4F7;background:#F5F6FF' : 'border-top:1px solid #F2F4F7',
+      typePill: r.type === 'AI' ? pill('#EEF0FF', '#3730A3') : pill('#F2F4F7', '#344054'),
+      bar: 'height:6px;border-radius:3px;background:#4338CA;width:' + r.p + '%',
+      deltaStyle: 'padding:14px 20px;color:' + (r.d.startsWith('+') ? '#067647' : '#B42318')
+    }));
+    const c = this.state.connected;
+    const statBase = 'background:#FFFFFF;border-radius:14px;padding:22px 24px;display:flex;flex-direction:column;gap:8px';
+    const stats = [
+      { label: 'YOUR STAKE', value: c ? '5.00 GNOT' : '—', note: 'Minimum to join a jury: 1 GNOT.' },
+      { label: 'YOUR AGREEMENT RATE', value: c ? '92%' : '—', note: 'How often your vote matched the final jury.' },
+      { label: 'AI JUDGE', value: 'Live', note: 'It stakes and votes like any human, and is ranked on the same board.' }
+    ].map((s, i) => ({ ...s, ...this.card('stat' + i, 'summary', statBase) }));
+    const stepBase = 'background:#FFFFFF;border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:8px';
+    const steps = [
+      { n: '01', title: 'Drawn', body: 'Jurors are picked at random. A bigger stake means a better chance.' },
+      { n: '02', title: 'Commit', body: 'Each juror locks in a sealed vote. Nobody can see or copy it.' },
+      { n: '03', title: 'Reveal', body: 'Votes are opened and checked against the seal. The majority decides.' },
+      { n: '04', title: 'Settled', body: 'The majority earns GNOT. Others lose part of their stake. Anyone can appeal.' }
+    ].map((s, i) => ({ ...s, ...this.card('step' + i, 'how', stepBase) }));
+    const tableBase = 'background:#FFFFFF;border-radius:14px;overflow-x:auto';
+    const active = this.state.active;
+    const navItem = (label, href, section) => {
+      const on = !!section && (active === section || (!active && section === 'summary'));
+      return {
+        label, href,
+        style: 'display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;font-size:14px;transition:background 150ms ease;' + (on ? 'background:#EEF0FF;color:#3730A3;font-weight:600' : 'color:#344054'),
+        dot: 'width:6px;height:6px;border-radius:50%;background:' + (on ? '#4338CA' : 'transparent')
+      };
+    };
+    return {
+      cases, board, stats, steps,
+      casesCard: this.card('cases', 'cases', tableBase),
+      boardCard: this.card('board', 'leaderboard', tableBase),
+      navTop: [navItem('Overview', '#summary', 'summary'), navItem('Open cases', '#cases', 'cases'), navItem('Leaderboard', '#leaderboard', 'leaderboard'), navItem('My record', '#', null)],
+      navLearn: [navItem('How it works', '#how', 'how'), navItem('Use the jury package', '#', null), navItem('View realm source', '#', null)],
+      walletLabel: c ? 'g1dmmz…4pm' : 'Connect Adena wallet',
+      toggleWallet: () => this.setState({ connected: !c })
+    };
+  }
+}
+</script>
+</body>
+</html>

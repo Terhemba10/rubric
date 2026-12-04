@@ -22,6 +22,12 @@ type candidate struct {
 	weight uint64
 }
 
+// drawSeed is the randomness of one draw. blockTime is the draw block's
+// time in Unix nanoseconds (whole seconds on gno.land).
+func drawSeed(pool []byte, id uint64, ri int, blockTime int64) []byte {
+	return hashParts(pool, []byte("draw"), u64(id), u64(uint64(ri)), u64(uint64(blockTime)))
+}
+
 // eligible lists, in address order, the jurors whose free stake covers one
 // seat and who have not sat in an earlier round of cs.
 func (c *Court) eligible(cs *caseData) []candidate {

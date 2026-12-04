@@ -121,6 +121,7 @@ type CaseInfo struct {
 	Reward       int64
 	Fees         int64
 	CreatedAt    int64
+	DrawFrom     int64 // while Open: first height at which Draw is allowed
 	DrawDeadline int64
 }
 
@@ -205,6 +206,7 @@ func (c *Court) Case(id uint64) (CaseInfo, bool) {
 	}
 	switch cs.state {
 	case PhaseOpen:
+		info.DrawFrom = cs.drawAfter + 1
 		info.CanDraw = now > cs.drawAfter
 		info.NeedsAdvance = len(cs.rounds) > 0 && now > cs.drawDeadline
 	case PhaseCommit:

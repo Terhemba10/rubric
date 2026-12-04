@@ -4,7 +4,7 @@
 
 **Kleros-style juries meet Sapien-style evaluator records, as a reusable Gno package, with an AI judge that has to earn its rank like every human.**
 
-> Status: work in progress for the Gnome Tavern hackathon. The jury package and the Rubric realm are written and tested; they are **not deployed yet**, pending a fix to how juries are drawn (below).
+> Status: work in progress for the Gnome Tavern hackathon. The jury package and the Rubric realm are written and tested; they are **not deployed yet**.
 
 ## The problem
 
@@ -36,17 +36,28 @@ scripts/gno.sh test -v ./jury/r/rubric
 
 ## How jurors are chosen and how it could be gamed
 
-Gno has no built-in randomness: no block hash and no VRF. Rubric keeps a public **entropy pool**, mixed with sha256 every time a rater joins (each commits the hash of a secret) and every time a vote is revealed (the salt). A draw hashes `pool, case id, round`, in a later block than the one that opened the case or appeal, and picks distinct jurors weighted by free stake.
+Gno has no built-in randomness: no block hash and no VRF. Rubric keeps a public **entropy pool**, mixed with sha256 every time a rater joins (each commits the hash of a secret) and every time a vote is revealed (the salt). A draw hashes `pool, case id, round, block time`, in a later block than the one that opened the case or appeal, and picks distinct jurors weighted by free stake.
 
-**Known flaw in the current code, to be fixed before deployment.** Everything in that draw seed is public before the draw, and a new rater chooses their own entropy. So the last rater to join can try thousands of values on their own computer, compute the jury each one would produce, and submit only the one they like. The cost is one transaction and one stake of 1 GNOT, which can be withdrawn after the case; the tries themselves are free. In a local test with 12 raters, 3 of them the attacker's, 447 offline tries gave the attacker all 3 seats (chance alone: under 0.5%).
+Who can start a draw:
 
-Other limits, which a better seed does not remove:
+- For the first 975 blocks (about 1 hour), only the owner, or a drawer address the owner names.
+- After that, anyone.
+- Always as a direct wallet call. Calls made through another realm or a `maketx run` script are refused.
+
+An earlier version left the block time out. Everything in the seed was then public, and the last rater to join could try thousands of entropy values offline and submit only a winning one (447 tries took all 3 seats with 3 of 12 raters). With the block time in the seed that attack no longer works: in the regression test, an entropy ground the old way wins 5 of the next 600 possible draw seconds, close to chance.
+
+What remains. This is weak randomness, good enough for a testnet and no more:
+
+- **Block time is whole seconds.** Contracts on Onyx see no nanoseconds. Blocks come about every 3 to 4 seconds, so someone who expects a draw in a particular block can guess its second and grind for it (tested: a correct guess captures the jury). It takes knowing when the draw will land.
+- **The owner and drawer are trusted.** They choose when to draw, so they choose the second, and they can grind like anyone else. The owner also posts the tasks, sets rewards, names the drawer, labels AI judges and collects the treasury. They cannot change votes, stakes or results.
+- **The block proposer has some influence.** The proposer orders the block's transactions, and block time is the weighted median of validators' clocks from the previous block, which a proposer can shift slightly and a validator-level observer can see just before the block is made.
+- **Retrying after the first hour.** A transaction can carry several messages that succeed or fail together. Once anyone may draw, someone can put a draw next to a second message that fails unless the jury suits them (for example their own `Commit`), and pay only the fee for each failed try. Drawing within the first hour prevents this.
+
+Other limits:
 
 - **More stake, more seats.** Someone who holds most of the stake, under one address or many, gets most of the seats. Many addresses cost 1 GNOT of stake each; on a testnet that GNOT is free from a faucet.
 - **Pool slots.** At most 200 raters can be in the pool. Filling it means staking 200 GNOT across 200 addresses; a rater who withdraws everything frees the slot.
 - **Last revealer.** The last juror to reveal can see the pool and choose to reveal or not (and lose the penalty), which changes the pool for later draws.
-- **Block proposer.** The validator proposing a block orders its transactions and so can affect what is in the pool when a draw runs.
-- **The owner is trusted.** Only the owner can post tasks, because the case number is part of the seed. The owner also sets rewards, labels AI judges and collects the treasury (pots of cases with no majority). The owner cannot change votes, stakes or results.
 - **The majority is assumed right.** Rubric measures agreement with a staked jury, not truth. It does not stop off-chain collusion or bribery.
 - **Votes are only hidden until the count.** The task text is public, and a juror can tell others their vote off-chain.
 

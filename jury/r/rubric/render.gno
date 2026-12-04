@@ -272,6 +272,11 @@ func nextStep(id uint64, c jury.CaseInfo) string {
 	case c.NeedsAdvance:
 		return "This phase is over. Anyone can move the case on with " + call("Advance") + "."
 	case c.Phase == jury.PhaseOpen && c.CanDraw:
+		wait := c.DrawFrom + publicDrawDelay - runtime.ChainHeight()
+		if wait > 0 {
+			return "Waiting for a jury. The owner or drawer can start the draw with " + call("Draw") +
+				"; anyone can in about " + duration(wait) + "."
+		}
 		return "Waiting for a jury. Anyone can start the draw with " + call("Draw") + "."
 	case c.Phase == jury.PhaseOpen:
 		return "Waiting for a jury. The draw opens in the next block."
@@ -315,10 +320,10 @@ func renderHow() string {
 	b.WriteString("- At most " + strconv.Itoa(cfg.MaxJurors) + " raters for now, which keeps every draw cheap.\n\n")
 	b.WriteString("## How jurors are chosen\n\n")
 	b.WriteString("Gno has no built-in randomness. Rubric keeps a public entropy pool: every rater adds the hash of a secret when joining, ")
-	b.WriteString("and every revealed vote adds its salt. A draw hashes the pool with the case and round number, in a later block than the one that opened the case, ")
-	b.WriteString("and picks jurors weighted by free stake. This is not perfect randomness: the last person to act before a draw can see the pool and ")
-	b.WriteString("choose whether to act. Only the owner can open cases, so nobody else can choose a case number to aim at a jury. ")
-	b.WriteString("The README explains the limits in full.\n\n")
+	b.WriteString("and every revealed vote adds its salt. A draw hashes the pool with the case number, round and block time, in a later block than ")
+	b.WriteString("the one that opened the case, and picks jurors weighted by free stake. For the first " + duration(publicDrawDelay) + " only the owner ")
+	b.WriteString("or the drawer can start a draw, then anyone, always with a direct wallet call. This is weak randomness: the owner and drawer are ")
+	b.WriteString("trusted, block times are whole seconds, and the block proposer has some influence. The README explains the limits in full.\n\n")
 	b.WriteString("Current pool: `" + court.EntropyPool()[:16] + "…`\n\n")
 	bal, owed := Solvency()
 	b.WriteString("## Coins held\n\n")

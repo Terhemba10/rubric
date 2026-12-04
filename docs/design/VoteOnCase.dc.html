@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Vote on case 0142</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F7F8FA}
+a{color:#4338CA;text-decoration:none}a:hover{color:#3730A3}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace}
+@media (prefers-reduced-motion: reduce){.tilt{transform:none !important;transition:none !important}}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #F7F8FA; font-family: Inter, system-ui, sans-serif; color: #101828">
+<div style="max-width: 1200px; margin: 0 auto; box-sizing: border-box; padding: 28px 40px 48px; display: flex; flex-direction: column; gap: 24px">
+
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px">
+<a href="Main.dc.html" style="font-size: 14px; font-weight: 500">← Back to overview</a>
+<span style="display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: #344054"><span style="width: 8px; height: 8px; border-radius: 50%; background: #12B76A"></span>Onyx testnet</span>
+</div>
+
+<header style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<span class="mono" style="font-size: 13px; color: #475467">CASE #0142 · A/B comparison</span>
+<h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 30px; font-weight: 600">Which answer is more helpful?</h1>
+</div>
+<div style="display: flex; gap: 24px; flex-wrap: wrap">
+<div style="display: flex; flex-direction: column; gap: 4px"><span style="font-size: 11px; font-weight: 600; letter-spacing: 0.08em; color: #475467">PHASE</span><span style="font-weight: 600; color: #3730A3">{{ phaseLabel }}</span></div>
+<div style="display: flex; flex-direction: column; gap: 4px"><span style="font-size: 11px; font-weight: 600; letter-spacing: 0.08em; color: #475467">TIME LEFT</span><span class="mono" style="font-weight: 500">04:12:30</span></div>
+<div style="display: flex; flex-direction: column; gap: 4px"><span style="font-size: 11px; font-weight: 600; letter-spacing: 0.08em; color: #475467">YOUR STAKE AT RISK</span><span class="mono" style="font-weight: 500">0.50 GNOT</span></div>
+</div>
+</header>
+
+<ol style="list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px" aria-label="Case phases">
+<sc-for list="{{ phases }}" as="p" hint-placeholder-count="4">
+<li style="{{ p.style }}">{{ p.label }}</li>
+</sc-for>
+</ol>
+
+<section style="background: #FFFFFF; border: 1px solid #E4E7EC; border-radius: 14px; padding: 20px 24px; display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 11px; font-weight: 600; letter-spacing: 0.08em; color: #475467">PROMPT</span>
+<p style="margin: 0; font-size: 16px; line-height: 1.6">I have a 3-day trip to Lagos with a small budget. Give me a simple plan for getting around the city safely.</p>
+<span style="font-size: 12px; color: #475467">Public calibration task written for Rubric. No client data.</span>
+</section>
+
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px">
+<sc-for list="{{ answers }}" as="a" hint-placeholder-count="2">
+<section class="tilt" onMouseMove="{{ a.move }}" onMouseLeave="{{ a.leave }}" style="{{ a.card }}">
+<div style="display: flex; justify-content: space-between; align-items: center">
+<span style="font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 18px">Answer {{ a.key }}</span>
+<sc-if value="{{ a.picked }}" hint-placeholder-val="{{ false }}"><span style="padding: 3px 10px; border-radius: 999px; background: #4338CA; color: #FFFFFF; font-size: 12px; font-weight: 600">Your pick</span></sc-if>
+</div>
+<p style="margin: 0; font-size: 14px; line-height: 1.65; color: #344054; white-space: pre-line">{{ a.text }}</p>
+<button onClick="{{ a.pick }}" disabled="{{ locked }}" style="{{ a.btn }}">Choose {{ a.key }}</button>
+</section>
+</sc-for>
+</div>
+
+<section style="background: #FFFFFF; border: 1px solid #E4E7EC; border-radius: 14px; padding: 20px 24px; display: flex; flex-direction: column; gap: 10px">
+<span style="font-size: 11px; font-weight: 600; letter-spacing: 0.08em; color: #475467">RUBRIC</span>
+<ul style="margin: 0; padding-left: 18px; font-size: 14px; line-height: 1.7; color: #344054">
+<li>Does it answer what was asked, for the stated budget and trip length?</li>
+<li>Is the safety advice accurate and practical?</li>
+<li>Is it clear and easy to follow?</li>
+</ul>
+</section>
+
+<section style="{{ sealBox }}">
+<sc-if value="{{ committed }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<span style="font-weight: 600; color: #067647">Vote sealed on chain</span>
+<span style="font-size: 14px; color: #344054">Nobody can see your choice until the reveal phase. Come back to reveal it, or you lose part of your stake.</span>
+<span class="mono" style="font-size: 12px; color: #475467">seal 7f3a…c91e · tx on Onyx</span>
+</div>
+</sc-if>
+<sc-if value="{{ notCommitted }}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<span style="font-weight: 600">Seal your vote</span>
+<span style="font-size: 14px; color: #344054">Your choice is locked with a secret. Adena asks you to sign once. The secret is saved in this browser so you can reveal later.</span>
+</div>
+</sc-if>
+<button onClick="{{ commit }}" disabled="{{ cantCommit }}" style="{{ commitBtn }}">{{ commitLabel }}</button>
+</section>
+
+<section style="display: flex; flex-direction: column; gap: 10px" aria-label="Jury">
+<h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 18px; font-weight: 600">This jury · 7 seats</h2>
+<div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px">
+<sc-for list="{{ seats }}" as="s" hint-placeholder-count="7">
+<div style="background: #FFFFFF; border: 1px solid #E4E7EC; border-radius: 10px; padding: 12px; display: flex; flex-direction: column; gap: 6px; align-items: center; text-align: center">
+<span class="mono" style="font-size: 12px; color: #344054">{{ s.addr }}</span>
+<span style="{{ s.pill }}">{{ s.status }}</span>
+</div>
+</sc-for>
+</div>
+<span style="font-size: 13px; color: #475467">Jurors are drawn at random. When the AI judge is drawn, it sits on the jury like any other juror, and its vote stays sealed too.</span>
+</section>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1240}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { picked: null, committed: false, tilt: null }; }
+  renderVals() {
+    const { picked, committed } = this.state;
+    const texts = {
+      A: 'Day 1: Use ride-hailing apps rather than unmarked taxis, and share your trip with a friend.\nDay 2: Take the BRT buses on main routes during daytime; keep small cash for fares.\nDay 3: Stay in busy, well-lit areas after dark and keep your phone out of sight.',
+      B: 'Lagos is a big city with many things to see. You should be careful and have fun. Try local food, visit the beach and markets, and ask locals for directions if you get lost.'
+    };
+    const answers = ['A', 'B'].map(k => {
+      const on = picked === k;
+      const t = this.state.tilt && this.state.tilt.k === k ? this.state.tilt : null;
+      return {
+        key: k, text: texts[k], picked: on,
+        pick: () => { if (!committed) this.setState({ picked: k }); },
+        move: (e) => {
+          const r = e.currentTarget.getBoundingClientRect();
+          const x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
+          this.setState({ tilt: { k, rx: -y * 6, ry: x * 6 } });
+        },
+        leave: () => this.setState({ tilt: null }),
+        card: 'background:#FFFFFF;border-radius:14px;padding:20px 24px;display:flex;flex-direction:column;gap:12px;transition:transform 140ms ease-out,box-shadow 200ms ease;transform:' + (t ? 'perspective(900px) rotateX(' + t.rx.toFixed(2) + 'deg) rotateY(' + t.ry.toFixed(2) + 'deg) translateY(-4px)' : 'perspective(900px)') + ';box-shadow:' + (t ? '0 0 0 3px #E0E3FF, 0 18px 36px -12px rgba(67,56,202,0.35)' : '0 1px 2px rgba(16,24,40,0.05)') + ';border:' + (on ? '2px solid #4338CA' : t ? '1px solid #4338CA' : '1px solid #E4E7EC'),
+        btn: 'align-self:flex-start;margin-top:auto;padding:10px 16px;border-radius:10px;font-weight:600;font-size:14px;cursor:pointer;font-family:inherit;' + (on ? 'background:#4338CA;color:#FFFFFF;border:0' : 'background:#FFFFFF;color:#3730A3;border:1px solid #C7CBF5')
+      };
+    });
+    const active = committed ? 1 : 0;
+    const phases = ['1 · Drawn', '2 · Commit', '3 · Reveal', '4 · Settled'].map((label, i) => {
+      const done = i <= active, now = i === active + 1;
+      return { label, style: 'padding:10px 12px;border-radius:10px;font-size:13px;font-weight:500;' + (now ? 'background:#4338CA;color:#FFFFFF' : done ? 'background:#EEF0FF;color:#3730A3' : 'background:#FFFFFF;color:#475467;border:1px solid #E4E7EC') };
+    });
+    const pill = (bg, fg) => 'padding:2px 8px;border-radius:999px;font-size:11px;font-weight:500;background:' + bg + ';color:' + fg;
+    const seatData = [['g1dmmz…4pm', committed], ['g1es30…ps7', true], ['g1q7xk…9ra', true], ['g1z4mn…0te', false], ['g1k2pd…7cu', true], ['g1v8wr…2ha', false], ['g1t6ns…5ob', false]];
+    const seats = seatData.map(([addr, sealed]) => ({ addr, status: sealed ? 'Sealed' : 'Waiting', pill: sealed ? pill('#ECFDF3', '#067647') : pill('#F2F4F7', '#475467') }));
+    const can = !!picked && !committed;
+    return {
+      answers, phases, seats, committed, notCommitted: !committed, locked: committed,
+      phaseLabel: committed ? 'Waiting for reveal' : 'Commit your vote',
+      cantCommit: !can,
+      commitLabel: committed ? 'Sealed' : picked ? 'Seal vote for ' + picked : 'Pick an answer first',
+      commit: () => { if (can) this.setState({ committed: true }); },
+      commitBtn: 'align-self:flex-start;padding:12px 20px;border:0;border-radius:10px;font-weight:600;font-size:14px;font-family:inherit;' + (can ? 'background:#4338CA;color:#FFFFFF;cursor:pointer' : 'background:#EAECF0;color:#475467'),
+      sealBox: 'border-radius:14px;padding:20px 24px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;' + (committed ? 'background:#ECFDF3;border:1px solid #ABEFC6' : 'background:#FFFFFF;border:1px solid #E4E7EC')
+    };
+  }
+}
+</script>
+</body>
+</html>

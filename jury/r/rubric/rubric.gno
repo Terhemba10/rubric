@@ -17,6 +17,7 @@ package rubric
 import (
 	"chain"
 	"chain/banker"
+	"chain/runtime"
 	"chain/runtime/unsafe"
 	"strconv"
 
@@ -82,7 +83,12 @@ type catRecord struct {
 	lost       int64
 }
 
+// publicDrawDelay is how long, in blocks (about 1 hour), only the owner or
+// the drawer may start a draw. After it, anyone may.
+const publicDrawDelay int64 = 975
+
 var (
+	drawer address // may also start draws; "" means none
 	owner  *ownable.Ownable
 	court  *jury.Court
 	tasks  *avl.Tree // caseKey(id) -> *task
@@ -112,7 +118,7 @@ func Config() jury.Config {
 	cfg.CommitBlocks = 1950 // ~2 h
 	cfg.RevealBlocks = 1950 // ~2 h
 	cfg.AppealBlocks = 325  // ~20 min
-	cfg.DrawBlocks = 975    // ~1 h for an appeal round to find jurors
+	cfg.DrawBlocks = 1950   // ~2 h for an appeal round to be drawn: the second hour is open to anyone
 	cfg.MaxJurors = 200
 	return cfg
 }
@@ -205,10 +211,23 @@ func CancelTask(cur realm, id uint64) {
 	chain.Emit("CancelTask", "case", u64s(id))
 }
 
-// Draw picks the jury for the next round of a case. Anyone can call it,
-// but only in a later block than the one that opened the case or appeal.
+// Draw picks the jury for the next round of a case, in a later block than
+// the one that opened the case or appeal. It must be a direct wallet call,
+// not made through a script or another realm. For the first hour only the
+// owner or the drawer can call it; after that anyone can.
 func Draw(cur realm, id uint64) {
+	if !cur.Previous().IsUserCall() {
+		panic("draw must be a direct wallet call")
+	}
 	noCoins(cur)
+	c, ok := court.Case(id)
+	if !ok {
+		panic("unknown case")
+	}
+	caller := cur.Previous().Address()
+	if c.Phase == jury.PhaseOpen && !mayDrawNow(caller, c) {
+		panic("only the owner or drawer can draw yet; anyone can from block " + itoa64(c.DrawFrom+publicDrawDelay))
+	}
 	must(court.Draw(id))
 	chain.Emit("Draw", "case", u64s(id))
 }
@@ -299,10 +318,29 @@ func SweepSurplus(cur realm) {
 	assertSolvent()
 }
 
+// SetDrawer names an address that, like the owner, can start draws at once
+// ("" removes it). Owner only.
+func SetDrawer(cur realm, addr address) {
+	owner.AssertOwnedBy(cur.Previous().Address())
+	noCoins(cur)
+	if addr != "" && !addr.IsValid() {
+		panic("invalid address")
+	}
+	drawer = addr
+	chain.Emit("SetDrawer", "drawer", addr.String())
+}
+
 // TransferOwnership hands the owner role to a new address. Owner only.
 func TransferOwnership(cur realm, newOwner address) {
 	noCoins(cur)
 	must(owner.TransferOwnership(0, cur, newOwner))
+}
+
+func mayDrawNow(caller address, c jury.CaseInfo) bool {
+	if owner.OwnedBy(caller) || (drawer != "" && caller == drawer) {
+		return true
+	}
+	return runtime.ChainHeight() >= c.DrawFrom+publicDrawDelay
 }
 
 // ---------- coins ----------

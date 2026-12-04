@@ -32,14 +32,18 @@
 // Randomness: there is no randomness source on gno.land. The Court keeps a
 // public rolling entropy pool, mixed with sha256 on every Join (a hash each
 // juror commits), every Reveal (the juror's salt, fixed at commit time)
-// and every Draw. A draw uses sha256(pool, case id, round). This is weak:
-// see the README section "How jurors are chosen and how it could be gamed".
+// and every Draw. A draw uses sha256(pool, case id, round, block time).
+// The block time is not known when someone prepares an earlier input, but
+// on gno.land it has whole-second precision, so it can be guessed. This is
+// weak randomness: a realm should restrict who may call Draw and read the
+// README section "How jurors are chosen and how it could be gamed".
 //
 // Unaudited. Test coins only.
 package jury
 
 import (
 	"strconv"
+	"time"
 
 	"chain/runtime"
 
@@ -248,9 +252,11 @@ func (c *Court) Cancel(id uint64) (int64, error) {
 	return refund, nil
 }
 
-// Draw seats the jurors of the next round. Anyone may trigger it, but only
-// in a block after the case or appeal was created. With too few eligible
-// jurors it returns ErrNotEnoughJurors and changes nothing.
+// Draw seats the jurors of the next round, only in a block after the case
+// or appeal was created (CaseInfo.DrawFrom). The block time is part of the
+// seed, so whoever chooses when to call it has some influence: the realm
+// decides who may. With too few eligible jurors it returns
+// ErrNotEnoughJurors and changes nothing.
 func (c *Court) Draw(id uint64) error {
 	cs := c.getCase(id)
 	if cs == nil {
@@ -269,7 +275,7 @@ func (c *Court) Draw(id uint64) error {
 	if len(cands) < size {
 		return ErrNotEnoughJurors
 	}
-	seed := hashParts(c.pool, []byte("draw"), u64(cs.id), u64(uint64(ri)))
+	seed := drawSeed(c.pool, cs.id, ri, time.Now().UnixNano())
 	chosen := weightedSample(seed, cands, size)
 
 	r := &round{

@@ -126,6 +126,19 @@ func Treasury() int64 { return court.Treasury() }
 // EntropyPool returns the public entropy pool that seeds draws.
 func EntropyPool() string { return court.EntropyPool() }
 
+// Drawer returns the extra address allowed to start draws ("" if none).
+func Drawer() address { return drawer }
+
+// PublicDrawHeight returns the first block at which anyone may draw case
+// id, or 0 if the case is not waiting for a draw.
+func PublicDrawHeight(id uint64) int64 {
+	c, ok := court.Case(id)
+	if !ok || c.Phase != jury.PhaseOpen {
+		return 0
+	}
+	return c.DrawFrom + publicDrawDelay
+}
+
 // Owner returns the current owner.
 func Owner() address { return owner.Owner() }
 

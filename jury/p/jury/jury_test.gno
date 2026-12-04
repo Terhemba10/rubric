@@ -5,6 +5,7 @@ import (
 	"encoding/hex"
 	"strings"
 	"testing"
+	"time"
 
 	"chain/runtime"
 
@@ -304,7 +305,9 @@ func TestDrawIsStakeWeighted(t *testing.T) {
 }
 
 func TestDrawIsDeterministicForSameHistory(t *testing.T) {
+	start := testing.GetContext()
 	run := func() []address {
+		testing.SetContext(start) // same heights and block times both runs
 		c := newCourt(t, testConfig())
 		l := &ledger{}
 		joinAll(t, c, l, names("j", 8), 1_000)
@@ -948,4 +951,128 @@ func TestReturningJurorKeepsRecordAndNeedsASlot(t *testing.T) {
 	l.in(1_000)
 	uassert.Equal(t, 3, c.JurorCount())
 	checkSolvent(t, c, l)
+}
+
+// ---------- draw seed and offline grinding ----------
+
+// drawAt rewinds to a context, moves to the next block at the given time,
+// and returns the panel that eligible jurors would get for case id.
+func panelFor(c *Court, id uint64, blockTime int64) []address {
+	cs := c.getCase(id)
+	ri := len(cs.rounds)
+	return weightedSample(drawSeed(c.pool, id, ri, blockTime), c.eligible(cs), c.cfg.RoundSize(ri))
+}
+
+func allIn(panel []address, set map[address]bool) bool {
+	for _, a := range panel {
+		if !set[a] {
+			return false
+		}
+	}
+	return true
+}
+
+func TestDrawFromIsReported(t *testing.T) {
+	c := newCourt(t, testConfig())
+	id, err := c.NewCase(2, 0)
+	urequire.NoError(t, err)
+	info, _ := c.Case(id)
+	uassert.Equal(t, runtime.ChainHeight()+1, info.DrawFrom)
+}
+
+func TestDrawSeedUsesBlockTime(t *testing.T) {
+	pool := hashParts([]byte("p"))
+	uassert.NotEqual(t, hexString(drawSeed(pool, 1, 0, 1_000_000_000)), hexString(drawSeed(pool, 1, 0, 2_000_000_000)))
+	uassert.Equal(t, hexString(drawSeed(pool, 1, 0, 5)), hexString(drawSeed(pool, 1, 0, 5)))
+}
+
+// grindSetup: nine honest jurors, two of the attacker's already in, and a
+// case waiting. The attacker's third account has not joined yet.
+func grindSetup(t *testing.T) (*Court, uint64, address, map[address]bool) {
+	t.Helper()
+	c := newCourt(t, testConfig())
+	l := &ledger{}
+	joinAll(t, c, l, names("h", 9), 1_000)
+	joinAll(t, c, l, []string{"evil1", "evil2"}, 1_000)
+	id, err := c.NewCase(2, 0)
+	urequire.NoError(t, err)
+	skip(1)
+	last := addr("evil3")
+	return c, id, last, map[address]bool{addr("evil1"): true, addr("evil2"): true, last: true}
+}
+
+// grind searches, off-chain, for an entropy value that gives the attacker
+// all seats under the attacker's own model of the draw seed.
+func grind(t *testing.T, c *Court, id uint64, last address, mine map[address]bool, seedOf func(pool []byte) []byte) (string, int) {
+	t.Helper()
+	cs := c.getCase(id)
+	for tries := 1; tries <= 5_000; tries++ {
+		e := hashParts([]byte("grind"), u64(uint64(tries)))
+		pool := hashParts(c.pool, []byte("join"), []byte(last.String()), e)
+		c.staked.Set(last.String(), &juror{stake: 1_000})
+		picked := weightedSample(seedOf(pool), c.eligible(cs), 3)
+		c.staked.Remove(last.String())
+		if allIn(picked, mine) {
+			return hexString(e), tries
+		}
+	}
+	t.Fatalf("gave up grinding")
+	return "", 0
+}
+
+// The attack that worked before the block time was in the seed: grind
+// against public data only. Now the draw's real panel is unrelated to it.
+func TestOfflineGrindNoLongerWorks(t *testing.T) {
+	c, id, last, mine := grindSetup(t)
+	e, tries := grind(t, c, id, last, mine, func(pool []byte) []byte {
+		return hashParts(pool, []byte("draw"), u64(id), u64(0)) // the old seed
+	})
+	urequire.NoError(t, c.Join(last, 1_000, e))
+
+	// Whatever second the draw lands on in the next 10 minutes.
+	now := time.Now().Unix()
+	wins := 0
+	for s := int64(1); s <= 600; s++ {
+		if allIn(panelFor(c, id, (now+s)*1_000_000_000), mine) {
+			wins++
+		}
+	}
+	println("old attack:", tries, "offline tries; now wins", wins, "of 600 possible draw seconds")
+	urequire.True(t, wins <= 12, "should be close to chance (about 3 of 600)")
+
+	skip(1)
+	urequire.NoError(t, c.Draw(id))
+	var got []address
+	for _, s := range seats(t, c, id, 0) {
+		got = append(got, s.Juror)
+	}
+	urequire.False(t, allIn(got, mine), "the attacker no longer controls the jury")
+}
+
+// KNOWN LIMIT: block time has whole-second precision, so an attacker who
+// guesses the exact second of the draw can still grind for that second.
+func TestKnownLimitGrindingAGuessedSecond(t *testing.T) {
+	c, id, last, mine := grindSetup(t)
+	guess := (time.Now().Unix() + 5) * 1_000_000_000 // the test chain's next block
+	e, tries := grind(t, c, id, last, mine, func(pool []byte) []byte {
+		return drawSeed(pool, id, 0, guess)
+	})
+	urequire.NoError(t, c.Join(last, 1_000, e))
+	hit := allIn(panelFor(c, id, guess), mine)
+	wrong := 0
+	for s := int64(1); s <= 600; s++ {
+		if allIn(panelFor(c, id, guess+s*1_000_000_000), mine) {
+			wrong++
+		}
+	}
+	println("guessed second:", tries, "offline tries; wins if guessed:", hit, "; other seconds won:", wrong, "of 600")
+	urequire.True(t, hit)
+	urequire.True(t, wrong <= 12)
+	skip(1) // the test chain moves exactly 5 s: the guess is right
+	urequire.NoError(t, c.Draw(id))
+	var got []address
+	for _, s := range seats(t, c, id, 0) {
+		got = append(got, s.Juror)
+	}
+	urequire.True(t, allIn(got, mine), "a correct guess still captures the jury")
 }
