@@ -103,3 +103,13 @@
 | Retire Withdraw e2e_rater_8 [rater8] | 10.7 M | [tx](https://rpc.onyx.testnets.gno.land:443/tx?hash=JiVxPeiOJHut1bwf%2BLurdrrtw4q9d75Q40FZd2W7DzM%3D) |
 | Retire Withdraw e2e_test_judge [judge] | 10.1 M | [tx](https://rpc.onyx.testnets.gno.land:443/tx?hash=E5k1a1OcMdNJPjshb9r4vsDrUqKtDUKwkFI0lmaZeTw%3D) |
 | SetDrawer (cloud drawer) [owner] | 6.8 M | [tx](https://rpc.onyx.testnets.gno.land:443/tx?hash=95sofNURI%2FCbxcHszQkygwmsonicnvKRIuHmkDsWd1g%3D) |
+
+## Cloud jobs with the Gemini judge (2026-12-05)
+
+| Step | Gas | Transaction |
+|---|---|---|
+| SetDrawAnchor (drawer in use) | 7.0 M | [tx](https://rpc.onyx.testnets.gno.land:443/tx?hash=awZsE%2FNxLo3J5PPjM5DlZ77ApD%2BhLd9vLnTBdZel8gs%3D) |
+| SetDrawer g1svc7… | 6.5 M | [tx](https://rpc.onyx.testnets.gno.land:443/tx?hash=ID4I6MSH1zPIKxsC6%2F3Edr%2BNleGgN%2FQl4GcVJo0fMq8%3D) |
+| Register Gemini judge (sent by the cloud job) | — | [tx](https://rpc.onyx.testnets.gno.land:443/tx?hash=Cbqww3H6Seq5wIgpnTPGRIpCyGLF04djxZmGzhV4mig%3D) |
+| MarkAI Gemini 3.6 Flash | 9.1 M | [tx](https://rpc.onyx.testnets.gno.land:443/tx?hash=Y%2FOF3LwLC3cOyFx0jHXW1kbXrwt4tuXNcoif5a66QpM%3D) |
+| NewTask case 9 (e2e-test, cloud run) | 15.4 M | [tx](https://rpc.onyx.testnets.gno.land:443/tx?hash=jljq%2FArivPqT04H8A5ndsnntKG9SwGRNhoWr%2FKxXY9o%3D) |
