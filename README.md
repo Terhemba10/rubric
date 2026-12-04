@@ -56,6 +56,8 @@ npm run dev
 | GitHub secret | `CRON_SECRET` | the same string |
 | GitHub variable | `TICK_URL` | `https://<app>/api/tick` |
 
+To check the API key and the cost of one judgement, run the `tick` workflow by hand with `probe` set to a case number (`gh workflow run tick.yml -f probe=3`). It asks the model about that case once and logs the token count and estimated cost. No vote is logged or sent. The call is billed like any other.
+
 The AI judge asks the model about an A/B task once per case and votes that answer. (Asking in both orders is a planned addition.)
 
 ## Development

@@ -74,3 +74,32 @@
 | Web UI: Register [web tester] | 19.1 M | [tx](https://rpc.onyx.testnets.gno.land:443/tx?hash=DtVLnTBxB6Ux7G7NtiDaSzMchC72JQbhmUzUoVTFd6w%3D) |
 | Web UI: Commit c8 [web tester] | 10.4 M | [tx](https://rpc.onyx.testnets.gno.land:443/tx?hash=s3noEJ3cqmrgO1ohnsF%2FOeV%2B6CeN9AeaW%2FmWm1Qj8lE%3D) |
 | Web UI: Reveal c8 [web tester] | 10.9 M | [tx](https://rpc.onyx.testnets.gno.land:443/tx?hash=AHv1cHMzqp98ktWXuMNyZZUDyxdutKwPlU36fS%2Bo35Q%3D) |
+
+## Cloud setup (2026-12-04): old test raters withdrawn, drawer registered
+
+| Step | Gas | Transaction |
+|---|---|---|
+| Retire RequestWithdraw e2e_rater_9 [rater9] | 7.4 M | [tx](https://rpc.onyx.testnets.gno.land:443/tx?hash=C9oKpEa%2FAWpZtyFtQPiNTQpMPvzJmMwTt2NeREGXhUw%3D) |
+| Retire RequestWithdraw e2e_rater_10 [rater10] | 7.4 M | [tx](https://rpc.onyx.testnets.gno.land:443/tx?hash=vWgbTOzeYWIRzEJ1KGgAujR7gjvake87aygkURUUazQ%3D) |
+| Retire RequestWithdraw e2e_rater_3 [rater3] | 7.3 M | [tx](https://rpc.onyx.testnets.gno.land:443/tx?hash=GmokbxPLx7jZ7lviKMbTKaL0FXuds2cNlefeh75td5s%3D) |
+| Retire RequestWithdraw e2e_rater_5 [rater5] | 7.4 M | [tx](https://rpc.onyx.testnets.gno.land:443/tx?hash=j%2BSkG%2FQ2QKzgJtEioEw%2Bw1crOBKtNiSxZe12AE%2BVtZs%3D) |
+| Retire RequestWithdraw e2e_rater_4 [rater4] | 7.4 M | [tx](https://rpc.onyx.testnets.gno.land:443/tx?hash=l%2B6HBxl7jadMRwKUeU32G%2FnRM90BcVcr3HapBMevL0w%3D) |
+| Retire RequestWithdraw e2e_rater_7 [rater7] | 7.4 M | [tx](https://rpc.onyx.testnets.gno.land:443/tx?hash=LLEuggEM3y60W%2F4hyM3p%2B1IZcbv%2FMdFdtz7EjkudD3k%3D) |
+| Retire RequestWithdraw e2e_rater_1 [rater1] | 7.4 M | [tx](https://rpc.onyx.testnets.gno.land:443/tx?hash=sUMGbc4d4eKIMh3eBSZSHSR2stcUZjsl7qMoG07AcZo%3D) |
+| Retire RequestWithdraw e2e_rater_2 [rater2] | 7.3 M | [tx](https://rpc.onyx.testnets.gno.land:443/tx?hash=VMlpPPj109GdUtL4pSH9TEUlVjR2OixuVnK35jxufIA%3D) |
+| Retire RequestWithdraw e2e_rater_6 [rater6] | 7.3 M | [tx](https://rpc.onyx.testnets.gno.land:443/tx?hash=yviRw0NGzKNeqJ13AxDjO21jUXQ%2FSTS2haiu2DmmQQM%3D) |
+| Retire RequestWithdraw e2e_rater_8 [rater8] | 7.4 M | [tx](https://rpc.onyx.testnets.gno.land:443/tx?hash=yj0gYwLjXnJFO3cqYoxE6Xd6RdQTrD85EqED1EnxfzM%3D) |
+| Retire RequestWithdraw e2e_test_judge [judge] | 7.3 M | [tx](https://rpc.onyx.testnets.gno.land:443/tx?hash=%2B1BR1xYR838VA9oCIf8%2FiDU42pi5T%2B837JxNwEiVIfs%3D) |
+| SetDrawAnchor (cloud drawer) [owner] | 7.0 M | [tx](https://rpc.onyx.testnets.gno.land:443/tx?hash=KAs4oUotvMoAZV2lwDJm5J9bzUulGp8pxdurgFJHZIA%3D) |
+| Retire Withdraw e2e_rater_9 [rater9] | 12.1 M | [tx](https://rpc.onyx.testnets.gno.land:443/tx?hash=cDyzJ%2FGStPuZPpODa%2FgJkcSqWXEwm1%2BtFvBE2r0IBFE%3D) |
+| Retire Withdraw e2e_rater_10 [rater10] | 11.8 M | [tx](https://rpc.onyx.testnets.gno.land:443/tx?hash=SeDkXPFtaj0mtdTkiVmTJmygvixK9M3OI8QiDJxIP%2B8%3D) |
+| Retire Withdraw e2e_rater_3 [rater3] | 11.5 M | [tx](https://rpc.onyx.testnets.gno.land:443/tx?hash=ApO879kdTDqi2Fst%2FhI7dtoO8XzNu6qkB1WhfKOqWQo%3D) |
+| Retire Withdraw e2e_rater_5 [rater5] | 12.3 M | [tx](https://rpc.onyx.testnets.gno.land:443/tx?hash=kn3u3ScfsM0I9fWYtWSFG%2FC2nxaueHBGxisThmojKEk%3D) |
+| Retire Withdraw e2e_rater_4 [rater4] | 11.8 M | [tx](https://rpc.onyx.testnets.gno.land:443/tx?hash=cp3AMjMfmtae7MbvaoKxrvNBLgXSIxHbZGNEkKSNe%2Fo%3D) |
+| Retire Withdraw e2e_rater_7 [rater7] | 11.7 M | [tx](https://rpc.onyx.testnets.gno.land:443/tx?hash=K1pxGNSGlKZizEkrdGEu90GqARzZpfT%2F72HLdqz97Gg%3D) |
+| Retire Withdraw e2e_rater_1 [rater1] | 11.8 M | [tx](https://rpc.onyx.testnets.gno.land:443/tx?hash=%2B8L9F8ZYUgDroa4%2FKQbjd0pLErEzr0Y6OgBBOHGSd9c%3D) |
+| Retire Withdraw e2e_rater_2 [rater2] | 11.1 M | [tx](https://rpc.onyx.testnets.gno.land:443/tx?hash=4gkpKqjXhYRcOzGgz6Ph4CvGpQm1UIMp1h2V%2F%2BQVuc4%3D) |
+| Retire Withdraw e2e_rater_6 [rater6] | 10.5 M | [tx](https://rpc.onyx.testnets.gno.land:443/tx?hash=ihoEi3WMrx2JhRk2Og6c3TGKTCgOnf8qWDzVoQOsOC4%3D) |
+| Retire Withdraw e2e_rater_8 [rater8] | 10.7 M | [tx](https://rpc.onyx.testnets.gno.land:443/tx?hash=JiVxPeiOJHut1bwf%2BLurdrrtw4q9d75Q40FZd2W7DzM%3D) |
+| Retire Withdraw e2e_test_judge [judge] | 10.1 M | [tx](https://rpc.onyx.testnets.gno.land:443/tx?hash=E5k1a1OcMdNJPjshb9r4vsDrUqKtDUKwkFI0lmaZeTw%3D) |
+| SetDrawer (cloud drawer) [owner] | 6.8 M | [tx](https://rpc.onyx.testnets.gno.land:443/tx?hash=95sofNURI%2FCbxcHszQkygwmsonicnvKRIuHmkDsWd1g%3D) |
