@@ -69,3 +69,12 @@ Judges later count unique users, transactions, other projects importing the pack
 - New deploys are inert ~1 minute until approved: scripts and demo must wait for status "live".
 - Storage deposit ~0.2 GNOT per 2 KB, faucet 50 GNOT/address/24h: keep per-vote records small, keep per-rater aggregates (not full history), minimum stake ~1 GNOT.
 - Keys live in C:\Users\alumo\.rubric-secrets\ (outside repo). Never print or commit them.
+
+## UPDATE: LIVE LAUNCH REQUIREMENTS (owner decision 2026-12-04) - overrides anything above
+The product must run with ZERO installs for users except the Adena wallet. No Docker, no CLI, nothing on the owner's laptop.
+- Realm + package: on Onyx. Gnoweb page works in any browser.
+- Web app (web/): deploy to Vercel (owner already has an account). Users connect Adena, get test GNOT via a faucet link, rate. This is now REQUIRED, not optional.
+- AI judge: runs in the cloud on its own (Vercel cron or small always-on host), signs with a JS client (verify @gnolang/gno-js-client / @gnolang/tm2-js-client work with Onyx v1.8.1). Judge key stored only in Vercel env secrets.
+- Tests: move off local Docker. Add GitHub Actions CI that runs `gno test` on Linux on every push, plus a status badge in the README. scripts/gno.sh (Docker) stays only as an optional local tool.
+- Check whether Adena works on mobile. If not, say so in the app ("vote from desktop").
+- Onboarding in the app: connect wallet -> faucet link -> register + stake (min ~1 GNOT) -> first case. Must work for a first-time user in under 3 minutes.
