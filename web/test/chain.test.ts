@@ -8,7 +8,7 @@ import { costText, question, RateLimited, toVote } from "../lib/server/verdict";
 import { splitTestAccounts, TEST_ACCOUNTS } from "../lib/test-accounts";
 import { geminiJudge } from "../lib/server/gemini";
 import { providerFor, providers } from "../lib/server/providers";
-import { seedShapeProblem } from "../lib/server/job";
+import { errorText, seedShapeProblem } from "../lib/server/job";
 import fixtures from "./fixtures/onyx.json";
 
 const JUDGE = "g1es30pfmd22xfujnm25hk8qjuvgrp8eytg6mps7";
@@ -170,5 +170,15 @@ describe("test accounts", () => {
     const { ranked, test } = splitTestAccounts([at(old, 0), at(old, 5), at("g1someoneelse", 0)]);
     expect(test).toHaveLength(1);
     expect(ranked.map((r) => r.juror.stake)).toEqual([5, 0]);
+  });
+});
+
+describe("job errors", () => {
+  it("gives the realm's reason when the chain sends one", () => {
+    const err = Object.assign(new Error("unknown error: /abci.StringError"), {
+      log: ["msg:0,success:false", "Data: jury: not enough eligible jurors", "stack"].join(String.fromCharCode(10)),
+    });
+    expect(errorText(err)).toBe("jury: not enough eligible jurors (unknown error: /abci.StringError)");
+    expect(errorText(new Error("plain"))).toBe("plain");
   });
 });

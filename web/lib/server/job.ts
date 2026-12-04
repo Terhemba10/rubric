@@ -12,7 +12,16 @@ export function seedShapeProblem(value: string): string | null {
   return words === 24 ? null : `holds ${words} ${words === 1 ? "word" : "words"}, not a 24-word seed phrase`;
 }
 
+/** The realm's own reason, when a failed call carries the chain's log. */
+function chainReason(err: unknown): string | null {
+  const log = (err as { log?: unknown } | null)?.log;
+  if (typeof log !== "string" || !log) return null;
+  return /jury: [^"\\\n]+/.exec(log)?.[0] ?? /Data: [^\n]+/.exec(log)?.[0] ?? log.slice(0, 200);
+}
+
 export function errorText(err: unknown): string {
-  const text = err instanceof Error ? err.message : String(err);
+  const message = err instanceof Error ? err.message : String(err);
+  const reason = chainReason(err);
+  const text = reason ? `${reason.trim()} (${message})` : message;
   return text.length > 300 ? text.slice(0, 300) + "…" : text;
 }
