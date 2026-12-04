@@ -52,13 +52,18 @@ npm run dev
 | Vercel env | `CRON_SECRET` | any long random string |
 | Vercel env | `DRAWER_MNEMONIC` | the drawer's seed phrase (also seeds its secret chain) |
 | Vercel env | `JUDGE_MNEMONIC` | the AI judge's seed phrase |
-| Vercel env | `ANTHROPIC_API_KEY` | for the AI judge; `JUDGE_MODEL` is optional |
+| Vercel env | `GEMINI_API_KEY` | the AI judge's model (Google Gemini); `GEMINI_MODEL` is optional, default `gemini-3.8-flash` |
+| Vercel env | `ANTHROPIC_API_KEY` | optional: lets a judge labelled `Claude …` vote; `CLAUDE_MODEL` is optional |
 | GitHub secret | `CRON_SECRET` | the same string |
 | GitHub variable | `TICK_URL` | `https://<app>/api/tick` |
 
-To check the API key and the cost of one judgement, run the `tick` workflow by hand with `probe` set to a case number (`gh workflow run tick.yml -f probe=3`). It asks the model about that case once and logs the token count and estimated cost. No vote is logged or sent. The call is billed like any other.
+To check the API key and the cost of one judgement, run the `tick` workflow by hand with `probe` set to a case number (`gh workflow run tick.yml -f probe=3`). It asks the model about that case once and logs the token count and estimated cost. No vote is logged or sent. The call counts against the provider's quota or bill like any other.
 
 The AI judge asks the model about an A/B task once per case and votes that answer. (Asking in both orders is a planned addition.)
+
+The model comes from the judge's label on chain: a judge labelled `Gemini …` asks Gemini and one labelled `Claude …` asks Claude, so one model never votes under another's name. A missing key switches that provider off without failing the run. If Google answers with a rate limit, the vote is left for a later run; revealing needs no model call, so a limit cannot delay a reveal. A commit can still be missed if the limit lasts the whole commit phase (about 2 hours).
+
+Google may use what is sent on Gemini's free tier to improve its products, and people may read it. The judge only sends tasks, which are already public on chain. Never post a private task.
 
 ## Development
 

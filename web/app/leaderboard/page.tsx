@@ -4,18 +4,16 @@ import { useState } from "react";
 import { LeaderboardTable } from "@/components/leaderboard";
 import { Footer, Loadable, PageHeader } from "@/components/ui";
 import { useWallet } from "@/components/wallet";
-import { getLeaderboard, getLeaderboardSize } from "@/lib/chain/reads";
+import { getAllRaters } from "@/lib/chain/reads";
 import { useQuery } from "@/lib/client/useQuery";
+import { splitTestAccounts } from "@/lib/test-accounts";
 
 const PAGE = 25;
 
 export default function Leaderboard() {
   const { version } = useWallet();
   const [page, setPage] = useState(0);
-  const board = useQuery(`board:${page}:${version}`, async () => ({
-    raters: await getLeaderboard(page * PAGE, PAGE),
-    size: await getLeaderboardSize(),
-  }));
+  const board = useQuery(`board:all:${version}`, async () => splitTestAccounts(await getAllRaters()));
   return (
     <>
       <PageHeader
@@ -23,22 +21,34 @@ export default function Leaderboard() {
         intro="Ranked on chain by agreement with the final jury, then number of counted votes, then stake won or lost."
       />
       <section aria-label="Full ranking" className="section">
-        <Loadable query={board} isEmpty={(d) => d.size === 0} empty={<span className="muted">No raters yet.</span>}>
-          {({ raters, size }) => (
+        <Loadable query={board}>
+          {({ ranked, test }) => (
             <>
-              <LeaderboardTable raters={raters} offset={page * PAGE} />
-              {size > PAGE && (
+              {ranked.length === 0 ? (
+                <div className="card blank muted">No raters yet.</div>
+              ) : (
+                <LeaderboardTable raters={ranked.slice(page * PAGE, (page + 1) * PAGE)} offset={page * PAGE} />
+              )}
+              {ranked.length > PAGE && (
                 <div className="pager">
                   <button type="button" className="button" disabled={page === 0} onClick={() => setPage(page - 1)}>
                     Previous
                   </button>
                   <span className="small muted">
-                    {page * PAGE + 1}–{Math.min(size, (page + 1) * PAGE)} of {size}
+                    {page * PAGE + 1}–{Math.min(ranked.length, (page + 1) * PAGE)} of {ranked.length}
                   </span>
-                  <button type="button" className="button" disabled={(page + 1) * PAGE >= size} onClick={() => setPage(page + 1)}>
+                  <button type="button" className="button" disabled={(page + 1) * PAGE >= ranked.length} onClick={() => setPage(page + 1)}>
                     Next
                   </button>
                 </div>
+              )}
+              {test.length > 0 && (
+                <details className="aside">
+                  <summary className="small muted">
+                    {test.length} test accounts from the end-to-end tests, with no stake, are not ranked here
+                  </summary>
+                  <LeaderboardTable raters={test} />
+                </details>
               )}
             </>
           )}

@@ -7,15 +7,16 @@ import { Steps } from "@/components/steps";
 import { Footer, Loadable, PageHeader } from "@/components/ui";
 import { useWallet } from "@/components/wallet";
 import { loadOpenCases } from "@/lib/cases";
-import { getHeight, getLeaderboard, getRater } from "@/lib/chain/reads";
+import { getAllRaters, getHeight, getRater } from "@/lib/chain/reads";
 import { useQuery } from "@/lib/client/useQuery";
 import { gnot } from "@/lib/format";
+import { splitTestAccounts } from "@/lib/test-accounts";
 
 export default function Overview() {
   const { address, version } = useWallet();
   const me = useQuery(`me:${address}:${version}`, async () => (address ? getRater(address) : null));
   const cases = useQuery(`cases:${version}`, async () => ({ list: await loadOpenCases(), height: await getHeight() }));
-  const board = useQuery(`board:${version}`, () => getLeaderboard(0, 100));
+  const board = useQuery(`board:ranked:${version}`, async () => splitTestAccounts(await getAllRaters()).ranked);
 
   const rater = me.data;
   const stake = !address || !rater ? "—" : gnot(rater.juror.stake);

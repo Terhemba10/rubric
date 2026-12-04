@@ -59,6 +59,7 @@ nav { display: flex; flex-direction: column; gap: 4px; }
 .stack.tight { gap: 5px; }
 .grow { flex: 1 1 280px; }
 .section { display: flex; flex-direction: column; gap: 12px; }
+.aside summary { cursor: pointer; padding: 4px 0 10px; }
 .section-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 12px; }
 .section-head a { font-size: 14px; font-weight: 500; }
 .grid { display: grid; gap: 14px; }

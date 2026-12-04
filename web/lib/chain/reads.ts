@@ -54,6 +54,13 @@ export const getRater = (a: string): Promise<RaterInfo | null> => found(`Rater($
 export const getLeaderboard = (offset = 0, limit = 100) =>
   one(`Leaderboard(${num(offset)}, ${num(limit)})`, list(raterInfo));
 export const getLeaderboardSize = () => one("LeaderboardSize()", int);
+
+/** The whole ranking. The realm returns at most 100 raters per call. */
+export async function getAllRaters() {
+  const all = await getLeaderboard(0, 100);
+  for (let page = all; page.length === 100; all.push(...page)) page = await getLeaderboard(all.length, 100);
+  return all;
+}
 export const getRaterCount = () => one("RaterCount()", int);
 export const getDrawAnchor = () => one("DrawAnchor()", str);
 export const getDrawer = () => one("Drawer()", str);

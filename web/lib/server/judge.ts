@@ -9,9 +9,9 @@ import { getBalance, getConfig, getRater, getRound, getTask } from "../chain/rea
 import { openWallet, send, sha256hex, simulate } from "../chain/tx";
 import type { RaterInfo, TaskInfo } from "../chain/types";
 import { errorText, type Log, outOfTime } from "./job";
-import { type Ask, costText } from "./verdict";
+import { type Provider, providerFor } from "./providers";
+import { costText, RateLimited } from "./verdict";
 
-const NAME = "Claude judge";
 const REGISTER_MAX_DEPOSIT = 2_000_000;
 const VOTE_MAX_DEPOSIT = 500_000;
 
@@ -26,7 +26,7 @@ export function candidateVotes(options: number, mayAbstain: boolean): number[] {
   return mayAbstain ? [...votes, VOTE_ABSTAIN] : votes;
 }
 
-async function register(wallet: GnoWallet, mnemonic: string, log: Log): Promise<void> {
+async function register(wallet: GnoWallet, mnemonic: string, family: string, log: Log): Promise<void> {
   const { minStake } = await getConfig();
   const address = await wallet.getAddress();
   const balance = await getBalance(address);
@@ -37,7 +37,7 @@ async function register(wallet: GnoWallet, mnemonic: string, log: Log): Promise<
   const entropy = sha256hex(createHmac("sha256", mnemonic).update("rubric entropy v1").digest("hex"));
   const sent = await send(wallet, {
     func: "Register",
-    args: [NAME, entropy],
+    args: [`${family} judge`, entropy],
     send: minStake,
     maxDeposit: REGISTER_MAX_DEPOSIT,
   });
@@ -58,57 +58,70 @@ async function sealedVote(wallet: GnoWallet, task: TaskInfo, salt: string, mayAb
   throw new Error(`no vote opens the commitment: ${errors[0]}`);
 }
 
-async function judgeCase(
+async function reveal(wallet: GnoWallet, mnemonic: string, me: RaterInfo, task: TaskInfo, log: Log): Promise<void> {
+  const salt = saltFor(mnemonic, task.id, task.case.rounds - 1);
+  const vote = await sealedVote(wallet, task, salt, me.ai);
+  const sent = await send(wallet, { func: "Reveal", args: [String(task.id), String(vote), salt], maxDeposit: VOTE_MAX_DEPOSIT });
+  log("judge", `case ${task.id}: revealed vote ${vote} (${sent.hash})`);
+}
+
+async function commit(
   wallet: GnoWallet,
   mnemonic: string,
   me: RaterInfo,
-  id: number,
-  ask: Ask | null,
+  task: TaskInfo,
+  provider: Provider,
   log: Log,
 ): Promise<void> {
-  const task = await getTask(id);
-  if (!task || task.case.rounds === 0) return;
-  const roundIndex = task.case.rounds - 1;
-  const round = await getRound(id, roundIndex);
-  const seat = round?.seats.find((s) => s.juror === me.address);
-  if (!seat) return; // not on the current jury
-  const salt = saltFor(mnemonic, id, roundIndex);
-
-  if (task.case.phase === "commit" && !seat.committed) {
-    if (!ask) {
-      log("judge", `case ${id}: drawn, but ANTHROPIC_API_KEY is not set`);
-      return;
-    }
-    const verdict = await ask(task);
-    log("judge", `case ${id}: ${verdict.model} answered, ${costText(verdict.model, verdict.usage)}`);
-    const sent = await send(wallet, {
-      func: "Commit",
-      args: [String(id), commitHash(verdict.vote, salt, me.address)],
-      maxDeposit: VOTE_MAX_DEPOSIT,
-    });
-    // The verdict stays out of the logs until it is revealed.
-    log("judge", `case ${id}: vote sealed by ${verdict.model} (${sent.hash})`);
-    return;
-  }
-
-  if (task.case.phase === "reveal" && seat.committed && !seat.revealed) {
-    const vote = await sealedVote(wallet, task, salt, me.ai);
-    const sent = await send(wallet, { func: "Reveal", args: [String(id), String(vote), salt], maxDeposit: VOTE_MAX_DEPOSIT });
-    log("judge", `case ${id}: revealed vote ${vote} (${sent.hash})`);
-  }
+  const salt = saltFor(mnemonic, task.id, task.case.rounds - 1);
+  const verdict = await provider.ask(task);
+  log("judge", `case ${task.id}: ${verdict.model} answered, ${costText(verdict.model, verdict.usage)}`);
+  const sent = await send(wallet, {
+    func: "Commit",
+    args: [String(task.id), commitHash(verdict.vote, salt, me.address)],
+    maxDeposit: VOTE_MAX_DEPOSIT,
+  });
+  // The verdict stays out of the logs until it is revealed.
+  log("judge", `case ${task.id}: vote sealed by ${verdict.model} (${sent.hash})`);
 }
 
-export async function runJudge(mnemonic: string, ask: Ask | null, deadline: number, log: Log): Promise<void> {
+/** The cases where this judge still owes a step, reveals first. */
+async function waitingSeats(me: RaterInfo, log: Log): Promise<{ step: "reveal" | "commit"; task: TaskInfo }[]> {
+  const waiting: { step: "reveal" | "commit"; task: TaskInfo }[] = [];
+  for (const id of me.juror.activeCases) {
+    try {
+      const task = await getTask(id);
+      if (!task || task.case.rounds === 0) continue;
+      const round = await getRound(id, task.case.rounds - 1);
+      const seat = round?.seats.find((s) => s.juror === me.address);
+      if (!seat) continue; // not on the current jury
+      if (task.case.phase === "reveal" && seat.committed && !seat.revealed) waiting.push({ step: "reveal", task });
+      if (task.case.phase === "commit" && !seat.committed) waiting.push({ step: "commit", task });
+    } catch (err) {
+      log("judge", `case ${id}: ${errorText(err)}`);
+    }
+  }
+  // A reveal needs no model call, so a slow or limited model never delays one.
+  return waiting.sort((a, b) => Number(b.step === "reveal") - Number(a.step === "reveal"));
+}
+
+export async function runJudge(mnemonic: string, available: Provider[], deadline: number, log: Log): Promise<void> {
   const seed = mnemonic.trim();
   const wallet = await openWallet(seed);
   const me = await getRater(await wallet.getAddress());
-  if (!me) return register(wallet, seed, log);
-  for (const id of me.juror.activeCases) {
+  if (!me) return register(wallet, seed, available[0]?.family ?? "AI", log);
+  const provider = me.ai ? providerFor(me.model, available) : null;
+  if (!me.ai) log("judge", `${me.address} is waiting for the owner to label it as an AI judge`);
+  let limited = false;
+  for (const { step, task } of await waitingSeats(me, log)) {
     if (outOfTime(deadline)) return;
     try {
-      await judgeCase(wallet, seed, me, id, ask, log);
+      if (step === "reveal") await reveal(wallet, seed, me, task, log);
+      else if (!provider) log("judge", `case ${task.id}: drawn, but no model key is set for the label "${me.model}"`);
+      else if (!limited) await commit(wallet, seed, me, task, provider, log);
     } catch (err) {
-      log("judge", `case ${id}: ${errorText(err)}`);
+      limited ||= err instanceof RateLimited;
+      log("judge", `case ${task.id}: ${errorText(err)}${err instanceof RateLimited ? "; will try again on a later run" : ""}`);
     }
   }
 }

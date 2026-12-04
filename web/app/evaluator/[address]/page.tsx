@@ -7,6 +7,7 @@ import { useWallet } from "@/components/wallet";
 import { getRater, isAddress } from "@/lib/chain/reads";
 import { useQuery } from "@/lib/client/useQuery";
 import { displayName, gnot, shortAddress } from "@/lib/format";
+import { TEST_ACCOUNTS } from "@/lib/test-accounts";
 
 export default function Evaluator({ params }: { params: Promise<{ address: string }> }) {
   const { address } = use(params);
@@ -22,6 +23,7 @@ export default function Evaluator({ params }: { params: Promise<{ address: strin
           r ? (
             <>
               <Pill tone={r.ai ? "accent" : "neutral"}>{r.ai ? "AI judge" : "Human"}</Pill>{" "}
+              {TEST_ACCOUNTS.has(r.address) && <Pill tone="neutral">Test account</Pill>}{" "}
               {r.model && <span>{r.model} · </span>}
               {gnot(r.juror.stake)} staked
             </>

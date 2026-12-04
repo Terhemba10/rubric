@@ -1,12 +1,13 @@
 // One pass of the cloud jobs. Called on a schedule with
 // "Authorization: Bearer $CRON_SECRET"; without that header nothing runs, so
-// strangers cannot spend the drawer's gas or the judge's API credit.
+// strangers cannot spend the drawer's gas or the judge's model quota.
 import { timingSafeEqual } from "node:crypto";
 import { getTask } from "@/lib/chain/reads";
 import { runDrawer } from "@/lib/server/drawer";
 import { errorText, type Log, seedShapeProblem } from "@/lib/server/job";
 import { runJudge } from "@/lib/server/judge";
-import { claudeJudge, costText, DEFAULT_MODEL } from "@/lib/server/verdict";
+import { providers } from "@/lib/server/providers";
+import { costText } from "@/lib/server/verdict";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -29,17 +30,18 @@ export async function GET(request: Request) {
     lines.push(`[${job}] ${message}`);
   };
   const deadline = Date.now() + 25_000; // start no new work after this
-  const { DRAWER_MNEMONIC, JUDGE_MNEMONIC, ANTHROPIC_API_KEY, JUDGE_MODEL } = process.env;
+  const { DRAWER_MNEMONIC, JUDGE_MNEMONIC } = process.env;
+  const models = providers(process.env);
 
-  // ?probe=<case> asks the model about one case to check the API key and the
+  // ?probe=<case> asks the first model with a key about one case to check the API key and the
   // cost. The verdict is neither logged nor sent anywhere.
   const probe = new URL(request.url).searchParams.get("probe");
   if (probe !== null) {
     try {
-      if (!ANTHROPIC_API_KEY) throw new Error("ANTHROPIC_API_KEY is not set");
+      if (models.length === 0) throw new Error("neither GEMINI_API_KEY nor ANTHROPIC_API_KEY is set");
       const task = /^[0-9]{1,9}$/.test(probe) ? await getTask(Number(probe)) : null;
       if (!task) throw new Error("no such case");
-      const verdict = await claudeJudge(ANTHROPIC_API_KEY, JUDGE_MODEL || DEFAULT_MODEL)(task);
+      const verdict = await models[0].ask(task);
       log("probe", `case ${task.id}: ${verdict.model} answered, ${costText(verdict.model, verdict.usage)}`);
     } catch (err) {
       log("probe", errorText(err));
@@ -55,10 +57,7 @@ export async function GET(request: Request) {
     await run(seed).catch((e) => log(job, errorText(e)));
   };
   await seeded("drawer", "DRAWER_MNEMONIC", DRAWER_MNEMONIC, (seed) => runDrawer(seed, deadline, log));
-  await seeded("judge", "JUDGE_MNEMONIC", JUDGE_MNEMONIC, (seed) => {
-    const ask = ANTHROPIC_API_KEY ? claudeJudge(ANTHROPIC_API_KEY, JUDGE_MODEL || DEFAULT_MODEL) : null;
-    return runJudge(seed, ask, deadline, log);
-  });
+  await seeded("judge", "JUDGE_MNEMONIC", JUDGE_MNEMONIC, (seed) => runJudge(seed, models, deadline, log));
 
   return Response.json({ ran: new Date().toISOString(), log: lines });
 }

@@ -4,7 +4,10 @@ import { bool, DecodeError, int, list, str } from "../lib/chain/decode";
 import { juryConfig, raterInfo, roundInfo, taskInfo } from "../lib/chain/types";
 import { drawChain, nextSecret } from "../lib/server/draw-chain";
 import { candidateVotes, commitHash, saltFor } from "../lib/server/judge";
-import { costText, question, toVote } from "../lib/server/verdict";
+import { costText, question, RateLimited, toVote } from "../lib/server/verdict";
+import { splitTestAccounts, TEST_ACCOUNTS } from "../lib/test-accounts";
+import { geminiJudge } from "../lib/server/gemini";
+import { providerFor, providers } from "../lib/server/providers";
 import { seedShapeProblem } from "../lib/server/job";
 import fixtures from "./fixtures/onyx.json";
 
@@ -105,5 +108,60 @@ describe("seed shape", () => {
     expect(seedShapeProblem(" ")).toBe("holds 0 words, not a 24-word seed phrase");
     expect(seedShapeProblem("something-else")).toBe("holds 1 word, not a 24-word seed phrase");
     expect(seedShapeProblem(Array(24).fill("word").join(" ") + "\n")).toBeNull();
+  });
+});
+
+describe("the Gemini judge", () => {
+  const task = () => taskInfo(fixtures.task[0]);
+  const answer = (body: unknown, status = 200) => async () => new Response(JSON.stringify(body), { status });
+  const good = {
+    candidates: [{ finishReason: "STOP", content: { parts: [{ text: '{"reason":"clearer","vote":"B"}' }] } }],
+    usageMetadata: { promptTokenCount: 400, candidatesTokenCount: 30, thoughtsTokenCount: 70 },
+    modelVersion: "gemini-3.8-flash",
+  };
+
+  it("sends the key in a header only and reads the verdict", async () => {
+    const sent: { url: string; init: RequestInit }[] = [];
+    const request = (async (url: string, init: RequestInit) => {
+      sent.push({ url, init });
+      return new Response(JSON.stringify(good));
+    }) as typeof fetch;
+    const verdict = await geminiJudge("secret-key", undefined, request)(task());
+    expect(verdict).toMatchObject({ vote: 2, model: "gemini-3.8-flash", usage: { inputTokens: 400, outputTokens: 100 } });
+    expect(sent[0].url).not.toContain("secret-key");
+    expect(sent[0].init.headers).toMatchObject({ "x-goog-api-key": "secret-key" });
+    expect(String(sent[0].init.body)).toContain('"enum":["A","B"]');
+  });
+
+  it("treats a rate limit as try-later and never repeats the key", async () => {
+    const limited = answer({ error: { message: "quota for secret-key" } }, 429) as typeof fetch;
+    const error = await geminiJudge("secret-key", undefined, limited)(task()).catch((e) => e);
+    expect(error).toBeInstanceOf(RateLimited);
+    expect(error.message).not.toContain("secret-key");
+  });
+
+  it("refuses a vote outside the choices", async () => {
+    const odd = { ...good, candidates: [{ finishReason: "STOP", content: { parts: [{ text: '{"reason":"","vote":"C"}' }] } }] };
+    await expect(geminiJudge("k", undefined, answer(odd) as typeof fetch)(task())).rejects.toThrow();
+  });
+
+  it("is on only with its key, and votes only under its own label", () => {
+    expect(providers({})).toEqual([]);
+    expect(providers({ GEMINI_API_KEY: "k" }).map((p) => p.family)).toEqual(["Gemini"]);
+    const both = providers({ GEMINI_API_KEY: "k", ANTHROPIC_API_KEY: "k" });
+    expect(providerFor("Claude Opus 5.5", both)?.family).toBe("Claude");
+    expect(providerFor("Gemini 3.8 Flash", both)?.family).toBe("Gemini");
+    expect(providerFor("Claude Opus 5.5", providers({ GEMINI_API_KEY: "k" }))).toBeNull();
+  });
+});
+
+describe("test accounts", () => {
+  it("are set aside only while they have no stake", () => {
+    const base = raterInfo(fixtures.rater[0]);
+    const [old] = TEST_ACCOUNTS;
+    const at = (address: string, stake: number) => ({ ...base, address, juror: { ...base.juror, stake } });
+    const { ranked, test } = splitTestAccounts([at(old, 0), at(old, 5), at("g1someoneelse", 0)]);
+    expect(test).toHaveLength(1);
+    expect(ranked.map((r) => r.juror.stake)).toEqual([5, 0]);
   });
 });
