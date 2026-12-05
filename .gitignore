@@ -45,3 +45,6 @@ agent_unused/
 # Local preview config
 .claude/
 web/next-env.d.ts
+
+# Licensed background music for the demo video: not ours to redistribute
+docs/demo/video/music.mp3
