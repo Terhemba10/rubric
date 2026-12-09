@@ -2,10 +2,9 @@ name: tick
 
 # Calls the cloud job that draws juries, settles cases and runs the AI judge.
 # Needs the repository variable TICK_URL and the secret CRON_SECRET; until both
-# are set it does nothing. GitHub's scheduler is best effort and often late.
+# are set it does nothing. The scheduled runs come from cron-job.org, which calls
+# /api/tick?background=1; this workflow is only for running a pass by hand.
 on:
-  schedule:
-    - cron: "*/10 * * * *"
   workflow_dispatch:
     inputs:
       probe:
