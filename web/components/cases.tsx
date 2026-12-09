@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { myAction, phaseEnd, type CaseView } from "@/lib/cases";
 import type { Phase } from "@/lib/chain/types";
-import { caseLabel, duration, PHASE_LABEL } from "@/lib/format";
+import { caseLabel, duration, PHASE_LABEL, shortAddress } from "@/lib/format";
 import { Pill, type Tone } from "./ui";
 
 export const PHASE_TONE: Record<Phase, Tone> = {
@@ -45,6 +45,8 @@ export function CasesTable({ cases, height, address }: { cases: CaseView[]; heig
                   {task.question}
                   <div className="small muted">
                     {task.category} · {task.kind === "ab" ? "A or B" : "score 1–5"}
+                    {task.format !== "text" && ` · ${task.format}`}
+                    {task.requester && <> · posted by <span className="mono">{shortAddress(task.requester)}</span></>}
                   </div>
                 </td>
                 <td>

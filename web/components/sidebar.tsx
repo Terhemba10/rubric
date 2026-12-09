@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { CHAIN_NAME, REALM_URL } from "@/lib/config";
+import { CHAIN_NAME, IS_V2, REALM_URL } from "@/lib/config";
 import { Logo } from "./logo";
 
 type Item = { label: string; href: string; match: (path: string) => boolean };
@@ -12,6 +12,13 @@ const WORKSPACE: Item[] = [
   { label: "Open cases", href: "/cases", match: (p) => p.startsWith("/cases") },
   { label: "Leaderboard", href: "/leaderboard", match: (p) => p === "/leaderboard" || p.startsWith("/evaluator") },
   { label: "My record", href: "/me", match: (p) => p === "/me" },
+];
+
+// Only when the app talks to a v2 realm.
+const POSTING: Item[] = [
+  { label: "Post a task", href: "/post", match: (p) => p === "/post" },
+  { label: "Pending review", href: "/review", match: (p) => p === "/review" },
+  { label: "My requests", href: "/requests", match: (p) => p === "/requests" },
 ];
 
 const LEARN: Item[] = [
@@ -39,6 +46,7 @@ export function Sidebar() {
       <nav aria-label="Main">
         <span className="label nav-label">Workspace</span>
         {WORKSPACE.map(item)}
+        {IS_V2 && POSTING.map(item)}
         <span className="label nav-label spaced">Learn</span>
         {LEARN.map(item)}
         <a href={REALM_URL} className="nav-item" target="_blank" rel="noreferrer">

@@ -2,9 +2,9 @@
 // is not an error; that provider is simply off.
 import { claudeJudge, CLAUDE_DEFAULT_MODEL } from "./claude";
 import { geminiJudge, GEMINI_DEFAULT_MODEL } from "./gemini";
-import type { Ask } from "./verdict";
+import type { Ask, Explain } from "./verdict";
 
-export type Provider = { family: "Gemini" | "Claude"; ask: Ask };
+export type Provider = { family: "Gemini" | "Claude"; ask: Ask; explain: Explain };
 
 type Env = Record<string, string | undefined>;
 
@@ -12,10 +12,12 @@ type Env = Record<string, string | undefined>;
 export function providers(env: Env): Provider[] {
   const found: Provider[] = [];
   if (env.GEMINI_API_KEY) {
-    found.push({ family: "Gemini", ask: geminiJudge(env.GEMINI_API_KEY.trim(), env.GEMINI_MODEL || GEMINI_DEFAULT_MODEL) });
+    const gemini = geminiJudge(env.GEMINI_API_KEY.trim(), env.GEMINI_MODEL || GEMINI_DEFAULT_MODEL);
+    found.push({ family: "Gemini", ask: gemini, explain: gemini.explain });
   }
   if (env.ANTHROPIC_API_KEY) {
-    found.push({ family: "Claude", ask: claudeJudge(env.ANTHROPIC_API_KEY.trim(), env.CLAUDE_MODEL || CLAUDE_DEFAULT_MODEL) });
+    const claude = claudeJudge(env.ANTHROPIC_API_KEY.trim(), env.CLAUDE_MODEL || CLAUDE_DEFAULT_MODEL);
+    found.push({ family: "Claude", ask: claude, explain: claude.explain });
   }
   return found;
 }

@@ -9,6 +9,7 @@ import { openStore } from "@/lib/server/alerts/store";
 import { telegram } from "@/lib/server/alerts/telegram";
 import { runDrawer } from "@/lib/server/drawer";
 import { errorText, type Log, seedShapeProblem } from "@/lib/server/job";
+import { ImageRefused, loadImages } from "@/lib/server/images";
 import { runJudge } from "@/lib/server/judge";
 import { providers } from "@/lib/server/providers";
 import { costText } from "@/lib/server/verdict";
@@ -69,7 +70,7 @@ async function pass(request: Request): Promise<Response> {
       const task = /^[0-9]{1,9}$/.test(probe) ? await getTask(Number(probe)) : null;
       if (!task) throw new Error("no such case");
       const started = Date.now();
-      const verdict = await models[0].ask(task);
+      const verdict = await models[0].ask(task, await loadImages(task).catch((e) => (e instanceof ImageRefused ? [] : Promise.reject(e))));
       log("probe", `case ${task.id}: ${verdict.model} answered, ${costText(verdict.model, verdict.usage)}, ${Math.round((Date.now() - started) / 1000)} s`);
     } catch (err) {
       log("probe", errorText(err));

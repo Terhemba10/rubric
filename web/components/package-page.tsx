@@ -1,7 +1,7 @@
 "use client";
 
 import { ARBITER } from "@/content/arbiter";
-import { GNOWEB_URL, PACKAGE_PATH, REPO_URL } from "@/lib/config";
+import { PACKAGE_PATH, PACKAGE_URL, REPO_URL } from "@/lib/config";
 import { Footer, PageHeader } from "./ui";
 
 const KEEPS = [
@@ -19,7 +19,7 @@ export function PackagePage() {
         <div className="card panel">
           <pre className="code">{`import "${PACKAGE_PATH}"`}</pre>
           <span className="small muted">
-            <a href={`${GNOWEB_URL}/p/nym-rubric001/jury/v1`} target="_blank" rel="noreferrer">
+            <a href={PACKAGE_URL} target="_blank" rel="noreferrer">
               Read the source and docs on Gno.land ↗
             </a>
           </span>

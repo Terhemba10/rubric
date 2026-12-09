@@ -5,7 +5,12 @@ import type { TaskInfo } from "../chain/types";
 
 export type Verdict = { vote: number; reason: string; model: string; usage: Usage };
 export type Usage = { inputTokens: number; outputTokens: number };
-export type Ask = (task: TaskInfo) => Promise<Verdict>;
+export type Image = { mime: string; /** base64 */ data: string };
+/** What goes to a model: text and images in order. */
+export type Part = { text: string } | { image: Image };
+export type Ask = (task: TaskInfo, images?: Image[]) => Promise<Verdict>;
+/** A short note on a vote that was already cast and counted. It never changes the vote. */
+export type Explain = (task: TaskInfo, vote: number, images?: Image[]) => Promise<string>;
 
 /** The provider is busy or asked the job to slow down. The vote is left for a later run. */
 export class RateLimited extends Error {}
@@ -32,20 +37,91 @@ export const SYSTEM = [
 ].join(" ");
 
 export function question(task: TaskInfo): string {
+  const chat = task.format === "chat";
+  const two = task.format === "image" && task.imageBURL !== "";
+  const say = (text: string, fallback: string) => text || fallback;
+  const answers = two
+    ? `<answer_a>
+${say(task.answerA, "Image A (attached)")}
+</answer_a>
+<answer_b>
+${say(task.answerB, "Image B (attached)")}
+</answer_b>`
+    : task.kind === "ab"
+      ? `<answer_a>
+${task.answerA}
+</answer_a>
+<answer_b>
+${task.answerB}
+</answer_b>`
+      : `<answer>
+${task.answerA}
+</answer>`;
   const material = [
     `<question>${task.question}</question>`,
-    `<prompt>\n${task.prompt}\n</prompt>`,
-    task.kind === "ab"
-      ? `<answer_a>\n${task.answerA}\n</answer_a>\n<answer_b>\n${task.answerB}\n</answer_b>`
-      : `<answer>\n${task.answerA}\n</answer>`,
-    `<rubric>\n${task.rubric}\n</rubric>`,
-  ];
+    // A chat is given whole, one turn per line, so the judge sees what the final reply answers.
+    chat ? `<conversation>
+${task.prompt}
+</conversation>` : `<prompt>
+${task.prompt}
+</prompt>`,
+    task.format === "image" ? (two ? "Image A and image B are attached after this text." : "The image is attached after this text.") : "",
+    chat ? `The answers below are candidate replies to the last turn of the conversation.` : "",
+    answers,
+    `<rubric>
+${task.rubric}
+</rubric>`,
+  ].filter(Boolean);
   const ask =
     task.kind === "ab"
-      ? 'Which answer is better under the rubric? Vote "A" or "B".'
+      ? two
+        ? 'Which image is better under the rubric? Vote "A" or "B".'
+        : 'Which answer is better under the rubric? Vote "A" or "B".'
       : "Score the answer from 1 to 5 under the rubric.";
   return [...material, ask].join("\n\n");
 }
+
+/** The text of the question, then each image after a label. */
+export function askParts(task: TaskInfo, images: Image[] = []): Part[] {
+  const parts: Part[] = [{ text: question(task) }];
+  images.forEach((image, i) => {
+    parts.push({ text: images.length === 2 ? `Image ${i === 0 ? "A" : "B"}:` : "The image:" }, { image });
+  });
+  return parts;
+}
+
+const label = (task: TaskInfo, vote: number) => (task.kind === "ab" ? (vote === 1 ? "A" : "B") : String(vote));
+
+/** The question again, with the vote already cast, asking only why. */
+export function explainParts(task: TaskInfo, vote: number, images: Image[] = []): Part[] {
+  const [first, ...rest] = askParts(task, images);
+  const text = "text" in first ? first.text : "";
+  return [
+    {
+      text: `${text}
+
+The vote already cast and counted is "${label(task, vote)}". Do not change it. In at most two short sentences (under 350 characters), say why that vote fits the rubric.`,
+    },
+    ...rest,
+  ];
+}
+
+/** The reasoning the realm stores is at most this many bytes. */
+export const MAX_REASONING_BYTES = 400;
+
+/** Cuts text to at most `max` UTF-8 bytes without splitting a character. */
+export function clampBytes(text: string, max = MAX_REASONING_BYTES): string {
+  const clean = text.replace(/\s+/g, " ").trim();
+  if (Buffer.byteLength(clean) <= max) return clean;
+  let out = "";
+  for (const ch of clean) {
+    if (Buffer.byteLength(out + ch) > max - 3) break;
+    out += ch;
+  }
+  return `${out}...`;
+}
+
+export const reasonShape = z.object({ reason: z.string() });
 
 export const choices = (task: TaskInfo) =>
   task.kind === "ab" ? (["A", "B"] as const) : (["1", "2", "3", "4", "5"] as const);

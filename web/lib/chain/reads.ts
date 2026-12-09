@@ -1,7 +1,20 @@
 import { GnoJSONRPCProvider } from "@gnolang/gno-js-client";
 import { DENOM, REALM_PATH, RPC_URL } from "../config";
 import { bool, int, list, str, type Schema } from "./decode";
-import { juryConfig, raterInfo, roundInfo, taskInfo, type RaterInfo, type RoundInfo, type TaskInfo } from "./types";
+import {
+  drawerInfo,
+  juryConfig,
+  raterInfo,
+  requestInfo,
+  roundInfo,
+  taskInfo,
+  type DrawerInfo,
+  type RaterInfo,
+  type RequestInfo,
+  type RequestStatus,
+  type RoundInfo,
+  type TaskInfo,
+} from "./types";
 
 let provider: Promise<GnoJSONRPCProvider> | undefined;
 
@@ -62,6 +75,7 @@ export async function getAllRaters() {
   return all;
 }
 export const getRaterCount = () => one("RaterCount()", int);
+// v1 only: the single global drawer anchor and the public draw.
 export const getDrawAnchor = () => one("DrawAnchor()", str);
 export const getDrawer = () => one("Drawer()", str);
 export const getPublicDrawHeight = (id: number) => one(`PublicDrawHeight(${num(id)})`, int);
@@ -77,3 +91,29 @@ export async function getHeight(): Promise<number> {
 export async function getBalance(address: string): Promise<number> {
   return (await getProvider()).getBalance(address, DENOM);
 }
+
+// ---- v2 realm only ----
+
+export const getRequest = (id: number): Promise<RequestInfo | null> => found(`Request(${num(id)})`, requestInfo);
+export const getRequestCount = () => one("RequestCount()", int);
+export const getRequestForCase = (caseId: number) => one(`RequestForCase(${num(caseId)})`, int);
+export const getRequests = (status: RequestStatus | "", offset = 0, limit = 50) =>
+  one(`Requests("${status}", ${num(offset)}, ${num(limit)})`, list(requestInfo));
+export const getModerators = () => one("Moderators()", list(str));
+export const getDrawers = () => one("Drawers()", list(drawerInfo));
+export const getDrawAnchorOf = (a: string) => one(`DrawAnchor(${addr(a)})`, str);
+export const getOwner = () => one("Owner()", str);
+export const getFeesHeld = () => one("FeesHeld()", int);
+export const getPendingRewards = () => one("PendingRewards()", int);
+export const getHeldDeposits = () => one("HeldDeposits()", int);
+
+/** Every request, newest first, one page of 50 at a time. */
+export async function getAllRequests(status: RequestStatus | "" = ""): Promise<RequestInfo[]> {
+  const all: RequestInfo[] = [];
+  for (let page = await getRequests(status, 0, 50); ; page = await getRequests(status, all.length, 50)) {
+    all.push(...page);
+    if (page.length < 50) return all;
+  }
+}
+
+export type { DrawerInfo };

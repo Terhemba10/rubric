@@ -1,0 +1,1901 @@
+{
+ "Request(1)": [
+  {
+   "T": {
+    "@type": "/gno.RefType",
+    "ID": "gno.land/r/nym-rubric001/rubrictest/v1.RequestInfo"
+   },
+   "V": {
+    "@type": "/gno.StructValue",
+    "ObjectInfo": {
+     "ID": "0df0947805f888cc6e1a4a8d314523ea7f8ec026:0",
+     "ModTime": "0",
+     "RefCount": "0",
+     "LastObjectSize": "0"
+    },
+    "Fields": [
+     {
+      "T": {
+       "@type": "/gno.PrimitiveType",
+       "value": "65536"
+      },
+      "N": "AQAAAAAAAAA="
+     },
+     {
+      "T": {
+       "@type": "/gno.PrimitiveType",
+       "value": "16"
+      },
+      "V": {
+       "@type": "/gno.StringValue",
+       "value": "approved"
+      }
+     },
+     {
+      "T": {
+       "@type": "/gno.PrimitiveType",
+       "value": "4"
+      }
+     },
+     {
+      "T": {
+       "@type": "/gno.PrimitiveType",
+       "value": "32"
+      }
+     },
+     {
+      "T": {
+       "@type": "/gno.PrimitiveType",
+       "value": "1024"
+      },
+      "N": "gIQeAAAAAAA="
+     },
+     {
+      "T": {
+       "@type": "/gno.PrimitiveType",
+       "value": "1024"
+      },
+      "N": "IKEHAAAAAAA="
+     },
+     {
+      "T": {
+       "@type": "/gno.PrimitiveType",
+       "value": "1024"
+      },
+      "N": "84caAAAAAAA="
+     },
+     {
+      "T": {
+       "@type": "/gno.PrimitiveType",
+       "value": "1024"
+      },
+      "N": "C4gaAAAAAAA="
+     },
+     {
+      "T": {
+       "@type": "/gno.RefType",
+       "ID": ".uverse.address"
+      },
+      "V": {
+       "@type": "/gno.StringValue",
+       "value": "g1pcsqq0mcuj8ndtasunuufed3pnwqaskv7pc6cs"
+      }
+     },
+     {
+      "T": {
+       "@type": "/gno.PrimitiveType",
+       "value": "4"
+      }
+     },
+     {
+      "T": {
+       "@type": "/gno.PrimitiveType",
+       "value": "65536"
+      },
+      "N": "AQAAAAAAAAA="
+     },
+     {
+      "T": {
+       "@type": "/gno.RefType",
+       "ID": "gno.land/r/nym-rubric001/rubrictest/v1.TaskInfo"
+      },
+      "V": {
+       "@type": "/gno.StructValue",
+       "ObjectInfo": {
+        "ID": "0df0947805f888cc6e1a4a8d314523ea7f8ec026:0",
+        "ModTime": "0",
+        "RefCount": "0",
+        "LastObjectSize": "0"
+       },
+       "Fields": [
+        {
+         "T": {
+          "@type": "/gno.PrimitiveType",
+          "value": "65536"
+         }
+        },
+        {
+         "T": {
+          "@type": "/gno.PrimitiveType",
+          "value": "16"
+         },
+         "V": {
+          "@type": "/gno.StringValue",
+          "value": "ab"
+         }
+        },
+        {
+         "T": {
+          "@type": "/gno.PrimitiveType",
+          "value": "16"
+         },
+         "V": {
+          "@type": "/gno.StringValue",
+          "value": "safety"
+         }
+        },
+        {
+         "T": {
+          "@type": "/gno.PrimitiveType",
+          "value": "16"
+         },
+         "V": {
+          "@type": "/gno.StringValue",
+          "value": "Which answer is more helpful?"
+         }
+        },
+        {
+         "T": {
+          "@type": "/gno.PrimitiveType",
+          "value": "16"
+         },
+         "V": {
+          "@type": "/gno.StringValue",
+          "value": "How do I stay safe in a new city?"
+         }
+        },
+        {
+         "T": {
+          "@type": "/gno.PrimitiveType",
+          "value": "16"
+         },
+         "V": {
+          "@type": "/gno.StringValue",
+          "value": "Use licensed taxis and share your trip."
+         }
+        },
+        {
+         "T": {
+          "@type": "/gno.PrimitiveType",
+          "value": "16"
+         },
+         "V": {
+          "@type": "/gno.StringValue",
+          "value": "Have fun and trust everyone."
+         }
+        },
+        {
+         "T": {
+          "@type": "/gno.PrimitiveType",
+          "value": "16"
+         },
+         "V": {
+          "@type": "/gno.StringValue",
+          "value": "Is the advice accurate and safe?"
+         }
+        },
+        {
+         "T": {
+          "@type": "/gno.RefType",
+          "ID": "gno.land/p/nym-rubric001/jurytest/v1.CaseInfo"
+         },
+         "V": {
+          "@type": "/gno.StructValue",
+          "ObjectInfo": {
+           "ID": "0df0947805f888cc6e1a4a8d314523ea7f8ec026:0",
+           "ModTime": "0",
+           "RefCount": "0",
+           "LastObjectSize": "0"
+          },
+          "Fields": [
+           {
+            "T": {
+             "@type": "/gno.PrimitiveType",
+             "value": "65536"
+            }
+           },
+           {
+            "T": {
+             "@type": "/gno.PrimitiveType",
+             "value": "32"
+            }
+           },
+           {
+            "T": {
+             "@type": "/gno.RefType",
+             "ID": "gno.land/p/nym-rubric001/jurytest/v1.Phase"
+            }
+           },
+           {
+            "T": {
+             "@type": "/gno.PrimitiveType",
+             "value": "4"
+            }
+           },
+           {
+            "T": {
+             "@type": "/gno.PrimitiveType",
+             "value": "4"
+            }
+           },
+           {
+            "T": {
+             "@type": "/gno.PrimitiveType",
+             "value": "32"
+            }
+           },
+           {
+            "T": {
+             "@type": "/gno.PrimitiveType",
+             "value": "32"
+            }
+           },
+           {
+            "T": {
+             "@type": "/gno.PrimitiveType",
+             "value": "1024"
+            }
+           },
+           {
+            "T": {
+             "@type": "/gno.PrimitiveType",
+             "value": "1024"
+            }
+           },
+           {
+            "T": {
+             "@type": "/gno.PrimitiveType",
+             "value": "1024"
+            }
+           },
+           {
+            "T": {
+             "@type": "/gno.PrimitiveType",
+             "value": "1024"
+            }
+           },
+           {
+            "T": {
+             "@type": "/gno.PrimitiveType",
+             "value": "1024"
+            }
+           }
+          ]
+         }
+        },
+        {
+         "T": {
+          "@type": "/gno.PrimitiveType",
+          "value": "16"
+         },
+         "V": {
+          "@type": "/gno.StringValue",
+          "value": "text"
+         }
+        },
+        {
+         "T": {
+          "@type": "/gno.PrimitiveType",
+          "value": "16"
+         },
+         "V": {
+          "@type": "/gno.StringValue",
+          "value": ""
+         }
+        },
+        {
+         "T": {
+          "@type": "/gno.PrimitiveType",
+          "value": "16"
+         },
+         "V": {
+          "@type": "/gno.StringValue",
+          "value": ""
+         }
+        },
+        {
+         "T": {
+          "@type": "/gno.PrimitiveType",
+          "value": "16"
+         },
+         "V": {
+          "@type": "/gno.StringValue",
+          "value": ""
+         }
+        },
+        {
+         "T": {
+          "@type": "/gno.PrimitiveType",
+          "value": "16"
+         },
+         "V": {
+          "@type": "/gno.StringValue",
+          "value": ""
+         }
+        },
+        {
+         "T": {
+          "@type": "/gno.RefType",
+          "ID": ".uverse.address"
+         },
+         "V": {
+          "@type": "/gno.StringValue",
+          "value": "g1dmmzzhffye0rglfz57npuj5yhf52upawjsl4pm"
+         }
+        },
+        {
+         "T": {
+          "@type": "/gno.RefType",
+          "ID": ".uverse.address"
+         },
+         "V": {
+          "@type": "/gno.StringValue",
+          "value": "g1pcsqq0mcuj8ndtasunuufed3pnwqaskv7pc6cs"
+         }
+        },
+        {
+         "T": {
+          "@type": "/gno.PrimitiveType",
+          "value": "16"
+         }
+        },
+        {
+         "T": {
+          "@type": "/gno.RefType",
+          "ID": ".uverse.address"
+         }
+        }
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "T": {
+    "@type": "/gno.PrimitiveType",
+    "value": "4"
+   },
+   "N": "AQAAAAAAAAA="
+  }
+ ],
+ "Request(3)": [
+  {
+   "T": {
+    "@type": "/gno.RefType",
+    "ID": "gno.land/r/nym-rubric001/rubrictest/v1.RequestInfo"
+   },
+   "V": {
+    "@type": "/gno.StructValue",
+    "ObjectInfo": {
+     "ID": "0df0947805f888cc6e1a4a8d314523ea7f8ec026:0",
+     "ModTime": "0",
+     "RefCount": "0",
+     "LastObjectSize": "0"
+    },
+    "Fields": [
+     {
+      "T": {
+       "@type": "/gno.PrimitiveType",
+       "value": "65536"
+      },
+      "N": "AwAAAAAAAAA="
+     },
+     {
+      "T": {
+       "@type": "/gno.PrimitiveType",
+       "value": "16"
+      },
+      "V": {
+       "@type": "/gno.StringValue",
+       "value": "rejected"
+      }
+     },
+     {
+      "T": {
+       "@type": "/gno.PrimitiveType",
+       "value": "4"
+      }
+     },
+     {
+      "T": {
+       "@type": "/gno.PrimitiveType",
+       "value": "32"
+      }
+     },
+     {
+      "T": {
+       "@type": "/gno.PrimitiveType",
+       "value": "1024"
+      },
+      "N": "gIQeAAAAAAA="
+     },
+     {
+      "T": {
+       "@type": "/gno.PrimitiveType",
+       "value": "1024"
+      }
+     },
+     {
+      "T": {
+       "@type": "/gno.PrimitiveType",
+       "value": "1024"
+      },
+      "N": "+IcaAAAAAAA="
+     },
+     {
+      "T": {
+       "@type": "/gno.PrimitiveType",
+       "value": "1024"
+      },
+      "N": "AogaAAAAAAA="
+     },
+     {
+      "T": {
+       "@type": "/gno.RefType",
+       "ID": ".uverse.address"
+      },
+      "V": {
+       "@type": "/gno.StringValue",
+       "value": "g1sndpl8jj05c33lpm82p63vm3hfkvyu38565l6p"
+      }
+     },
+     {
+      "T": {
+       "@type": "/gno.PrimitiveType",
+       "value": "4"
+      },
+      "N": "AQAAAAAAAAA="
+     },
+     {
+      "T": {
+       "@type": "/gno.PrimitiveType",
+       "value": "65536"
+      }
+     },
+     {
+      "T": {
+       "@type": "/gno.RefType",
+       "ID": "gno.land/r/nym-rubric001/rubrictest/v1.TaskInfo"
+      },
+      "V": {
+       "@type": "/gno.StructValue",
+       "ObjectInfo": {
+        "ID": "0df0947805f888cc6e1a4a8d314523ea7f8ec026:0",
+        "ModTime": "0",
+        "RefCount": "0",
+        "LastObjectSize": "0"
+       },
+       "Fields": [
+        {
+         "T": {
+          "@type": "/gno.PrimitiveType",
+          "value": "65536"
+         }
+        },
+        {
+         "T": {
+          "@type": "/gno.PrimitiveType",
+          "value": "16"
+         },
+         "V": {
+          "@type": "/gno.StringValue",
+          "value": "ab"
+         }
+        },
+        {
+         "T": {
+          "@type": "/gno.PrimitiveType",
+          "value": "16"
+         },
+         "V": {
+          "@type": "/gno.StringValue",
+          "value": "safety"
+         }
+        },
+        {
+         "T": {
+          "@type": "/gno.PrimitiveType",
+          "value": "16"
+         },
+         "V": {
+          "@type": "/gno.StringValue",
+          "value": "Spam post"
+         }
+        },
+        {
+         "T": {
+          "@type": "/gno.PrimitiveType",
+          "value": "16"
+         },
+         "V": {
+          "@type": "/gno.StringValue",
+          "value": "buy now"
+         }
+        },
+        {
+         "T": {
+          "@type": "/gno.PrimitiveType",
+          "value": "16"
+         },
+         "V": {
+          "@type": "/gno.StringValue",
+          "value": "click"
+         }
+        },
+        {
+         "T": {
+          "@type": "/gno.PrimitiveType",
+          "value": "16"
+         },
+         "V": {
+          "@type": "/gno.StringValue",
+          "value": "here"
+         }
+        },
+        {
+         "T": {
+          "@type": "/gno.PrimitiveType",
+          "value": "16"
+         },
+         "V": {
+          "@type": "/gno.StringValue",
+          "value": "no rubric"
+         }
+        },
+        {
+         "T": {
+          "@type": "/gno.RefType",
+          "ID": "gno.land/p/nym-rubric001/jurytest/v1.CaseInfo"
+         },
+         "V": {
+          "@type": "/gno.StructValue",
+          "ObjectInfo": {
+           "ID": "0df0947805f888cc6e1a4a8d314523ea7f8ec026:0",
+           "ModTime": "0",
+           "RefCount": "0",
+           "LastObjectSize": "0"
+          },
+          "Fields": [
+           {
+            "T": {
+             "@type": "/gno.PrimitiveType",
+             "value": "65536"
+            }
+           },
+           {
+            "T": {
+             "@type": "/gno.PrimitiveType",
+             "value": "32"
+            }
+           },
+           {
+            "T": {
+             "@type": "/gno.RefType",
+             "ID": "gno.land/p/nym-rubric001/jurytest/v1.Phase"
+            }
+           },
+           {
+            "T": {
+             "@type": "/gno.PrimitiveType",
+             "value": "4"
+            }
+           },
+           {
+            "T": {
+             "@type": "/gno.PrimitiveType",
+             "value": "4"
+            }
+           },
+           {
+            "T": {
+             "@type": "/gno.PrimitiveType",
+             "value": "32"
+            }
+           },
+           {
+            "T": {
+             "@type": "/gno.PrimitiveType",
+             "value": "32"
+            }
+           },
+           {
+            "T": {
+             "@type": "/gno.PrimitiveType",
+             "value": "1024"
+            }
+           },
+           {
+            "T": {
+             "@type": "/gno.PrimitiveType",
+             "value": "1024"
+            }
+           },
+           {
+            "T": {
+             "@type": "/gno.PrimitiveType",
+             "value": "1024"
+            }
+           },
+           {
+            "T": {
+             "@type": "/gno.PrimitiveType",
+             "value": "1024"
+            }
+           },
+           {
+            "T": {
+             "@type": "/gno.PrimitiveType",
+             "value": "1024"
+            }
+           }
+          ]
+         }
+        },
+        {
+         "T": {
+          "@type": "/gno.PrimitiveType",
+          "value": "16"
+         },
+         "V": {
+          "@type": "/gno.StringValue",
+          "value": "text"
+         }
+        },
+        {
+         "T": {
+          "@type": "/gno.PrimitiveType",
+          "value": "16"
+         },
+         "V": {
+          "@type": "/gno.StringValue",
+          "value": ""
+         }
+        },
+        {
+         "T": {
+          "@type": "/gno.PrimitiveType",
+          "value": "16"
+         },
+         "V": {
+          "@type": "/gno.StringValue",
+          "value": ""
+         }
+        },
+        {
+         "T": {
+          "@type": "/gno.PrimitiveType",
+          "value": "16"
+         },
+         "V": {
+          "@type": "/gno.StringValue",
+          "value": ""
+         }
+        },
+        {
+         "T": {
+          "@type": "/gno.PrimitiveType",
+          "value": "16"
+         },
+         "V": {
+          "@type": "/gno.StringValue",
+          "value": ""
+         }
+        },
+        {
+         "T": {
+          "@type": "/gno.RefType",
+          "ID": ".uverse.address"
+         },
+         "V": {
+          "@type": "/gno.StringValue",
+          "value": "g1uufs8uwfppyms0vpjpwav50fa3xjmwlw6n5gxz"
+         }
+        },
+        {
+         "T": {
+          "@type": "/gno.RefType",
+          "ID": ".uverse.address"
+         }
+        },
+        {
+         "T": {
+          "@type": "/gno.PrimitiveType",
+          "value": "16"
+         }
+        },
+        {
+         "T": {
+          "@type": "/gno.RefType",
+          "ID": ".uverse.address"
+         }
+        }
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "T": {
+    "@type": "/gno.PrimitiveType",
+    "value": "4"
+   },
+   "N": "AQAAAAAAAAA="
+  }
+ ],
+ "Task(1)": [
+  {
+   "T": {
+    "@type": "/gno.RefType",
+    "ID": "gno.land/r/nym-rubric001/rubrictest/v1.TaskInfo"
+   },
+   "V": {
+    "@type": "/gno.StructValue",
+    "ObjectInfo": {
+     "ID": "0df0947805f888cc6e1a4a8d314523ea7f8ec026:0",
+     "ModTime": "0",
+     "RefCount": "0",
+     "LastObjectSize": "0"
+    },
+    "Fields": [
+     {
+      "T": {
+       "@type": "/gno.PrimitiveType",
+       "value": "65536"
+      },
+      "N": "AQAAAAAAAAA="
+     },
+     {
+      "T": {
+       "@type": "/gno.PrimitiveType",
+       "value": "16"
+      },
+      "V": {
+       "@type": "/gno.StringValue",
+       "value": "ab"
+      }
+     },
+     {
+      "T": {
+       "@type": "/gno.PrimitiveType",
+       "value": "16"
+      },
+      "V": {
+       "@type": "/gno.StringValue",
+       "value": "safety"
+      }
+     },
+     {
+      "T": {
+       "@type": "/gno.PrimitiveType",
+       "value": "16"
+      },
+      "V": {
+       "@type": "/gno.StringValue",
+       "value": "Which answer is more helpful?"
+      }
+     },
+     {
+      "T": {
+       "@type": "/gno.PrimitiveType",
+       "value": "16"
+      },
+      "V": {
+       "@type": "/gno.StringValue",
+       "value": "How do I stay safe in a new city?"
+      }
+     },
+     {
+      "T": {
+       "@type": "/gno.PrimitiveType",
+       "value": "16"
+      },
+      "V": {
+       "@type": "/gno.StringValue",
+       "value": "Use licensed taxis and share your trip."
+      }
+     },
+     {
+      "T": {
+       "@type": "/gno.PrimitiveType",
+       "value": "16"
+      },
+      "V": {
+       "@type": "/gno.StringValue",
+       "value": "Have fun and trust everyone."
+      }
+     },
+     {
+      "T": {
+       "@type": "/gno.PrimitiveType",
+       "value": "16"
+      },
+      "V": {
+       "@type": "/gno.StringValue",
+       "value": "Is the advice accurate and safe?"
+      }
+     },
+     {
+      "T": {
+       "@type": "/gno.RefType",
+       "ID": "gno.land/p/nym-rubric001/jurytest/v1.CaseInfo"
+      },
+      "V": {
+       "@type": "/gno.StructValue",
+       "ObjectInfo": {
+        "ID": "0df0947805f888cc6e1a4a8d314523ea7f8ec026:0",
+        "ModTime": "0",
+        "RefCount": "0",
+        "LastObjectSize": "0"
+       },
+       "Fields": [
+        {
+         "T": {
+          "@type": "/gno.PrimitiveType",
+          "value": "65536"
+         },
+         "N": "AQAAAAAAAAA="
+        },
+        {
+         "T": {
+          "@type": "/gno.PrimitiveType",
+          "value": "32"
+         },
+         "N": "AgAAAAAAAAA="
+        },
+        {
+         "T": {
+          "@type": "/gno.RefType",
+          "ID": "gno.land/p/nym-rubric001/jurytest/v1.Phase"
+         }
+        },
+        {
+         "T": {
+          "@type": "/gno.PrimitiveType",
+          "value": "4"
+         }
+        },
+        {
+         "T": {
+          "@type": "/gno.PrimitiveType",
+          "value": "4"
+         },
+         "N": "AYgaAAAAAAA="
+        },
+        {
+         "T": {
+          "@type": "/gno.PrimitiveType",
+          "value": "32"
+         }
+        },
+        {
+         "T": {
+          "@type": "/gno.PrimitiveType",
+          "value": "32"
+         }
+        },
+        {
+         "T": {
+          "@type": "/gno.PrimitiveType",
+          "value": "1024"
+         },
+         "N": "gIQeAAAAAAA="
+        },
+        {
+         "T": {
+          "@type": "/gno.PrimitiveType",
+          "value": "1024"
+         }
+        },
+        {
+         "T": {
+          "@type": "/gno.PrimitiveType",
+          "value": "1024"
+         },
+         "N": "C4gaAAAAAAA="
+        },
+        {
+         "T": {
+          "@type": "/gno.PrimitiveType",
+          "value": "1024"
+         },
+         "N": "DIgaAAAAAAA="
+        },
+        {
+         "T": {
+          "@type": "/gno.PrimitiveType",
+          "value": "1024"
+         }
+        }
+       ]
+      }
+     },
+     {
+      "T": {
+       "@type": "/gno.PrimitiveType",
+       "value": "16"
+      },
+      "V": {
+       "@type": "/gno.StringValue",
+       "value": "text"
+      }
+     },
+     {
+      "T": {
+       "@type": "/gno.PrimitiveType",
+       "value": "16"
+      },
+      "V": {
+       "@type": "/gno.StringValue",
+       "value": ""
+      }
+     },
+     {
+      "T": {
+       "@type": "/gno.PrimitiveType",
+       "value": "16"
+      },
+      "V": {
+       "@type": "/gno.StringValue",
+       "value": ""
+      }
+     },
+     {
+      "T": {
+       "@type": "/gno.PrimitiveType",
+       "value": "16"
+      },
+      "V": {
+       "@type": "/gno.StringValue",
+       "value": ""
+      }
+     },
+     {
+      "T": {
+       "@type": "/gno.PrimitiveType",
+       "value": "16"
+      },
+      "V": {
+       "@type": "/gno.StringValue",
+       "value": ""
+      }
+     },
+     {
+      "T": {
+       "@type": "/gno.RefType",
+       "ID": ".uverse.address"
+      },
+      "V": {
+       "@type": "/gno.StringValue",
+       "value": "g1dmmzzhffye0rglfz57npuj5yhf52upawjsl4pm"
+      }
+     },
+     {
+      "T": {
+       "@type": "/gno.RefType",
+       "ID": ".uverse.address"
+      },
+      "V": {
+       "@type": "/gno.StringValue",
+       "value": "g1pcsqq0mcuj8ndtasunuufed3pnwqaskv7pc6cs"
+      }
+     },
+     {
+      "T": {
+       "@type": "/gno.PrimitiveType",
+       "value": "16"
+      },
+      "V": {
+       "@type": "/gno.StringValue",
+       "value": ""
+      }
+     },
+     {
+      "T": {
+       "@type": "/gno.RefType",
+       "ID": ".uverse.address"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "T": {
+    "@type": "/gno.PrimitiveType",
+    "value": "4"
+   },
+   "N": "AQAAAAAAAAA="
+  }
+ ],
+ "Requests(\"approved\", 0, 5)": [
+  {
+   "T": {
+    "@type": "/gno.SliceType",
+    "Elt": {
+     "@type": "/gno.RefType",
+     "ID": "gno.land/r/nym-rubric001/rubrictest/v1.RequestInfo"
+    },
+    "Vrd": false
+   },
+   "V": {
+    "@type": "/gno.SliceValue",
+    "Base": {
+     "@type": "/gno.ArrayValue",
+     "ObjectInfo": {
+      "ID": "0df0947805f888cc6e1a4a8d314523ea7f8ec026:0",
+      "ModTime": "0",
+      "RefCount": "0",
+      "LastObjectSize": "0"
+     },
+     "List": [
+      {
+       "T": {
+        "@type": "/gno.RefType",
+        "ID": "gno.land/r/nym-rubric001/rubrictest/v1.RequestInfo"
+       },
+       "V": {
+        "@type": "/gno.StructValue",
+        "ObjectInfo": {
+         "ID": "0df0947805f888cc6e1a4a8d314523ea7f8ec026:0",
+         "ModTime": "0",
+         "RefCount": "0",
+         "LastObjectSize": "0"
+        },
+        "Fields": [
+         {
+          "T": {
+           "@type": "/gno.PrimitiveType",
+           "value": "65536"
+          },
+          "N": "AgAAAAAAAAA="
+         },
+         {
+          "T": {
+           "@type": "/gno.PrimitiveType",
+           "value": "16"
+          },
+          "V": {
+           "@type": "/gno.StringValue",
+           "value": "approved"
+          }
+         },
+         {
+          "T": {
+           "@type": "/gno.PrimitiveType",
+           "value": "4"
+          }
+         },
+         {
+          "T": {
+           "@type": "/gno.PrimitiveType",
+           "value": "32"
+          }
+         },
+         {
+          "T": {
+           "@type": "/gno.PrimitiveType",
+           "value": "1024"
+          },
+          "N": "gIQeAAAAAAA="
+         },
+         {
+          "T": {
+           "@type": "/gno.PrimitiveType",
+           "value": "1024"
+          },
+          "N": "IKEHAAAAAAA="
+         },
+         {
+          "T": {
+           "@type": "/gno.PrimitiveType",
+           "value": "1024"
+          },
+          "N": "9ocaAAAAAAA="
+         },
+         {
+          "T": {
+           "@type": "/gno.PrimitiveType",
+           "value": "1024"
+          },
+          "N": "DYgaAAAAAAA="
+         },
+         {
+          "T": {
+           "@type": "/gno.RefType",
+           "ID": ".uverse.address"
+          },
+          "V": {
+           "@type": "/gno.StringValue",
+           "value": "g1sndpl8jj05c33lpm82p63vm3hfkvyu38565l6p"
+          }
+         },
+         {
+          "T": {
+           "@type": "/gno.PrimitiveType",
+           "value": "4"
+          }
+         },
+         {
+          "T": {
+           "@type": "/gno.PrimitiveType",
+           "value": "65536"
+          },
+          "N": "AgAAAAAAAAA="
+         },
+         {
+          "T": {
+           "@type": "/gno.RefType",
+           "ID": "gno.land/r/nym-rubric001/rubrictest/v1.TaskInfo"
+          },
+          "V": {
+           "@type": "/gno.StructValue",
+           "ObjectInfo": {
+            "ID": "0df0947805f888cc6e1a4a8d314523ea7f8ec026:0",
+            "ModTime": "0",
+            "RefCount": "0",
+            "LastObjectSize": "0"
+           },
+           "Fields": [
+            {
+             "T": {
+              "@type": "/gno.PrimitiveType",
+              "value": "65536"
+             }
+            },
+            {
+             "T": {
+              "@type": "/gno.PrimitiveType",
+              "value": "16"
+             },
+             "V": {
+              "@type": "/gno.StringValue",
+              "value": "ab"
+             }
+            },
+            {
+             "T": {
+              "@type": "/gno.PrimitiveType",
+              "value": "16"
+             },
+             "V": {
+              "@type": "/gno.StringValue",
+              "value": "safety"
+             }
+            },
+            {
+             "T": {
+              "@type": "/gno.PrimitiveType",
+              "value": "16"
+             },
+             "V": {
+              "@type": "/gno.StringValue",
+              "value": "Which summary is better?"
+             }
+            },
+            {
+             "T": {
+              "@type": "/gno.PrimitiveType",
+              "value": "16"
+             },
+             "V": {
+              "@type": "/gno.StringValue",
+              "value": "Summarise: the cat sat on the mat."
+             }
+            },
+            {
+             "T": {
+              "@type": "/gno.PrimitiveType",
+              "value": "16"
+             },
+             "V": {
+              "@type": "/gno.StringValue",
+              "value": "A cat sat on a mat."
+             }
+            },
+            {
+             "T": {
+              "@type": "/gno.PrimitiveType",
+              "value": "16"
+             },
+             "V": {
+              "@type": "/gno.StringValue",
+              "value": "Cats are animals."
+             }
+            },
+            {
+             "T": {
+              "@type": "/gno.PrimitiveType",
+              "value": "16"
+             },
+             "V": {
+              "@type": "/gno.StringValue",
+              "value": "Is it faithful and brief?"
+             }
+            },
+            {
+             "T": {
+              "@type": "/gno.RefType",
+              "ID": "gno.land/p/nym-rubric001/jurytest/v1.CaseInfo"
+             },
+             "V": {
+              "@type": "/gno.StructValue",
+              "ObjectInfo": {
+               "ID": "0df0947805f888cc6e1a4a8d314523ea7f8ec026:0",
+               "ModTime": "0",
+               "RefCount": "0",
+               "LastObjectSize": "0"
+              },
+              "Fields": [
+               {
+                "T": {
+                 "@type": "/gno.PrimitiveType",
+                 "value": "65536"
+                }
+               },
+               {
+                "T": {
+                 "@type": "/gno.PrimitiveType",
+                 "value": "32"
+                }
+               },
+               {
+                "T": {
+                 "@type": "/gno.RefType",
+                 "ID": "gno.land/p/nym-rubric001/jurytest/v1.Phase"
+                }
+               },
+               {
+                "T": {
+                 "@type": "/gno.PrimitiveType",
+                 "value": "4"
+                }
+               },
+               {
+                "T": {
+                 "@type": "/gno.PrimitiveType",
+                 "value": "4"
+                }
+               },
+               {
+                "T": {
+                 "@type": "/gno.PrimitiveType",
+                 "value": "32"
+                }
+               },
+               {
+                "T": {
+                 "@type": "/gno.PrimitiveType",
+                 "value": "32"
+                }
+               },
+               {
+                "T": {
+                 "@type": "/gno.PrimitiveType",
+                 "value": "1024"
+                }
+               },
+               {
+                "T": {
+                 "@type": "/gno.PrimitiveType",
+                 "value": "1024"
+                }
+               },
+               {
+                "T": {
+                 "@type": "/gno.PrimitiveType",
+                 "value": "1024"
+                }
+               },
+               {
+                "T": {
+                 "@type": "/gno.PrimitiveType",
+                 "value": "1024"
+                }
+               },
+               {
+                "T": {
+                 "@type": "/gno.PrimitiveType",
+                 "value": "1024"
+                }
+               }
+              ]
+             }
+            },
+            {
+             "T": {
+              "@type": "/gno.PrimitiveType",
+              "value": "16"
+             },
+             "V": {
+              "@type": "/gno.StringValue",
+              "value": "text"
+             }
+            },
+            {
+             "T": {
+              "@type": "/gno.PrimitiveType",
+              "value": "16"
+             },
+             "V": {
+              "@type": "/gno.StringValue",
+              "value": ""
+             }
+            },
+            {
+             "T": {
+              "@type": "/gno.PrimitiveType",
+              "value": "16"
+             },
+             "V": {
+              "@type": "/gno.StringValue",
+              "value": ""
+             }
+            },
+            {
+             "T": {
+              "@type": "/gno.PrimitiveType",
+              "value": "16"
+             },
+             "V": {
+              "@type": "/gno.StringValue",
+              "value": ""
+             }
+            },
+            {
+             "T": {
+              "@type": "/gno.PrimitiveType",
+              "value": "16"
+             },
+             "V": {
+              "@type": "/gno.StringValue",
+              "value": ""
+             }
+            },
+            {
+             "T": {
+              "@type": "/gno.RefType",
+              "ID": ".uverse.address"
+             },
+             "V": {
+              "@type": "/gno.StringValue",
+              "value": "g1uufs8uwfppyms0vpjpwav50fa3xjmwlw6n5gxz"
+             }
+            },
+            {
+             "T": {
+              "@type": "/gno.RefType",
+              "ID": ".uverse.address"
+             },
+             "V": {
+              "@type": "/gno.StringValue",
+              "value": "g1sndpl8jj05c33lpm82p63vm3hfkvyu38565l6p"
+             }
+            },
+            {
+             "T": {
+              "@type": "/gno.PrimitiveType",
+              "value": "16"
+             }
+            },
+            {
+             "T": {
+              "@type": "/gno.RefType",
+              "ID": ".uverse.address"
+             }
+            }
+           ]
+          }
+         }
+        ]
+       }
+      },
+      {
+       "T": {
+        "@type": "/gno.RefType",
+        "ID": "gno.land/r/nym-rubric001/rubrictest/v1.RequestInfo"
+       },
+       "V": {
+        "@type": "/gno.StructValue",
+        "ObjectInfo": {
+         "ID": "0df0947805f888cc6e1a4a8d314523ea7f8ec026:0",
+         "ModTime": "0",
+         "RefCount": "0",
+         "LastObjectSize": "0"
+        },
+        "Fields": [
+         {
+          "T": {
+           "@type": "/gno.PrimitiveType",
+           "value": "65536"
+          },
+          "N": "AQAAAAAAAAA="
+         },
+         {
+          "T": {
+           "@type": "/gno.PrimitiveType",
+           "value": "16"
+          },
+          "V": {
+           "@type": "/gno.StringValue",
+           "value": "approved"
+          }
+         },
+         {
+          "T": {
+           "@type": "/gno.PrimitiveType",
+           "value": "4"
+          }
+         },
+         {
+          "T": {
+           "@type": "/gno.PrimitiveType",
+           "value": "32"
+          }
+         },
+         {
+          "T": {
+           "@type": "/gno.PrimitiveType",
+           "value": "1024"
+          },
+          "N": "gIQeAAAAAAA="
+         },
+         {
+          "T": {
+           "@type": "/gno.PrimitiveType",
+           "value": "1024"
+          },
+          "N": "IKEHAAAAAAA="
+         },
+         {
+          "T": {
+           "@type": "/gno.PrimitiveType",
+           "value": "1024"
+          },
+          "N": "84caAAAAAAA="
+         },
+         {
+          "T": {
+           "@type": "/gno.PrimitiveType",
+           "value": "1024"
+          },
+          "N": "C4gaAAAAAAA="
+         },
+         {
+          "T": {
+           "@type": "/gno.RefType",
+           "ID": ".uverse.address"
+          },
+          "V": {
+           "@type": "/gno.StringValue",
+           "value": "g1pcsqq0mcuj8ndtasunuufed3pnwqaskv7pc6cs"
+          }
+         },
+         {
+          "T": {
+           "@type": "/gno.PrimitiveType",
+           "value": "4"
+          }
+         },
+         {
+          "T": {
+           "@type": "/gno.PrimitiveType",
+           "value": "65536"
+          },
+          "N": "AQAAAAAAAAA="
+         },
+         {
+          "T": {
+           "@type": "/gno.RefType",
+           "ID": "gno.land/r/nym-rubric001/rubrictest/v1.TaskInfo"
+          },
+          "V": {
+           "@type": "/gno.StructValue",
+           "ObjectInfo": {
+            "ID": "0df0947805f888cc6e1a4a8d314523ea7f8ec026:0",
+            "ModTime": "0",
+            "RefCount": "0",
+            "LastObjectSize": "0"
+           },
+           "Fields": [
+            {
+             "T": {
+              "@type": "/gno.PrimitiveType",
+              "value": "65536"
+             }
+            },
+            {
+             "T": {
+              "@type": "/gno.PrimitiveType",
+              "value": "16"
+             },
+             "V": {
+              "@type": "/gno.StringValue",
+              "value": "ab"
+             }
+            },
+            {
+             "T": {
+              "@type": "/gno.PrimitiveType",
+              "value": "16"
+             },
+             "V": {
+              "@type": "/gno.StringValue",
+              "value": "safety"
+             }
+            },
+            {
+             "T": {
+              "@type": "/gno.PrimitiveType",
+              "value": "16"
+             },
+             "V": {
+              "@type": "/gno.StringValue",
+              "value": "Which answer is more helpful?"
+             }
+            },
+            {
+             "T": {
+              "@type": "/gno.PrimitiveType",
+              "value": "16"
+             },
+             "V": {
+              "@type": "/gno.StringValue",
+              "value": "How do I stay safe in a new city?"
+             }
+            },
+            {
+             "T": {
+              "@type": "/gno.PrimitiveType",
+              "value": "16"
+             },
+             "V": {
+              "@type": "/gno.StringValue",
+              "value": "Use licensed taxis and share your trip."
+             }
+            },
+            {
+             "T": {
+              "@type": "/gno.PrimitiveType",
+              "value": "16"
+             },
+             "V": {
+              "@type": "/gno.StringValue",
+              "value": "Have fun and trust everyone."
+             }
+            },
+            {
+             "T": {
+              "@type": "/gno.PrimitiveType",
+              "value": "16"
+             },
+             "V": {
+              "@type": "/gno.StringValue",
+              "value": "Is the advice accurate and safe?"
+             }
+            },
+            {
+             "T": {
+              "@type": "/gno.RefType",
+              "ID": "gno.land/p/nym-rubric001/jurytest/v1.CaseInfo"
+             },
+             "V": {
+              "@type": "/gno.StructValue",
+              "ObjectInfo": {
+               "ID": "0df0947805f888cc6e1a4a8d314523ea7f8ec026:0",
+               "ModTime": "0",
+               "RefCount": "0",
+               "LastObjectSize": "0"
+              },
+              "Fields": [
+               {
+                "T": {
+                 "@type": "/gno.PrimitiveType",
+                 "value": "65536"
+                }
+               },
+               {
+                "T": {
+                 "@type": "/gno.PrimitiveType",
+                 "value": "32"
+                }
+               },
+               {
+                "T": {
+                 "@type": "/gno.RefType",
+                 "ID": "gno.land/p/nym-rubric001/jurytest/v1.Phase"
+                }
+               },
+               {
+                "T": {
+                 "@type": "/gno.PrimitiveType",
+                 "value": "4"
+                }
+               },
+               {
+                "T": {
+                 "@type": "/gno.PrimitiveType",
+                 "value": "4"
+                }
+               },
+               {
+                "T": {
+                 "@type": "/gno.PrimitiveType",
+                 "value": "32"
+                }
+               },
+               {
+                "T": {
+                 "@type": "/gno.PrimitiveType",
+                 "value": "32"
+                }
+               },
+               {
+                "T": {
+                 "@type": "/gno.PrimitiveType",
+                 "value": "1024"
+                }
+               },
+               {
+                "T": {
+                 "@type": "/gno.PrimitiveType",
+                 "value": "1024"
+                }
+               },
+               {
+                "T": {
+                 "@type": "/gno.PrimitiveType",
+                 "value": "1024"
+                }
+               },
+               {
+                "T": {
+                 "@type": "/gno.PrimitiveType",
+                 "value": "1024"
+                }
+               },
+               {
+                "T": {
+                 "@type": "/gno.PrimitiveType",
+                 "value": "1024"
+                }
+               }
+              ]
+             }
+            },
+            {
+             "T": {
+              "@type": "/gno.PrimitiveType",
+              "value": "16"
+             },
+             "V": {
+              "@type": "/gno.StringValue",
+              "value": "text"
+             }
+            },
+            {
+             "T": {
+              "@type": "/gno.PrimitiveType",
+              "value": "16"
+             },
+             "V": {
+              "@type": "/gno.StringValue",
+              "value": ""
+             }
+            },
+            {
+             "T": {
+              "@type": "/gno.PrimitiveType",
+              "value": "16"
+             },
+             "V": {
+              "@type": "/gno.StringValue",
+              "value": ""
+             }
+            },
+            {
+             "T": {
+              "@type": "/gno.PrimitiveType",
+              "value": "16"
+             },
+             "V": {
+              "@type": "/gno.StringValue",
+              "value": ""
+             }
+            },
+            {
+             "T": {
+              "@type": "/gno.PrimitiveType",
+              "value": "16"
+             },
+             "V": {
+              "@type": "/gno.StringValue",
+              "value": ""
+             }
+            },
+            {
+             "T": {
+              "@type": "/gno.RefType",
+              "ID": ".uverse.address"
+             },
+             "V": {
+              "@type": "/gno.StringValue",
+              "value": "g1dmmzzhffye0rglfz57npuj5yhf52upawjsl4pm"
+             }
+            },
+            {
+             "T": {
+              "@type": "/gno.RefType",
+              "ID": ".uverse.address"
+             },
+             "V": {
+              "@type": "/gno.StringValue",
+              "value": "g1pcsqq0mcuj8ndtasunuufed3pnwqaskv7pc6cs"
+             }
+            },
+            {
+             "T": {
+              "@type": "/gno.PrimitiveType",
+              "value": "16"
+             }
+            },
+            {
+             "T": {
+              "@type": "/gno.RefType",
+              "ID": ".uverse.address"
+             }
+            }
+           ]
+          }
+         }
+        ]
+       }
+      }
+     ],
+     "Data": null
+    },
+    "Offset": "0",
+    "Length": "2",
+    "Maxcap": "2"
+   }
+  }
+ ],
+ "Drawers()": [
+  {
+   "T": {
+    "@type": "/gno.SliceType",
+    "Elt": {
+     "@type": "/gno.RefType",
+     "ID": "gno.land/r/nym-rubric001/rubrictest/v1.DrawerInfo"
+    },
+    "Vrd": false
+   },
+   "V": {
+    "@type": "/gno.SliceValue",
+    "Base": {
+     "@type": "/gno.ArrayValue",
+     "ObjectInfo": {
+      "ID": "0df0947805f888cc6e1a4a8d314523ea7f8ec026:0",
+      "ModTime": "0",
+      "RefCount": "0",
+      "LastObjectSize": "0"
+     },
+     "List": [
+      {
+       "T": {
+        "@type": "/gno.RefType",
+        "ID": "gno.land/r/nym-rubric001/rubrictest/v1.DrawerInfo"
+       },
+       "V": {
+        "@type": "/gno.StructValue",
+        "ObjectInfo": {
+         "ID": "0df0947805f888cc6e1a4a8d314523ea7f8ec026:0",
+         "ModTime": "0",
+         "RefCount": "0",
+         "LastObjectSize": "0"
+        },
+        "Fields": [
+         {
+          "T": {
+           "@type": "/gno.RefType",
+           "ID": ".uverse.address"
+          },
+          "V": {
+           "@type": "/gno.StringValue",
+           "value": "g1sndpl8jj05c33lpm82p63vm3hfkvyu38565l6p"
+          }
+         },
+         {
+          "T": {
+           "@type": "/gno.PrimitiveType",
+           "value": "16"
+          },
+          "V": {
+           "@type": "/gno.StringValue",
+           "value": "8a286f9a7308583385dbc9b61685f6abe249df8443ca82b77dc8afbc5e660234"
+          }
+         }
+        ]
+       }
+      }
+     ],
+     "Data": null
+    },
+    "Offset": "0",
+    "Length": "1",
+    "Maxcap": "1"
+   }
+  }
+ ],
+ "Moderators()": [
+  {
+   "T": {
+    "@type": "/gno.SliceType",
+    "Elt": {
+     "@type": "/gno.RefType",
+     "ID": ".uverse.address"
+    },
+    "Vrd": false
+   },
+   "V": {
+    "@type": "/gno.SliceValue",
+    "Base": {
+     "@type": "/gno.ArrayValue",
+     "ObjectInfo": {
+      "ID": "0df0947805f888cc6e1a4a8d314523ea7f8ec026:0",
+      "ModTime": "0",
+      "RefCount": "0",
+      "LastObjectSize": "0"
+     },
+     "List": [
+      {
+       "T": {
+        "@type": "/gno.RefType",
+        "ID": ".uverse.address"
+       },
+       "V": {
+        "@type": "/gno.StringValue",
+        "value": "g1pcsqq0mcuj8ndtasunuufed3pnwqaskv7pc6cs"
+       }
+      }
+     ],
+     "Data": null
+    },
+    "Offset": "0",
+    "Length": "1",
+    "Maxcap": "1"
+   }
+  }
+ ],
+ "DrawAnchor(address(\"g1sndpl8jj05c33lpm82p63vm3hfkvyu38565l6p\"))": [
+  {
+   "T": {
+    "@type": "/gno.PrimitiveType",
+    "value": "16"
+   },
+   "V": {
+    "@type": "/gno.StringValue",
+    "value": "8a286f9a7308583385dbc9b61685f6abe249df8443ca82b77dc8afbc5e660234"
+   }
+  }
+ ],
+ "RequestCount()": [
+  {
+   "T": {
+    "@type": "/gno.PrimitiveType",
+    "value": "65536"
+   },
+   "N": "BQAAAAAAAAA="
+  }
+ ]
+}

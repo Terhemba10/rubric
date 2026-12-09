@@ -2,7 +2,7 @@
 // use what is sent on the free tier, so only tasks that are already public on
 // chain ever go here.
 import { z } from "zod";
-import { answerShape, type Ask, choices, question, RateLimited, SYSTEM, toVote } from "./verdict";
+import { answerShape, askParts, type Ask, choices, clampBytes, type Explain, explainParts, type Part, RateLimited, reasonShape, SYSTEM, toVote } from "./verdict";
 
 export const GEMINI_DEFAULT_MODEL = "gemini-3.6-flash";
 const API = "https://generativelanguage.googleapis.com/v1beta/models";
@@ -38,8 +38,13 @@ function errorMessage(body: string): string {
   return body;
 }
 
-export function geminiJudge(apiKey: string, model = GEMINI_DEFAULT_MODEL, request: typeof fetch = fetch): Ask {
-  return async (task) => {
+const toGemini = (part: Part) => ("text" in part ? { text: part.text } : { inlineData: { mimeType: part.image.mime, data: part.image.data } });
+
+export type GeminiJudge = Ask & { explain: Explain };
+
+export function geminiJudge(apiKey: string, model = GEMINI_DEFAULT_MODEL, request: typeof fetch = fetch): GeminiJudge {
+  /** One generateContent call; returns the model's JSON text and what it cost. */
+  const generate = async (parts: Part[], responseSchema: object) => {
     const call = request(`${API}/${encodeURIComponent(model)}:generateContent`, {
       method: "POST",
       // The key goes in a header, never in the URL, so it cannot end up in a log.
@@ -47,17 +52,13 @@ export function geminiJudge(apiKey: string, model = GEMINI_DEFAULT_MODEL, reques
       signal: AbortSignal.timeout(TIMEOUT_MS),
       body: JSON.stringify({
         systemInstruction: { parts: [{ text: SYSTEM }] },
-        contents: [{ role: "user", parts: [{ text: question(task) }] }],
+        contents: [{ role: "user", parts: parts.map(toGemini) }],
         generationConfig: {
           maxOutputTokens: 8000,
           // Short thinking: a task is small and the whole run is time-limited.
           thinkingConfig: { thinkingLevel: "LOW" },
           responseMimeType: "application/json",
-          responseSchema: {
-            type: "OBJECT",
-            properties: { reason: { type: "STRING" }, vote: { type: "STRING", format: "enum", enum: choices(task) } },
-            required: ["reason", "vote"],
-          },
+          responseSchema,
         },
         store: false,
       }),
@@ -84,10 +85,30 @@ export function geminiJudge(apiKey: string, model = GEMINI_DEFAULT_MODEL, reques
       .filter((part) => !part.thought)
       .map((part) => part.text ?? "")
       .join("");
-    const answer = answerShape(task).parse(JSON.parse(text));
     const u = data.usageMetadata;
     // Thinking tokens are billed as output, so they count as output here.
     const usage = { inputTokens: u.promptTokenCount, outputTokens: u.candidatesTokenCount + u.thoughtsTokenCount };
-    return { vote: toVote(answer.vote), reason: answer.reason, model: data.modelVersion ?? model, usage };
+    return { json: JSON.parse(text) as unknown, usage, model: data.modelVersion ?? model };
   };
+
+  const ask: Ask = async (task, images = []) => {
+    const { json, usage, model: used } = await generate(askParts(task, images), {
+      type: "OBJECT",
+      properties: { reason: { type: "STRING" }, vote: { type: "STRING", format: "enum", enum: choices(task) } },
+      required: ["reason", "vote"],
+    });
+    const answer = answerShape(task).parse(json);
+    return { vote: toVote(answer.vote), reason: answer.reason, model: used, usage };
+  };
+
+  const explain: Explain = async (task, vote, images = []) => {
+    const { json } = await generate(explainParts(task, vote, images), {
+      type: "OBJECT",
+      properties: { reason: { type: "STRING" } },
+      required: ["reason"],
+    });
+    return clampBytes(reasonShape.parse(json).reason);
+  };
+
+  return Object.assign(ask, { explain });
 }

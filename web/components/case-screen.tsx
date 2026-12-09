@@ -3,14 +3,16 @@
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import { loadCase, type CaseView } from "@/lib/cases";
-import { getAppealFee, getConfig, getHeight, getPublicDrawHeight, getRater, getRound } from "@/lib/chain/reads";
-import type { JuryConfig, RaterInfo, RoundInfo, SeatInfo, TaskInfo } from "@/lib/chain/types";
+import { getAppealFee, getConfig, getHeight, getPublicDrawHeight, getRater, getRequest, getRequestForCase, getRound } from "@/lib/chain/reads";
+import type { JuryConfig, RaterInfo, RequestInfo, RoundInfo, SeatInfo, TaskInfo } from "@/lib/chain/types";
 import { commitHash, downloadVote, loadVotes, newSalt, parseBackup, saveVote, type SealedVote } from "@/lib/client/salt";
 import { useQuery } from "@/lib/client/useQuery";
-import { CHAIN_NAME, REALM_PATH, REALM_URL, VOTE_ABSTAIN } from "@/lib/config";
+import { CHAIN_NAME, IS_V2, REALM_PATH, REALM_URL, RECLAIM_BLOCKS, VOTE_ABSTAIN } from "@/lib/config";
 import { caseLabel, gnot, kindLabel, PHASE_LABEL, roughly, shortAddress, signedGnot, voteLabel } from "@/lib/format";
 import { timeLeft } from "./cases";
+import { Answers, PromptCard, Rubric } from "./task-view";
 import { Footer, Loadable, Pill, WalletButton } from "./ui";
+import { useAction } from "./use-action";
 import { useWallet } from "./wallet";
 
 type Data = {
@@ -20,8 +22,20 @@ type Data = {
   config: JuryConfig;
   jurors: Map<string, RaterInfo>;
   appealFee: number | null;
+  /** v1 only: the block from which anyone may draw; 0 in v2, where only a registered drawer can */
   publicDraw: number;
+  /** v2: the request a posted case came from */
+  request: RequestInfo | null;
+  /** v2: the AI judge that wrote the reasoning */
+  reasoner: RaterInfo | null;
 };
+
+/** The request behind a case someone else posted (v2), for the reclaim timer. */
+async function postedRequest(task: TaskInfo): Promise<RequestInfo | null> {
+  if (!IS_V2 || !task.requester) return null;
+  const requestId = await getRequestForCase(task.id);
+  return requestId > 0 ? getRequest(requestId) : null;
+}
 
 async function load(id: number): Promise<Data | null> {
   const view = await loadCase(id);
@@ -38,7 +52,9 @@ async function load(id: number): Promise<Data | null> {
     config: await getConfig(),
     jurors: new Map(people.filter((r): r is RaterInfo => r !== null).map((r) => [r.address, r])),
     appealFee: view.task.case.phase === "appeal" ? await getAppealFee(id).catch(() => null) : null,
-    publicDraw: view.task.case.phase === "open" ? await getPublicDrawHeight(id) : 0,
+    publicDraw: !IS_V2 && view.task.case.phase === "open" ? await getPublicDrawHeight(id) : 0,
+    request: await postedRequest(view.task),
+    reasoner: view.task.reasonBy ? await getRater(view.task.reasonBy) : null,
   };
 }
 
@@ -88,7 +104,7 @@ function Case({ data }: { data: Data }) {
       <header className="page-header end">
         <div className="stack tight">
           <span className="mono small muted">
-            CASE {caseLabel(task.id)} · {kindLabel(task.kind)} · {task.category}
+            CASE {caseLabel(task.id)} · {task.format === "text" ? "" : `${task.format} · `}{kindLabel(task.kind)} · {task.category}
             {task.case.rounds > 1 ? ` · appeal round ${task.case.rounds - 1}` : ""}
           </span>
           <h1>{task.question}</h1>
@@ -109,26 +125,18 @@ function Case({ data }: { data: Data }) {
 
       <Phases phase={phase} />
 
-      <div className="card panel">
-        <span className="label">Prompt</span>
-        <p className="prompt">{task.prompt}</p>
-        <span className="small muted">Public calibration task posted by the realm owner. No client data.</span>
+      <div className="pin-scope">
+        <PromptCard task={task} footer={IS_V2 ? undefined : <span className="small muted">Public calibration task posted by the realm owner. No client data.</span>} />
+
+        <Answers task={task} picked={shown} canPick={canPick} onPick={setPicked} />
       </div>
 
-      <Answers task={task} picked={shown} canPick={canPick} onPick={setPicked} />
-
-      <div className="card panel">
-        <span className="label">Rubric</span>
-        <ul className="rubric">
-          {task.rubric.split(/\n+|(?<=[.?])\s+(?=[A-Z0-9])/).map((line) => (
-            <li key={line}>{line}</li>
-          ))}
-        </ul>
-      </div>
+      <Rubric text={task.rubric} />
 
       <Action data={data} seat={seat} picked={picked} onSealed={setMine} />
 
       <Jury data={data} />
+      {IS_V2 && <Reasoning data={data} />}
       {data.rounds.some((r) => r.tallied) && <Counted data={data} />}
       <p className="small muted">
         <a href={`${REALM_URL}:case/${task.id}`} target="_blank" rel="noreferrer">
@@ -154,91 +162,6 @@ function Phases({ phase }: { phase: TaskInfo["case"]["phase"] }) {
   );
 }
 
-/** The pick button, only while a vote can still matter. */
-const voting = (task: TaskInfo) => task.case.phase === "commit";
-
-function Answers({
-  task,
-  picked,
-  canPick,
-  onPick,
-}: {
-  task: TaskInfo;
-  picked: number | null;
-  canPick: boolean;
-  onPick: (vote: number) => void;
-}) {
-  if (task.kind === "score") {
-    return (
-      <div className="card panel">
-        <span className="answer-name">Answer</span>
-        <p className="answer">{task.answerA}</p>
-        {task.case.phase === "final" && task.case.ruling > 0 && <span className="pill success">Jury score: {task.case.ruling}</span>}
-        <div className="scores" role="group" aria-label="Your score" hidden={!voting(task)}>
-          {[1, 2, 3, 4, 5].map((n) => (
-            <button
-              key={n}
-              type="button"
-              className={picked === n ? "button choose on" : "button choose"}
-              aria-pressed={picked === n}
-              disabled={!canPick}
-              onClick={() => onPick(n)}
-            >
-              {n}
-            </button>
-          ))}
-        </div>
-      </div>
-    );
-  }
-  return (
-    <div className="grid two">
-      {[
-        ["A", task.answerA, 1],
-        ["B", task.answerB, 2],
-      ].map(([key, text, vote]) => (
-        <div key={key} className={picked === vote ? "card panel picked" : "card panel"}>
-          <div className="answer-head">
-            <span className="answer-name">Answer {key}</span>
-            {picked === vote && <span className="pill solid">Your pick</span>}
-            {task.case.phase === "final" && task.case.ruling === vote && <span className="pill success">Jury ruling</span>}
-          </div>
-          <p className="answer">{text}</p>
-          {voting(task) && (
-            <button
-              type="button"
-              className={picked === vote ? "button choose on" : "button choose"}
-              aria-pressed={picked === vote}
-              disabled={!canPick}
-              onClick={() => onPick(Number(vote))}
-            >
-              Choose {key}
-            </button>
-          )}
-        </div>
-      ))}
-    </div>
-  );
-}
-
-/** Runs one wallet action at a time and shows what went wrong. */
-function useAction() {
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const run = async (action: () => Promise<void>) => {
-    setBusy(true);
-    setError(null);
-    try {
-      await action();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : String(err));
-    } finally {
-      setBusy(false);
-    }
-  };
-  return { busy, error, run };
-}
-
 function Box({ tone, title, text, children }: { tone?: "done"; title: string; text: ReactNode; children?: ReactNode }) {
   return (
     <div className={tone === "done" ? "card panel action done" : "card panel action"}>
@@ -262,7 +185,7 @@ function Action({
   picked: number | null;
   onSealed: (v: SealedVote) => void;
 }) {
-  const { view, height, appealFee, publicDraw } = data;
+  const { view, appealFee } = data;
   const { task, round } = view;
   const { status, address, call } = useWallet();
   const { busy, error, run } = useAction();
@@ -313,28 +236,7 @@ function Action({
     </>
   );
 
-  if (phase === "open") {
-    const open = publicDraw > 0 && height >= publicDraw;
-    return wrap(
-      <Box
-        title="Waiting for a jury"
-        text={
-          open
-            ? "The drawer has not drawn this jury in time, so anyone may do it now."
-            : publicDraw > 0
-              ? `The drawer draws the jury. If it has not within about ${roughly(publicDraw - height)}, anyone can.`
-              : "The jury is drawn by a wallet call."
-        }
-      >
-        {open && (
-          <button type="button" className="button primary" disabled={busy} onClick={() => run(() => call("Draw", [id, ""]))}>
-            Draw the jury
-          </button>
-        )}
-        {advance}
-      </Box>,
-    );
-  }
+  if (phase === "open") return wrap(<WaitingBox data={data} busy={busy} run={run} advance={advance} />);
 
   if (!round) return null;
 
@@ -415,6 +317,97 @@ function Action({
     >
       {advance}
     </Box>,
+  );
+}
+
+/** An open case with no jury yet. v1: the drawer, then anyone. v2: only a registered drawer, and a reclaim after 3 days. */
+function WaitingBox({
+  data,
+  busy,
+  run,
+  advance,
+}: {
+  data: Data;
+  busy: boolean;
+  run: (action: () => Promise<void>) => Promise<void>;
+  advance: ReactNode;
+}) {
+  const { height, publicDraw, request, view } = data;
+  const { task } = view;
+  const { address, call } = useWallet();
+  if (IS_V2) {
+    const reclaimAt = request && request.status === "approved" ? request.decidedAt + RECLAIM_BLOCKS : 0;
+    const mine = !!address && address === task.requester;
+    const ready = reclaimAt > 0 && height >= reclaimAt;
+    return (
+      <Box
+        title="Waiting for the drawer"
+        text={
+          task.requester
+            ? `The drawer draws the jury, then the requester's deposit is returned. If no jury is drawn within 3 days of approval (${
+                ready ? "that time has passed" : reclaimAt ? `about ${roughly(reclaimAt - height)} left` : "from the approval block"
+              }), the requester can take back the reward and the deposit.`
+            : "The drawer draws the jury. Nobody else can."
+        }
+      >
+        {mine && ready && (
+          <button type="button" className="button" disabled={busy} onClick={() => run(() => call("ReclaimUndrawn", [String(task.id)]))}>
+            Reclaim reward and deposit
+          </button>
+        )}
+        {advance}
+      </Box>
+    );
+  }
+  const open = publicDraw > 0 && height >= publicDraw;
+  return (
+    <Box
+      title="Waiting for a jury"
+      text={
+        open
+          ? "The drawer has not drawn this jury in time, so anyone may do it now."
+          : publicDraw > 0
+            ? `The drawer draws the jury. If it has not within about ${roughly(publicDraw - height)}, anyone can.`
+            : "The jury is drawn by a wallet call."
+      }
+    >
+      {open && (
+        <button type="button" className="button primary" disabled={busy} onClick={() => run(() => call("Draw", [String(task.id), ""]))}>
+          Draw the jury
+        </button>
+      )}
+      {advance}
+    </Box>
+  );
+}
+
+/** The AI judge's short note. Shown only once the realm has it, which is after the count. */
+function Reasoning({ data }: { data: Data }) {
+  const { task } = data.view;
+  const counted = task.case.phase === "appeal" || task.case.phase === "final";
+  if (!task.reasoning) {
+    return (
+      <p className="small muted">
+        {counted
+          ? "The AI judge has not added its reasoning yet."
+          : "The AI judge's reasoning is shown after the count, never before."}
+      </p>
+    );
+  }
+  return (
+    <section className="section" aria-label="AI judge reasoning">
+      <h2>AI judge&apos;s reasoning</h2>
+      <div className="card panel">
+        <p className="answer">{task.reasoning}</p>
+        <span className="small muted">
+          Written after the count by{" "}
+          <Link href={`/evaluator/${task.reasonBy}`} className="mono">
+            {shortAddress(task.reasonBy)}
+          </Link>
+          {data.reasoner?.model ? ` · ${data.reasoner.model}` : ""}. It explains a vote that was already counted and changes nothing.
+        </span>
+      </div>
+    </section>
   );
 }
 

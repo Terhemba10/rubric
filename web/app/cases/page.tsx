@@ -7,6 +7,7 @@ import { useWallet } from "@/components/wallet";
 import { isUpcoming, loadOpenCases } from "@/lib/cases";
 import { getHeight } from "@/lib/chain/reads";
 import { useQuery } from "@/lib/client/useQuery";
+import { IS_V2 } from "@/lib/config";
 
 export default function OpenCases() {
   const { address, version } = useWallet();
@@ -33,6 +34,8 @@ export default function OpenCases() {
                   <span className="small muted">
                     These cases have no jury yet. A jury of 3 is drawn once enough raters have staked at least 1 GNOT and waited out
                     the 10-minute activation delay. Register and stake on <Link href="/me">My record</Link> to be eligible.
+                    {IS_V2 &&
+                      " The jury is drawn by the drawer, a registered wallet; nobody else can draw. If no jury is drawn within about 3 days of approval, the person who posted the task can take back the reward and the deposit."}
                   </span>
                   <CasesTable cases={upcoming} height={data.height} address={address} />
                 </section>

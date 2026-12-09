@@ -4,11 +4,12 @@
 // the chain which reveal would succeed.
 import { createHmac } from "node:crypto";
 import type { GnoWallet } from "@gnolang/gno-js-client";
-import { VOTE_ABSTAIN } from "../config";
+import { IS_V2, VOTE_ABSTAIN } from "../config";
 import { getBalance, getConfig, getRater, getRound, getTask } from "../chain/reads";
 import { openWallet, send, sha256hex, simulate } from "../chain/tx";
 import type { RaterInfo, TaskInfo } from "../chain/types";
 import { errorText, type Log, outOfTime } from "./job";
+import { ImageRefused, loadImages } from "./images";
 import { type Provider, providerFor } from "./providers";
 import { costText, RateLimited } from "./verdict";
 
@@ -65,6 +66,15 @@ async function reveal(wallet: GnoWallet, mnemonic: string, me: RaterInfo, task: 
   log("judge", `case ${task.id}: revealed vote ${vote} (${sent.hash})`);
 }
 
+async function sealVote(wallet: GnoWallet, me: RaterInfo, task: TaskInfo, vote: number, salt: string): Promise<string> {
+  const sent = await send(wallet, {
+    func: "Commit",
+    args: [String(task.id), commitHash(vote, salt, me.address)],
+    maxDeposit: VOTE_MAX_DEPOSIT,
+  });
+  return sent.hash;
+}
+
 async function commit(
   wallet: GnoWallet,
   mnemonic: string,
@@ -74,15 +84,50 @@ async function commit(
   log: Log,
 ): Promise<void> {
   const salt = saltFor(mnemonic, task.id, task.case.rounds - 1);
-  const verdict = await provider.ask(task);
+  let images;
+  try {
+    images = await loadImages(task);
+  } catch (err) {
+    if (!(err instanceof ImageRefused)) throw err;
+    // The image is not the one on chain (or cannot be used): do not judge it, and say so.
+    const hash = await sealVote(wallet, me, task, VOTE_ABSTAIN, salt);
+    log("judge", `case ${task.id}: abstaining, ${err.message} (${hash})`);
+    return;
+  }
+  const verdict = await provider.ask(task, images);
   log("judge", `case ${task.id}: ${verdict.model} answered, ${costText(verdict.model, verdict.usage)}`);
-  const sent = await send(wallet, {
-    func: "Commit",
-    args: [String(task.id), commitHash(verdict.vote, salt, me.address)],
-    maxDeposit: VOTE_MAX_DEPOSIT,
-  });
+  const hash = await sealVote(wallet, me, task, verdict.vote, salt);
   // The verdict stays out of the logs until it is revealed.
-  log("judge", `case ${task.id}: vote sealed by ${verdict.model} (${sent.hash})`);
+  log("judge", `case ${task.id}: vote sealed by ${verdict.model} (${hash})`);
+}
+
+/**
+ * Counted cases (v2) where this judge voted and the realm has no reasoning yet. It asks the
+ * model why the vote already counted fits the rubric; the vote itself is never touched.
+ */
+async function explain(wallet: GnoWallet, me: RaterInfo, provider: Provider, deadline: number, log: Log): Promise<void> {
+  for (const id of me.juror.activeCases) {
+    if (outOfTime(deadline)) return;
+    try {
+      const task = await getTask(id);
+      if (!task || task.reasoning !== "" || (task.case.phase !== "appeal" && task.case.phase !== "final")) continue;
+      // The vote that counted is the one this judge revealed in the last round.
+      const round = await getRound(id, task.case.rounds - 1);
+      const seat = round?.seats.find((s) => s.juror === me.address);
+      if (!round?.tallied || !seat?.revealed || seat.vote === VOTE_ABSTAIN || seat.vote === 0) continue;
+      const images = await loadImages(task).catch((err) => {
+        if (err instanceof ImageRefused) return null;
+        throw err;
+      });
+      if (!images) continue; // it could not see the image, so it does not explain a vote on it
+      const text = await provider.explain(task, seat.vote, images);
+      if (!text) continue;
+      const sent = await send(wallet, { func: "SetReasoning", args: [String(id), text], maxDeposit: VOTE_MAX_DEPOSIT });
+      log("judge", `case ${id}: reasoning stored (${sent.hash})`);
+    } catch (err) {
+      log("judge", `case ${id}: reasoning: ${errorText(err)}`);
+    }
+  }
 }
 
 /** The cases where this judge still owes a step, reveals first. */
@@ -124,4 +169,5 @@ export async function runJudge(mnemonic: string, available: Provider[], deadline
       log("judge", `case ${task.id}: ${errorText(err)}${err instanceof RateLimited ? "; will try again on a later run" : ""}`);
     }
   }
+  if (IS_V2 && provider && !limited && !outOfTime(deadline)) await explain(wallet, me, provider, deadline, log);
 }

@@ -1,3 +1,4 @@
+import { IS_V2 } from "../config";
 import { bool, int, list, str, struct, type Infer } from "./decode";
 
 export const PHASES = ["open", "commit", "reveal", "appeal", "final", "cancelled"] as const;
@@ -23,7 +24,7 @@ export const caseInfo = struct({
   drawDeadline: int,
 });
 
-export const taskInfo = struct({
+const taskFields = {
   id: int,
   kind: str,
   category: str,
@@ -33,7 +34,92 @@ export const taskInfo = struct({
   answerB: str,
   rubric: str,
   case: caseInfo,
+};
+
+/** What the v1 realm returns for a task. */
+const taskInfoV1 = struct(taskFields);
+
+/** The v2 realm adds the format, the images, who posted and approved it, and the AI judge's note. */
+const taskInfoV2 = struct({
+  ...taskFields,
+  format: str,
+  imageAURL: str,
+  imageASha: str,
+  imageBURL: str,
+  imageBSha: str,
+  requester: str,
+  approver: str,
+  reasoning: str,
+  reasonBy: str,
 });
+
+export type TaskInfo = Infer<typeof taskInfoV1> & {
+  /** "text", "chat" or "image"; v1 tasks are all text */
+  format: string;
+  imageAURL: string;
+  imageASha: string;
+  imageBURL: string;
+  imageBSha: string;
+  /** "" when the owner posted it */
+  requester: string;
+  approver: string;
+  reasoning: string;
+  reasonBy: string;
+};
+
+const NO_EXTRAS = {
+  format: "text",
+  imageAURL: "",
+  imageASha: "",
+  imageBURL: "",
+  imageBSha: "",
+  requester: "",
+  approver: "",
+  reasoning: "",
+  reasonBy: "",
+};
+
+export const taskInfoFor = (v2: boolean): ((v: unknown) => TaskInfo) =>
+  v2 ? taskInfoV2 : (v) => ({ ...NO_EXTRAS, ...taskInfoV1(v) });
+export const taskInfo = taskInfoFor(IS_V2);
+
+export const REQUEST_STATUSES = ["pending", "approved", "rejected", "cancelled", "reclaimed"] as const;
+export type RequestStatus = (typeof REQUEST_STATUSES)[number];
+
+export type RequestInfo = {
+  id: number;
+  status: string;
+  hidden: boolean;
+  reports: number;
+  reward: number;
+  deposit: number;
+  postedAt: number;
+  decidedAt: number;
+  /** who approved or rejected it */
+  decidedBy: string;
+  spam: boolean;
+  caseID: number;
+  /** its Case is empty until approved */
+  task: TaskInfo;
+};
+
+export const requestInfo = struct({
+  id: int,
+  status: str,
+  hidden: bool,
+  reports: int,
+  reward: int,
+  deposit: int,
+  postedAt: int,
+  decidedAt: int,
+  decidedBy: str,
+  spam: bool,
+  caseID: int,
+  task: taskInfoV2,
+}) satisfies (v: unknown) => RequestInfo;
+
+export const drawerInfo = struct({ address: str, anchor: str });
+export type DrawerInfo = Infer<typeof drawerInfo>;
 
 export const seatInfo = struct({
   juror: str,
@@ -124,7 +210,6 @@ export const juryConfig = struct({
 });
 
 export type CaseInfo = Infer<typeof caseInfo>;
-export type TaskInfo = Infer<typeof taskInfo>;
 export type SeatInfo = Infer<typeof seatInfo>;
 export type RoundInfo = Infer<typeof roundInfo>;
 export type Stats = Infer<typeof stats>;

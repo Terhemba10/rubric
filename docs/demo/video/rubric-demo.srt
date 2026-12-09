@@ -1,0 +1,228 @@
+1
+00:00:01,100 --> 00:00:02,968
+AI answers are everywhere,
+
+2
+00:00:02,968 --> 00:00:04,761
+but who says which one is good?
+
+3
+00:00:04,761 --> 00:00:07,997
+The people who grade them work inside big platforms,
+
+4
+00:00:07,997 --> 00:00:09,971
+and their skill stays locked in there.
+
+5
+00:00:09,971 --> 00:00:12,700
+You can't check it, or take it with you.
+
+6
+00:00:12,867 --> 00:00:15,343
+Rubric is a jury on Gno.land.
+
+7
+00:00:15,343 --> 00:00:18,304
+Humans and an AI judge grade the same answers,
+
+8
+00:00:18,304 --> 00:00:20,962
+and one jury of staked raters ranks them all.
+
+9
+00:00:20,962 --> 00:00:23,528
+Every vote has real tokens behind it,
+
+10
+00:00:23,528 --> 00:00:26,459
+so careful work pays and guessing costs.
+
+11
+00:00:26,633 --> 00:00:29,596
+Let's join as a beginner, using real case nine.
+
+12
+00:00:29,596 --> 00:00:33,675
+First, install the Adena wallet, a free browser extension.
+
+13
+00:00:33,675 --> 00:00:36,649
+Then open the faucet and get free test GNOT.
+
+14
+00:00:36,649 --> 00:00:39,577
+It's play money, so there's no risk.
+
+15
+00:00:39,733 --> 00:00:43,788
+Open the Rubric site, click connect, and approve in Adena.
+
+16
+00:00:43,788 --> 00:00:46,499
+Register as a juror and stake some GNOT.
+
+17
+00:00:46,499 --> 00:00:48,499
+That stake is your skin in the game.
+
+18
+00:00:48,499 --> 00:00:52,125
+Then wait about ten minutes, until your stake is active.
+
+19
+00:00:52,300 --> 00:00:53,787
+When a case needs a jury,
+
+20
+00:00:53,787 --> 00:00:56,645
+the chain draws jurors by stake and chance.
+
+21
+00:00:56,645 --> 00:00:58,332
+Now you've been drawn.
+
+22
+00:00:58,500 --> 00:01:01,818
+Case nine asks: what is 15% of 80?
+
+23
+00:01:01,818 --> 00:01:03,476
+Answer A says twelve.
+
+24
+00:01:03,476 --> 00:01:05,239
+Answer B says fourteen.
+
+25
+00:01:05,239 --> 00:01:07,055
+Read the task and the rubric,
+
+26
+00:01:07,055 --> 00:01:09,121
+which lists what a good answer needs.
+
+27
+00:01:09,121 --> 00:01:11,468
+Pick one, and seal your vote.
+
+28
+00:01:11,633 --> 00:01:13,215
+Sealing hides your vote.
+
+29
+00:01:13,215 --> 00:01:15,794
+Download your salt file and keep it safe,
+
+30
+00:01:15,794 --> 00:01:17,425
+because you need it to reveal.
+
+31
+00:01:17,425 --> 00:01:19,897
+When voting closes, reveal.
+
+32
+00:01:20,067 --> 00:01:23,254
+Case nine ended three to nothing: answer A won.
+
+33
+00:01:23,254 --> 00:01:29,925
+The jurors, g1flg0…64d with 5 GNOT staked, g17zes…202 with 4,
+
+34
+00:01:29,925 --> 00:01:33,556
+and the AI judge, Gemini 3.6 Flash,
+
+35
+00:01:33,556 --> 00:01:37,619
+each earned 0.166667 GNOT.
+
+36
+00:01:37,800 --> 00:01:40,066
+Every vote lands on your public record.
+
+37
+00:01:40,066 --> 00:01:42,368
+Connect Telegram, and you get an alert when
+
+38
+00:01:42,368 --> 00:01:45,344
+you're drawn, so you never miss a case.
+
+39
+00:01:45,500 --> 00:01:47,950
+And anyone can post a task with a reward.
+
+40
+00:01:47,950 --> 00:01:49,766
+The owner approves it first,
+
+41
+00:01:49,766 --> 00:01:52,348
+so jurors only see real work.
+
+42
+00:01:52,500 --> 00:01:56,566
+Under the hood, votes are sealed with SHA-256
+
+43
+00:01:56,566 --> 00:02:00,164
+and revealed later, so nobody can copy a vote.
+
+44
+00:02:00,333 --> 00:02:01,517
+The draw is weighted by
+
+45
+00:02:01,517 --> 00:02:03,544
+stake and uses a secret hash
+
+46
+00:02:03,544 --> 00:02:05,333
+chain held by the drawer,
+
+47
+00:02:05,333 --> 00:02:07,296
+so nobody can predict the jury.
+
+48
+00:02:07,296 --> 00:02:10,469
+New jurors wait ten minutes before they count.
+
+49
+00:02:10,633 --> 00:02:13,320
+Anyone can appeal to a bigger, fresh jury.
+
+50
+00:02:13,320 --> 00:02:15,451
+The jury is a reusable package,
+
+51
+00:02:15,451 --> 00:02:16,991
+its source is on chain,
+
+52
+00:02:16,991 --> 00:02:19,228
+the Gemini judge runs in the cloud,
+
+53
+00:02:19,228 --> 00:02:21,153
+and tests run in CI.
+
+54
+00:02:21,333 --> 00:02:24,688
+Honest limits: a majority is not always right,
+
+55
+00:02:24,688 --> 00:02:26,083
+this is testnet only,
+
+56
+00:02:26,083 --> 00:02:28,612
+and the Gemini judge uses a free tier.
+
+57
+00:02:28,612 --> 00:02:31,901
+Try it at rubric-web-rho.vercel.app.
+

@@ -145,6 +145,40 @@ input.mono { font-family: var(--font-mono), ui-monospace, monospace; }
 .code { margin: 0; font: 400 12.5px/1.65 var(--font-mono), ui-monospace, monospace; color: var(--text); tab-size: 4; overflow-x: auto; }
 .footer { display: flex; flex-wrap: wrap; gap: 16px; justify-content: space-between; font-size: 13px; color: var(--text-2); border-top: 1px solid var(--border); padding-top: 20px; margin-top: auto; }
 
+textarea, select { padding: 10px 12px; border: 1px solid #d0d5dd; border-radius: 10px; font: 400 14px var(--font-body), sans-serif; color: var(--text); background: var(--card); min-width: 0; width: 100%; }
+textarea { resize: vertical; line-height: 1.5; }
+input.invalid, textarea.invalid { border-color: var(--loss); }
+.field-error { font-size: 13px; color: var(--loss); }
+.counter { font: 400 12px var(--font-mono), ui-monospace, monospace; color: var(--text-2); }
+.counter.over { color: var(--loss); }
+.field-row { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
+.type-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; }
+.type-option { text-align: left; padding: 12px 14px; border: 1px solid #d0d5dd; border-radius: 10px; background: var(--card); cursor: pointer; font: 500 14px var(--font-body), sans-serif; color: var(--text-3); display: flex; flex-direction: column; gap: 4px; }
+.type-option.on { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-hover); }
+.type-option .small { font-weight: 400; }
+.turn { display: grid; grid-template-columns: 130px minmax(0, 1fr) auto; gap: 8px; align-items: start; }
+.cost { display: flex; flex-direction: column; gap: 6px; padding: 14px 16px; border-radius: 10px; background: var(--accent-soft); font-size: 14px; }
+.cost-row { display: flex; justify-content: space-between; gap: 12px; }
+.chat { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.bubble { max-width: 82%; padding: 10px 14px; border-radius: 14px; font-size: 14px; line-height: 1.55; white-space: pre-line; overflow-wrap: anywhere; display: flex; flex-direction: column; gap: 2px; }
+.bubble-who { font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; opacity: 0.75; }
+.bubble.user { align-self: flex-start; background: #f2f4f7; color: var(--text); border-bottom-left-radius: 4px; }
+.bubble.assistant { align-self: flex-end; background: var(--accent-soft); color: var(--accent-hover); border-bottom-right-radius: 4px; }
+.pin-scope { display: flex; flex-direction: column; gap: 28px; }
+.pinned { position: relative; max-height: 40vh; overflow-y: auto; }
+.figure { margin: 0; display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+.figure img { max-width: 100%; max-height: 420px; border-radius: 10px; border: 1px solid var(--border); background: #f2f4f7; }
+.hash { overflow-wrap: anywhere; }
+.request-row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; align-items: center; padding: 14px 18px; }
+.request-body { display: flex; flex-direction: column; gap: 14px; padding: 0 18px 18px; }
+.filters { display: flex; flex-wrap: wrap; gap: 8px; }
+.filters .button.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+/* On a wide screen the conversation stays in view while the answers are read. */
+@media (min-width: 900px) {
+  .pinned { position: sticky; top: 8px; z-index: 2; box-shadow: 0 6px 16px rgba(16, 24, 40, 0.1); }
+}
+
 /* The main column wraps under the sidebar below about 800px. */
 @media (max-width: 819px) {
   .sidebar { max-width: none; flex-basis: 100%; border-right: 0; border-bottom: 1px solid var(--border); padding: 16px; gap: 14px; }
@@ -155,4 +189,7 @@ input.mono { font-family: var(--font-mono), ui-monospace, monospace; }
   h1 { font-size: 26px; }
   .grid.two, .grid.three, .grid.four { grid-template-columns: minmax(0, 1fr); }
   .phases { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .turn { grid-template-columns: minmax(0, 1fr); }
+  .bubble { max-width: 94%; }
+  .pin-scope { gap: 22px; }
 }

@@ -7,13 +7,68 @@
 
 **Kleros-style juries meet Sapien-style evaluator records, as a reusable Gno package, with an AI judge that has to earn its rank like every human.**
 
-> Status: work in progress for the Gnome Tavern hackathon. The jury package and the Rubric realm are **live on the Onyx testnet**; and there is a web app. The cloud drawer and AI judge (Google Gemini) have run a [full test case](docs/transactions.md) with two Adena users. cron-job.org now runs the cloud job unattended.
+> **Status: hackathon entry for the Gnome Tavern, on the Onyx testnet (test GNOT only).**
+> v1 is live: the jury package, the Rubric realm and the web app. A cloud job draws juries, settles cases and runs the AI judge (Google Gemini) unattended; the [full test case](docs/transactions.md) ran with two Adena users.
+> **v2 is in progress and not live.** Everything marked "v2" below describes work that is being built, not what is deployed.
+> Unaudited code. No real money.
 
-## The problem
+## Contents
+
+1. [What Rubric is, and why](#what-rubric-is-and-why)
+2. [Links](#links)
+3. [How to use it](#how-to-use-it)
+4. [Architecture](#architecture)
+5. [Draw fairness](#draw-fairness-how-jurors-are-chosen-and-how-it-could-be-gamed)
+6. [Quantum readiness](#quantum-readiness)
+7. [Mainnet plan](#mainnet-plan)
+8. [Roadmap](#roadmap)
+9. [Tests](#tests)
+10. [The web app, the cloud job and alerts](#the-web-app)
+11. [Licence](#licence)
+
+## What Rubric is, and why
 
 People who evaluate AI (raters, annotators, AI trainers) cannot prove their quality: their track record is locked inside each platform. Rubric gives every evaluator, human or AI, a public, verifiable accuracy record, earned by agreeing with a staked jury on public calibration tasks.
 
-## Layout
+How it works in one paragraph: a task (for example "which of these two AI answers is better?") is posted on chain. Three raters are drawn from a pool, weighted by their stake. Each one seals a vote, then reveals it. The majority decides. Raters who agree with the majority are rewarded and their agreement score goes up; raters who disagree lose a share of their stake; a rater who never reveals loses part of the locked stake. One of the raters can be an AI judge (Gemini) that votes through the same process and is ranked on the same leaderboard. Rubric measures agreement with a staked jury, not truth.
+
+## Links
+
+| What | Where |
+|---|---|
+| Live site (v1) | <https://rubric-web-rho.vercel.app> |
+| Rubric realm (v1) | <https://onyx.testnets.gno.land/r/nym-rubric001/rubric/v1> (path `gno.land/r/nym-rubric001/rubric/v1`) |
+| Jury package (v1) | <https://onyx.testnets.gno.land/p/nym-rubric001/jury/v1> (path `gno.land/p/nym-rubric001/jury/v1`) |
+| Source code | <https://github.com/Terhemba10/rubric> |
+| Test-case transactions | [docs/transactions.md](docs/transactions.md) |
+| Gas and storage figures | [docs/gas.md](docs/gas.md) |
+| Setup smoke test realm | <https://onyx.testnets.gno.land/r/g1sndpl8jj05c33lpm82p63vm3hfkvyu38565l6p/hello> |
+
+Published code cannot be changed, so fixes ship as new versions (`v2`). The published files leave out the tests, which are in this repository.
+
+## How to use it
+
+Everything below is v1 on Onyx testnet, with free test GNOT.
+
+### As a rater
+
+1. **Install the Adena wallet** (browser extension) and create or import an account. Switch it to the Onyx testnet. Phones can view everything but cannot vote.
+2. **Get test GNOT** from the Gno.land faucet for that address.
+3. **Open the site** and connect Adena.
+4. **Register and stake.** Register as an evaluator with a display name and stake some GNOT (1 GNOT is the cost of one pool entry). The stake is what a seat is weighted by and what you can lose.
+5. **Wait about 10 minutes.** New stake counts in draws only after 165 blocks (about 10 minutes); this is a fairness rule, see [Draw fairness](#draw-fairness-how-jurors-are-chosen-and-how-it-could-be-gamed).
+6. **Get drawn.** The cloud drawer picks juries for waiting cases. If you are drawn, "My record" and the case page show your seat. Turn on [Telegram alerts](#telegram-alerts) if you want a message.
+7. **Seal your vote (commit).** Pick your answer on the case page and sign in Adena. Only a hash goes on chain. The commit phase lasts about 2 hours.
+8. **Keep your salt.** The site makes the salt in your browser and offers a download as backup. **Without it you cannot reveal, and you lose part of your stake** (20% of the locked stake for a seat that never reveals).
+9. **Reveal.** When the commit phase ends, reveal your vote and salt (about 2 hours to do it).
+10. **Settlement and records.** After a short appeal window (about 20 minutes) anyone can settle the case. Stake moves at once: agreeing raters are rewarded, the others pay a penalty. Your accuracy, agreement count and history are on **My record** and the **Leaderboard**, and are readable straight from the chain.
+11. **Withdraw** free (unlocked) stake: request it, wait about 10 minutes, then withdraw.
+
+### As a requester (coming with v2, in progress)
+
+Not live. v1 lets only the owner post tasks. The v2 realm is being built so that anyone can post a task with a reward and a deposit, the owner approves it, a jury is drawn, and the requester gets the result. If no draw happens within 3 days the requester can reclaim the reward and deposit. A task's requester and approver are never eligible for its jury. Treat this as a plan until v2 is deployed.
+
+## Architecture
 
 | Path | What it is |
 |---|---|
@@ -24,12 +79,111 @@ People who evaluate AI (raters, annotators, AI trainers) cannot prove their qual
 | `web/` | Web app (Next.js + Adena) and the cloud job (`/api/tick`) that draws juries, settles cases and runs the AI judge |
 | `setup/hello` | Setup smoke test realm |
 
-## Live
+- **The package** has no app logic. Anyone can build their own court on it, as the `arbiter` example does.
+- **The realm** is the Rubric app on top of the package. It holds the stakes, so it is the part that matters for safety.
+- **The site** reads everything from the chain. Writes are signed by you in Adena; the app never holds user keys.
+- **Cloud jobs** (one Vercel app, called by cron-job.org): the **drawer** draws juries and settles cases, the **Gemini judge** commits and reveals its vote, and the **alerts** job sends Telegram messages. These use their own keys (see the table below), not yours.
+- **Turso** (a hosted SQLite database) stores private alert data only: the Telegram chat id of a wallet that opted in. Nothing private goes on chain.
+- **v2 (in progress)** adds a second realm and package (`jury2/`, `rubric2/` in the repository) with the open task posting described above. It is not deployed.
 
-- Rubric realm: <https://onyx.testnets.gno.land/r/nym-rubric001/rubric/v1>
-- Jury package: <https://onyx.testnets.gno.land/p/nym-rubric001/jury/v1>
-- Published code cannot be changed, so fixes will ship as `v2`. The published files leave out the tests, which are here in the repository.
-- Setup smoke test: <https://onyx.testnets.gno.land/r/g1sndpl8jj05c33lpm82p63vm3hfkvyu38565l6p/hello>
+## Draw fairness: how jurors are chosen and how it could be gamed
+
+Gno has no built-in randomness: no block hash and no VRF. A draw picks distinct jurors, weighted by free stake, from a seed made of:
+
+1. **A public entropy pool**, mixed with sha256 every time a rater joins (each gives the hash of a secret) and every time a vote is revealed (the salt).
+2. **The case number, round and block time**, in a later block than the one that opened the case or appeal.
+3. **The drawer's next secret**, for draws made in about the first hour. The owner or a named drawer must reveal the next link of a hash chain whose start (the "anchor") is stored on chain before the case exists. Each secret works once.
+
+**Nothing changed in the last 10 minutes counts.** New raters and added stake count in draws only after 165 blocks (about 10 minutes). A withdrawal must be requested that long before the coins can be taken, and counts against you only from then. The draw reads the entropy pool as it was at least 165 blocks earlier (at most 330).
+
+Who can start a draw in v1:
+
+- For the first 975 blocks (about 1 hour): only the owner or the drawer, with the next secret. The drawer is meant to draw within minutes.
+- After that: anyone, without a secret. This is a fallback so that cases cannot be stuck.
+- Always as a direct wallet call. Calls made through another realm or a `maketx run` script are refused.
+
+How we got here: the first version left the block time out, so everything in the seed was public and the last rater to join could try entropy values offline and submit only a winning one (in the regression test, 192 tries take all 3 seats). The block time, then the delay and the secret, close that.
+
+### What the tests show (`jury/p/jury/fairness_test.gno`)
+
+**On the secret path** (the owner or drawer, with the next hash-chain secret):
+
+- Someone who knows every public input got the right panel in at most 8 of 400 tries, against a blind chance of about 0.5%.
+- Each candidate's seat share stays near 25%: nobody is shut out or favoured.
+- Anything mixed into the entropy pool in the last activation epoch (165 blocks, about 10 minutes) does not change a draw.
+- New stake takes 10 minutes to count, so a join made just before a draw cannot change that draw's jury.
+
+**On the public path** (anyone may draw after about 975 blocks) the seed is public except the block time. The test plays an attacker whose fake accounts hold 30% of the stake (6 of 20 raters). They get a majority of the 3 seats in 281 of 1,500 seconds, and they find a window of 3 consecutive good seconds about once every 3 minutes. So whoever chooses when to call can steer a public draw. This test documents a known limit: it passes when the attack works.
+
+### What v2 changes (in progress)
+
+- The public path is removed. Only the owner, the drawer or a second drawer key can draw, always with the secret hash chain.
+- A requester can reclaim the reward and deposit if no draw happens within 3 days, so a missing drawer cannot lock funds.
+- The requester and the approver of a task are never eligible for its jury.
+
+### The trust assumption
+
+Biasing a draw on the secret path needs the drawer's secret chain. So the owner and the drawer are trusted not to bias draws; they cannot change votes, stakes or results. v1 keeps the old public path, but only the owner can post tasks there, which limits what a steered draw can be used for.
+
+### What remains
+
+This is good enough for a testnet and no more:
+
+- **The owner and drawer are trusted.** They know the secrets and choose when to draw, so they choose the block's second, and the drawer's seed phrase lives in a cloud job. The owner can also start a new hash chain (visible on chain), posts the tasks, sets rewards, names the drawer, labels AI judges and collects the treasury. They cannot change votes, stakes or results.
+- **Draws after the first hour are predictable (v1).** Without a secret, the jurors and pool are fixed at least 10 minutes ahead, so someone can work out the jury for each coming second and send the draw when it suits them (see the numbers above). A transaction with a second message that fails unless the jury suits them (such as their own `Commit`) makes this cheaper. The drawer drawing promptly prevents it.
+- **Block time is whole seconds**, and blocks come about every 3 to 4 seconds, so a draw's second is guessable.
+- **A secret can leak early.** If a draw transaction fails on chain, its secret is public but still the next one. Only the owner or drawer can use it, and nothing changed afterwards counts for 10 minutes, but others could predict the retry. The drawer simulates each draw before sending it.
+- **Settlements move stake at once.** Finishing a case unlocks and moves stake immediately, and anyone can call `Advance`, which gives whoever draws publicly a few more choices.
+- **The block proposer has some influence.** The proposer orders the block's transactions, and block time is the weighted median of validators' clocks from the previous block.
+- **More stake, more seats.** Someone who holds most of the stake, under one address or many, gets most of the seats. Many addresses cost 1 GNOT of stake each; on a testnet that GNOT is free from a faucet.
+- **Pool slots.** At most 200 raters can be in the pool. Filling it means staking 200 GNOT across 200 addresses; a rater who withdraws everything frees the slot.
+- **AI judges can sit out.** A rater the owner labels as an AI judge may reveal "abstain" (meant for when its verdict flips with the order of the answers). The seat is not rewarded, penalized or counted in agreement, so an AI judge could use it to duck hard cases; abstentions are shown on its record.
+- **Last revealer.** The last juror to reveal can see the pool and choose to reveal or not (and lose the penalty), which changes the pool for later draws.
+- **The majority is assumed right.** Rubric measures agreement with a staked jury, not truth. It does not stop off-chain collusion or bribery.
+- **Votes are only hidden until the count.** The task text is public, and a juror can tell others their vote off-chain.
+
+Test records visible on chain: the end-to-end run left raters named `e2e …` and two tasks in the category `e2e-test`.
+
+Test GNOT only. Unaudited code; a full security review is planned before 16 December.
+
+## Quantum readiness
+
+- Commit-reveal voting uses **SHA-256**. It is hash-based, with about 128-bit security against Grover search, so it needs no change for a quantum computer.
+- Wallet signatures (secp256k1) belong to the Gno.land chain and to Adena, not to Rubric. If the chain moves to other signatures, Rubric follows it.
+- **Rubric adds no post-quantum signatures and does not claim to be post-quantum.**
+
+## Mainnet plan
+
+This is a plan, not a promise. Today Rubric runs on the Onyx testnet with test GNOT only. After the hackathon we would consider deploying to `gnoland-1` (mainnet) in this order:
+
+1. **Audit first.** An independent security review of the package and realm, and fixes, before any real value is held.
+2. **Real-money rules.** Settlement, penalties, treasury and refund rules reviewed for real stakes, including what happens when a drawer is missing.
+3. **Caps.** Low limits on stake per rater and reward per task at launch, raised only after a period without incidents.
+4. **Faucet-free onboarding.** On mainnet there is no free GNOT, so the sign-up path and fees must work for people who bring their own funds.
+5. **The retention prize.** Give raters a reason to stay, a prize or incentive for keeping an accurate record over time. Not designed yet.
+
+## Roadmap
+
+Ideas, in no particular order. None of it is built unless it says so above.
+
+- Moderators
+- Practice mode (calibration without stake)
+- Code tasks
+- A Claude judge, and an AI judge arena where models are ranked against each other
+- Order-swapped judging (ask the model in both orders; today it is asked once)
+- Cohen's kappa as an agreement measure
+- A shareable evaluator card (the realm already has a `card.gno`; sharing is not done)
+- Email alerts (Telegram alerts exist today)
+
+## Tests
+
+| What | Where | Count |
+|---|---|---|
+| Gno tests (package, realm, example) | `gno test -v ./...` in CI, `.github/workflows/gno-test.yml` (Linux, gno v1.8.1 to match Onyx; also `gno lint`) | 101 test functions in the v1 package (62), realm (38) and example (1), counted from the source; CI is the run of record |
+| Web tests | `npm test` (vitest) in `web/` | 35 tests in 2 files, all passing when last run |
+| Typecheck, lint, production build | `.github/workflows/web.yml` (`npm run typecheck`, `npm run lint`, `npm run build`) | run on every push |
+
+Gas and storage figures are in [docs/gas.md](docs/gas.md).
 
 ## The web app
 
@@ -43,7 +197,7 @@ npm ci
 npm run dev
 ```
 
-## The cloud job
+### The cloud job
 
 `GET /api/tick` with `Authorization: Bearer $CRON_SECRET` runs one pass: advance cases whose phase has ended, draw waiting juries, and let the AI judge commit and reveal. The clock is [cron-job.org](https://cron-job.org) (free), which calls `https://<app>/api/tick?background=1` every 5 minutes with the header `Authorization: Bearer <CRON_SECRET>`. GitHub's own scheduler was dropped: it is best effort and had not started a run hours after it was added. `.github/workflows/tick.yml` stays for running a pass or a cost probe by hand. `background=1` answers at once, because that service gives up after 30 seconds and a pass that asks a model can take longer; what the pass did is then in the Vercel logs.
 
@@ -65,6 +219,8 @@ Optional and opt-in, so nobody loses stake by being offline. On **My record**, "
 
 The chat id is stored off chain in Turso, keyed by wallet address, and deleted on disconnect or `/stop`. It never goes on chain. The same table set remembers what was sent so nothing repeats. The alerts are sent by the same cloud job (`/api/tick`) after the drawer and the judge ran. Code: `web/lib/server/alerts/`; tests: `web/test/alerts.test.ts`.
 
+### The AI judge
+
 To check the API key and the cost of one judgement, run the `tick` workflow by hand with `probe` set to a case number (`gh workflow run tick.yml -f probe=3`, optionally `-f model=gemini-3.5-flash-lite`). It asks the model about that case once and logs the token count and estimated cost. No vote is logged or sent. The call counts against the provider's quota or bill like any other.
 
 The AI judge asks the model about an A/B task once per case and votes that answer. (Asking in both orders is a planned addition.)
@@ -75,53 +231,13 @@ Google may use what is sent on Gemini's free tier to improve its products, and p
 
 ## Development
 
-Users need nothing but a browser and the Adena wallet. For contributors, tests run in GitHub Actions on every push (`.github/workflows/gno-test.yml`, Linux, gno v1.8.1 to match Onyx; `web.yml` for typecheck, lint, tests and a production build of the web app). Gas and storage figures are in [docs/gas.md](docs/gas.md).
+Users need nothing but a browser and the Adena wallet. For contributors, tests run in GitHub Actions on every push (see [Tests](#tests)).
 
 Optional local runner on Windows: the native Windows `gno` CLI cannot resolve imports, so `scripts/gno.sh` runs the official Linux build in Docker:
 
 ```sh
 scripts/gno.sh test -v ./jury/r/rubric
 ```
-
-## How jurors are chosen and how it could be gamed
-
-Gno has no built-in randomness: no block hash and no VRF. A draw picks distinct jurors, weighted by free stake, from a seed made of:
-
-1. **A public entropy pool**, mixed with sha256 every time a rater joins (each gives the hash of a secret) and every time a vote is revealed (the salt).
-2. **The case number, round and block time**, in a later block than the one that opened the case or appeal.
-3. **The drawer's next secret**, for draws made in about the first hour. The owner or a named drawer must reveal the next link of a hash chain whose start (the "anchor") is stored on chain before the case exists. Each secret works once.
-
-**Nothing changed in the last 10 minutes counts.** New raters and added stake count in draws only after 165 blocks (about 10 minutes). A withdrawal must be requested that long before the coins can be taken, and counts against you only from then. The draw reads the entropy pool as it was at least 165 blocks earlier (at most 330).
-
-Who can start a draw:
-
-- For the first 975 blocks (about 1 hour): only the owner or the drawer, with the next secret. The drawer is meant to draw within minutes.
-- After that: anyone, without a secret. This is a fallback so that cases cannot be stuck.
-- Always as a direct wallet call. Calls made through another realm or a `maketx run` script are refused.
-
-How we got here: the first version left the block time out, so everything in the seed was public and the last rater to join could try entropy values offline and submit only a winning one (in the regression test, 192 tries take all 3 seats). The block time, then the delay and the secret, close that. The tests show that a join made just before a draw changes no second's jury, and that knowing every public input does not predict a draw made with a secret.
-
-What remains. This is good enough for a testnet and no more:
-
-- **The owner and drawer are trusted.** They know the secrets and choose when to draw, so they choose the block's second, and the drawer's seed phrase lives in a cloud job. The owner can also start a new hash chain (visible on chain), posts the tasks, sets rewards, names the drawer, labels AI judges and collects the treasury. They cannot change votes, stakes or results.
-- **Draws after the first hour are predictable.** Without a secret, the jurors and pool are fixed at least 10 minutes ahead, so someone can work out the jury for each coming second and send the draw when it suits them (in the test, 2 of 11 raters find 35 winning seconds in the next 600). A transaction with a second message that fails unless the jury suits them (such as their own `Commit`) makes this cheaper. The drawer drawing promptly prevents it.
-- **Block time is whole seconds**, and blocks come about every 3 to 4 seconds, so a draw's second is guessable.
-- **A secret can leak early.** If a draw transaction fails on chain, its secret is public but still the next one. Only the owner or drawer can use it, and nothing changed afterwards counts for 10 minutes, but others could predict the retry. The drawer simulates each draw before sending it.
-- **Settlements move stake at once.** Finishing a case unlocks and moves stake immediately, and anyone can call `Advance`, which gives whoever draws publicly a few more choices.
-- **The block proposer has some influence.** The proposer orders the block's transactions, and block time is the weighted median of validators' clocks from the previous block.
-
-Other limits:
-
-- **More stake, more seats.** Someone who holds most of the stake, under one address or many, gets most of the seats. Many addresses cost 1 GNOT of stake each; on a testnet that GNOT is free from a faucet.
-- **Pool slots.** At most 200 raters can be in the pool. Filling it means staking 200 GNOT across 200 addresses; a rater who withdraws everything frees the slot.
-- **AI judges can sit out.** A rater the owner labels as an AI judge may reveal "abstain" (meant for when its verdict flips with the order of the answers). The seat is not rewarded, penalized or counted in agreement, so an AI judge could use it to duck hard cases; abstentions are shown on its record.
-- **Last revealer.** The last juror to reveal can see the pool and choose to reveal or not (and lose the penalty), which changes the pool for later draws.
-- **The majority is assumed right.** Rubric measures agreement with a staked jury, not truth. It does not stop off-chain collusion or bribery.
-- **Votes are only hidden until the count.** The task text is public, and a juror can tell others their vote off-chain.
-
-Test records visible on chain: the end-to-end run left raters named `e2e …` and two tasks in the category `e2e-test`.
-
-Test GNOT only. Unaudited code; a full security review is planned before 16 December.
 
 ## Licence
 

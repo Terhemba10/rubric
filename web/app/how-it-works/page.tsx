@@ -2,7 +2,7 @@
 
 import { Steps } from "@/components/steps";
 import { Footer, PageHeader } from "@/components/ui";
-import { REALM_URL, REPO_URL } from "@/lib/config";
+import { IS_V2, REALM_URL, REPO_URL } from "@/lib/config";
 
 const RULES = [
   ["Joining", "Stake at least 1 GNOT. Up to 200 raters can be in the pool. New stake counts in draws after about 10 minutes."],
@@ -31,13 +31,32 @@ const CANNOT = [
   "The testnet can be reset, and the code has not been audited.",
 ];
 
-const DRAW = [
+const CANNOT_OWNER_V2 =
+  "Anyone can post a task, but the owner and moderators decide which ones go live, name the drawers, label AI judges and collect pots with no majority and spam fees. They cannot change votes, stakes or results.";
+
+const DRAW_V1 = [
   ["A public pool", "A value mixed with every new rater's secret hash and every revealed vote. A draw reads it as it was at least 10 minutes earlier."],
   ["The case and the moment", "The case number, round and block time, in a later block than the one that opened the case."],
   ["The drawer's secret", "In about the first hour only the owner or the drawer can draw, by revealing the next link of a hash chain that was fixed on chain before the case existed."],
 ];
 
-const GAMED = [
+const DRAW_V2 = [
+  DRAW_V1[0],
+  DRAW_V1[1],
+  ["The drawer's secret", "Only a registered drawer can draw, by revealing the next link of its own hash chain, fixed on chain before the case existed. There is no public draw."],
+];
+
+const GAMED_V2 = [
+  "Gno.land has no random number source, so this is weak randomness. It is good enough for a testnet and no more.",
+  "The drawer knows its secrets and chooses when to draw, so it has to be trusted. If it does not draw within about 3 days of approval, the person who posted the task can take back the reward and the deposit.",
+  "A requester can not predict the jury: the secret was fixed before the task existed, and the requester and approver are never drawn onto it.",
+  "Block time is whole seconds, and the block proposer has some influence.",
+  "If a draw transaction fails on chain, its secret is public before it is used.",
+  "The last juror to reveal can choose not to, at the cost of the penalty, which changes the pool for later draws.",
+  "Finishing a case moves stake at once, and anyone can trigger it.",
+];
+
+const GAMED_V1 = [
   "Gno.land has no random number source, so this is weak randomness. It is good enough for a testnet and no more.",
   "The owner and drawer know the secrets and choose when to draw, so they have to be trusted.",
   "If nobody draws within about an hour, anyone may, without a secret. Such a draw can be predicted, and someone can send it at a second whose jury suits them.",
@@ -85,7 +104,7 @@ export default function HowItWorks() {
           </div>
           <div className="card panel">
             <span className="label loss-text">It does not protect</span>
-            <List items={CANNOT} />
+            <List items={IS_V2 ? CANNOT.map((c) => (c.startsWith("The realm owner posts") ? CANNOT_OWNER_V2 : c)) : CANNOT} />
           </div>
         </div>
       </section>
@@ -93,7 +112,7 @@ export default function HowItWorks() {
         <h2 id="draws">How jurors are chosen and how it could be gamed</h2>
         <span className="muted">A draw picks different jurors at random, weighted by free stake, from three ingredients.</span>
         <div className="grid three">
-          {DRAW.map(([title, body]) => (
+          {(IS_V2 ? DRAW_V2 : DRAW_V1).map(([title, body]) => (
             <div key={title} className="card step">
               <span className="step-title">{title}</span>
               <span className="small muted">{body}</span>
@@ -102,7 +121,7 @@ export default function HowItWorks() {
         </div>
         <div className="card panel">
           <span className="label">What remains</span>
-          <List items={GAMED} />
+          <List items={IS_V2 ? GAMED_V2 : GAMED_V1} />
           <span className="small">
             The full account, with the tests behind it, is in the{" "}
             <a href={`${REPO_URL}#how-jurors-are-chosen-and-how-it-could-be-gamed`} target="_blank" rel="noreferrer">
