@@ -51,3 +51,26 @@ and page above fits with 200 raters (the most expensive page, leaderboard page
 Block time inside a contract on Onyx is in whole seconds, nanoseconds always 0
 (probe: `gno.land/r/g1sndpl8jj05c33lpm82p63vm3hfkvyu38565l6p/timeprobe`).
 Over 200 blocks the average block took 3.65 s.
+
+## v2, local pool of 200 (2026-12-09)
+
+A gnoland v1.8.1 node with a bench copy of the v2 package and realm (200 dummy raters at the pool cap, the
+first case with 8 addresses excluded, drawn with the drawer's hash-chain secret). Compare with the v1 rows above.
+
+| Call | Gas (v2) | v1 |
+|---|---|---|
+| ExcludeMany, 8 addresses (bench helper; real posts exclude 2) | 9.8 M | n/a |
+| Draw, 3 seats, 8 excluded | 120.6 M | 119.9 M |
+| Draw, 7 seats (appeal) | 128.7 M | 128.6 M |
+| Draw, 15 seats (appeal) | 143.9 M | 144.5 M |
+| Appeal (bench, no fee) | 111.5 to 112.4 M | 111 to 112 M |
+| Advance, tally 3 / 7 seats | 10.1 / 10.7 M | |
+| Advance, settle a 25-seat case | 157.6 M | |
+| Render home / leaderboard (200 raters) | 26.8 / 79.6 M | |
+| Post (anyone, 1.5 GNOT sent) | 10.2 M, 5,252 bytes | n/a |
+| Approve (2 excluded) | 13.7 M, 8,315 bytes | n/a |
+| Draw of a posted case, 3 seats | 123.4 M | |
+
+The exclusion list costs under 1 M gas per draw. Every call fits in the same gas the v1 calls needed.
+On Onyx (pool of 12) the v2 throwaway measured: Post about 10.2 to 13 M gas and 0.52 to 0.63 GNOT storage,
+Approve 14 to 16 M and 0.63 to 1.02 GNOT, Draw 23.3 to 28.7 M and about 0.60 to 1.1 GNOT, SetReasoning 10.3 M.
