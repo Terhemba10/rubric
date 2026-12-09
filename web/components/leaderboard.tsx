@@ -40,7 +40,7 @@ export function LeaderboardTable({ raters, offset = 0 }: { raters: RaterInfo[]; 
                 <td>
                   <Link href={`/evaluator/${r.address}`} className="who">
                     <span className="who-name">{displayName(r)}</span>
-                    <span className="mono small muted">{shortAddress(r.address)}</span>
+                    {r.name && <span className="mono small muted">{shortAddress(r.address)}</span>}
                   </Link>
                 </td>
                 <td>

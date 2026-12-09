@@ -1,0 +1,34 @@
+// The website's side of Telegram alerts (see lib/server/alerts/account.ts).
+import { answer, ask } from "@/lib/server/alerts/account";
+import { openStore } from "@/lib/server/alerts/store";
+import { telegram } from "@/lib/server/alerts/telegram";
+import { errorText } from "@/lib/server/job";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
+const reply = (status: number, body: object) => Response.json(body, { status, headers: { "cache-control": "no-store" } });
+
+export async function POST(request: Request) {
+  const token = process.env.TELEGRAM_BOT_TOKEN?.trim();
+  const opened = openStore();
+  if (!token || !opened) return reply(503, { error: "Alerts are not set up on this server." });
+  const text = await request.text();
+  if (text.length > 4000) return reply(413, { error: "Request too large." });
+  let json: unknown = null;
+  try {
+    json = JSON.parse(text);
+  } catch {
+    // refused below
+  }
+  const asked = ask.safeParse(json);
+  if (!asked.success) return reply(400, { error: "Not a request this page understands." });
+  try {
+    if (asked.data.action === "connect") await telegram(token).setWebhook();
+    const result = await answer(asked.data, token, await opened, Date.now());
+    return reply(result.status, result.body);
+  } catch (err) {
+    console.log(`[alerts] ${asked.data.action}: ${errorText(err)}`);
+    return reply(502, { error: "Alerts are not reachable right now. Try again in a minute." });
+  }
+}

@@ -511,7 +511,7 @@ function Jury({ data }: { data: Data }) {
           const [tone, text] = round.tallied
             ? s.revealed
               ? (["accent", voteLabel(task.kind, s.vote)] as const)
-              : (["loss", "No reveal"] as const)
+              : (["loss", s.committed ? "No reveal" : "No vote"] as const)
             : s.revealed
               ? (["success", "Revealed"] as const)
               : s.committed

@@ -6,7 +6,7 @@ import { Footer, Loadable, PageHeader, Pill } from "@/components/ui";
 import { useWallet } from "@/components/wallet";
 import { getRater, isAddress } from "@/lib/chain/reads";
 import { useQuery } from "@/lib/client/useQuery";
-import { displayName, gnot, shortAddress } from "@/lib/format";
+import { gnot, shortAddress } from "@/lib/format";
 import { TEST_ACCOUNTS } from "@/lib/test-accounts";
 
 export default function Evaluator({ params }: { params: Promise<{ address: string }> }) {
@@ -17,7 +17,7 @@ export default function Evaluator({ params }: { params: Promise<{ address: strin
   return (
     <>
       <PageHeader
-        title={r ? displayName(r) : "Evaluator"}
+        title={r?.name || "Evaluator"}
         eyebrow={<span className="mono small muted">{isAddress(address) ? address : shortAddress(address)}</span>}
         intro={
           r ? (

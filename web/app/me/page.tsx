@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { Record } from "@/components/record";
+import { TelegramAlerts } from "@/components/telegram-alerts";
 import { Footer, Loadable, PageHeader, WalletButton } from "@/components/ui";
 import { useWallet } from "@/components/wallet";
 import { getBalance, getConfig, getHeight, getRater } from "@/lib/chain/reads";
@@ -43,6 +44,7 @@ export default function MyRecord() {
             data === null ? null : data.rater ? (
               <>
                 <Stake rater={data.rater} balance={data.balance} config={data.config} height={data.height} />
+                <TelegramAlerts key={address} address={address} />
                 <Record rater={data.rater} />
               </>
             ) : (

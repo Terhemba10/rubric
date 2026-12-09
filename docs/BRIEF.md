@@ -114,3 +114,27 @@ Raters must not lose stake because they were offline. Opt-in alerts by Telegram 
 - Sending: from the existing cloud tick job (it already sees draws/phases). No duplicate alerts (remember what was sent).
 - Secrets: TELEGRAM_BOT_TOKEN in Vercel (owner creates the bot with @BotFather and pastes the token himself). Email provider key + a verified domain later; without a domain, ship Telegram only and say so.
 - The booster-5 Telegram item is replaced by this section.
+
+## UPDATE: REAL-PRODUCT TASKS + STUCK CASES (owner decision 2026-12-09) - after Telegram alerts, before the code review
+Stuck cases:
+- Cases that cannot start (fewer than 3 eligible raters, or held for real testers) must NOT show as "Waiting for jury" forever. Show them in a separate "Upcoming - needs 3 raters" section (or hide until eligible), with a short plain explanation.
+- Calibration tasks 6 and 7 were drawn and settled while the owner was away (owner accounts did not reveal). Re-post them as fresh cases for real testers. For the demo, use clean accounts or explain the 25% clearly.
+New task types (web app renders them; realm stores compact text + hashes only):
+1. CHAT tasks: a multi-turn conversation (user/assistant bubbles), A/B "which assistant handled it better" or 1-5 score with a rubric (helpfulness, safety, instruction following).
+2. IMAGE tasks: image + two captions (A/B), or two images for one prompt (A/B). Images stored OFF-CHAIN (e.g. Vercel Blob or the repo's public folder); the realm stores each image's sha256 so anyone can verify it. The web app checks the hash before showing and warns if it doesn't match. Only free-licence images (credited) or images made by a model other than Gemini. The Gemini judge receives the image (multimodal) and stays on the free tier.
+3. CODE tasks: two code answers, "which fixes the bug", with syntax highlighting.
+4. Side-by-side A/B view with the prompt pinned and differences highlighted.
+5. AI judge reasoning: after the count, show the AI judge's short explanation (stored off-chain or as a short hash-linked note); never before the count.
+6. Practice mode: unstaked practice tasks with instant feedback and the expected answer, for onboarding. Clearly separate from real staked cases; practice never affects records.
+Content: owner reviews every task before it goes live. Never client data. Never Gemini-written tasks or answers.
+
+## UPDATE: ANYONE CAN POST A TASK (owner decision 2026-12-09) - after Telegram alerts + stuck-cases fix, before new task types
+Goal: a two-sided product. Requesters post tasks and fund the jury reward; raters earn by judging.
+- "Post a task" page (Adena connected): choose a type from the task-type list (A/B text, 1-5 score, chat conversation, image, code), fill prompt/answers/rubric/category.
+- Requester pays the jury reward up front (min ~1 GNOT) + a small refundable deposit, held in escrow on chain.
+- Pending review queue: the OWNER approves or rejects before any jury sees it. Approve -> becomes a normal case. Reject -> reward refunded; deposit refunded unless clearly spam (small fee kept). Show status to the requester.
+- Draw fairness: posting was owner-only because a creator could predict the panel. The drawer hash-chain secret + activation delay should now prevent that: PROVE it with a test (a requester grinding task content/ids cannot predict or bias the panel) before opening posting.
+- Content safety: length limits, images off-chain with sha256 on chain, a "Report this task" button, no personal data, no illegal/harmful content; owner can remove reported pending tasks.
+- Requester view: their tasks, status, verdict, vote tally, the AI judge's reasoning (after the count only).
+- Contract: rubric/v1 is owner-only and immutable. Choose between a v2 realm or a small separate "requests" realm that escrows submissions and lets owner approval create the case. Explain the trade-off to the owner BEFORE deploying anything.
+- Tests: spam/fee paths, refunds, approval/rejection, escrow solvency, no double-spend, only owner approves.

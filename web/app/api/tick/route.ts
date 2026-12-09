@@ -3,7 +3,10 @@
 // strangers cannot spend the drawer's gas or the judge's model quota.
 import { timingSafeEqual } from "node:crypto";
 import { after } from "next/server";
-import { getTask } from "@/lib/chain/reads";
+import { getHeight, getRater, getRound, getTask } from "@/lib/chain/reads";
+import { runAlerts } from "@/lib/server/alerts/send";
+import { openStore } from "@/lib/server/alerts/store";
+import { telegram } from "@/lib/server/alerts/telegram";
 import { runDrawer } from "@/lib/server/drawer";
 import { errorText, type Log, seedShapeProblem } from "@/lib/server/job";
 import { runJudge } from "@/lib/server/judge";
@@ -32,6 +35,15 @@ export async function GET(request: Request) {
     return Response.json({ started: new Date().toISOString() }, { status: 202 });
   }
   return pass(request);
+}
+
+async function alerts(log: Log) {
+  const token = process.env.TELEGRAM_BOT_TOKEN?.trim();
+  const store = openStore();
+  if (!token || !store) return log("alerts", "TELEGRAM_BOT_TOKEN, TURSO_DATABASE_URL or TURSO_AUTH_TOKEN is not set");
+  const bot = telegram(token);
+  await bot.setWebhook();
+  await runAlerts(await store, bot, { getRater, getTask, getRound, getHeight }, log);
 }
 
 async function pass(request: Request): Promise<Response> {
@@ -74,6 +86,8 @@ async function pass(request: Request): Promise<Response> {
   };
   await seeded("drawer", "DRAWER_MNEMONIC", DRAWER_MNEMONIC, (seed) => runDrawer(seed, deadline, log));
   await seeded("judge", "JUDGE_MNEMONIC", JUDGE_MNEMONIC, (seed) => runJudge(seed, models, deadline, log));
+  // Last, so a jury drawn or a case settled in this pass is announced at once.
+  await alerts(log).catch((e) => log("alerts", errorText(e)));
 
   return Response.json({ ran: new Date().toISOString(), log: lines });
 }

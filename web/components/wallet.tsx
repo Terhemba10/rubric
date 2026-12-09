@@ -10,6 +10,7 @@ type Adena = {
   GetAccount(): Promise<AdenaReply>;
   AddNetwork(network: { chainId: string; chainName: string; rpcUrl: string }): Promise<AdenaReply>;
   SwitchNetwork(chainId: string): Promise<AdenaReply>;
+  SignArbitrary(request: { signer: string; data: string }): Promise<AdenaReply>;
   DoContract(request: { messages: { type: string; value: Record<string, unknown> }[]; memo?: string }): Promise<AdenaReply>;
   On?(event: "changedAccount" | "changedNetwork", handler: () => void): void;
 };
@@ -29,6 +30,8 @@ type Wallet = {
   connect: () => Promise<void>;
   /** Asks Adena to sign and send one call to the Rubric realm. */
   call: (func: string, args: string[], sendUgnot?: number) => Promise<void>;
+  /** Asks Adena to sign a text message. Free: not a transaction, and nothing is sent. */
+  sign: (message: string) => Promise<{ pubKey: { typeUrl: string; value: string }; signature: string }>;
   /** Goes up after every successful call, so pages know to read again. */
   version: number;
 };
@@ -137,9 +140,21 @@ export function WalletProvider({ children }: { children: ReactNode }) {
     setVersion((v) => v + 1);
   }, []);
 
+  const sign = useCallback(async (message: string) => {
+    const adena = window.adena;
+    if (!adena) throw new Error("Adena is not installed.");
+    if (typeof adena.SignArbitrary !== "function") throw new Error("Update the Adena extension to sign messages.");
+    const signer = await account(adena);
+    const reply = await adena.SignArbitrary({ signer, data: message });
+    if (reply.status !== "success") throw failure(reply);
+    const proof = reply.data?.signature as { pubKey: { typeUrl: string; value: string }; signature: string } | undefined;
+    if (!proof) throw new Error("Adena sent no signature.");
+    return proof;
+  }, []);
+
   const value = useMemo(
-    () => ({ status, address, error, connect, call, version }),
-    [status, address, error, connect, call, version],
+    () => ({ status, address, error, connect, call, sign, version }),
+    [status, address, error, connect, call, sign, version],
   );
   return <WalletContext.Provider value={value}>{children}</WalletContext.Provider>;
 }

@@ -54,8 +54,16 @@ npm run dev
 | Vercel env | `JUDGE_MNEMONIC` | the AI judge's seed phrase |
 | Vercel env | `GEMINI_API_KEY` | the AI judge's model (Google Gemini); `GEMINI_MODEL` is optional, default `gemini-3.6-flash` |
 | Vercel env | `ANTHROPIC_API_KEY` | optional: lets a judge labelled `Claude …` vote; `CLAUDE_MODEL` is optional |
-| GitHub secret | `CRON_SECRET` | the same string |
+| Vercel env | `TELEGRAM_BOT_TOKEN` | the alerts bot (@RubricAlertsBot); also seeds the keys that sign sessions and the webhook secret |
+| Vercel env | `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN` | the private alerts database (Turso), scoped to that one database |
+| GitHub secret | `CRON_SECRET` | the same string (only for manual runs of the `tick` workflow) |
 | GitHub variable | `TICK_URL` | `https://<app>/api/tick` |
+
+### Telegram alerts
+
+Optional and opt-in, so nobody loses stake by being offline. On **My record**, "Connect Telegram" asks Adena to sign one free message (`SignArbitrary`: not a transaction, nothing is sent), which proves the wallet is yours. The server then gives a one-time link to the bot, valid 10 minutes. The bot says when you are drawn, when reveal opens, when 30 minutes are left to reveal (a seat that never reveals loses 20% of its locked stake) and how the case ended with your GNOT change. Every message links to the case and has a "Stop alerts" button; `/stop` also works.
+
+The chat id is stored off chain in Turso, keyed by wallet address, and deleted on disconnect or `/stop`. It never goes on chain. The same table set remembers what was sent so nothing repeats. The alerts are sent by the same cloud job (`/api/tick`) after the drawer and the judge ran. Code: `web/lib/server/alerts/`; tests: `web/test/alerts.test.ts`.
 
 To check the API key and the cost of one judgement, run the `tick` workflow by hand with `probe` set to a case number (`gh workflow run tick.yml -f probe=3`, optionally `-f model=gemini-3.5-flash-lite`). It asks the model about that case once and logs the token count and estimated cost. No vote is logged or sent. The call counts against the provider's quota or bill like any other.
 
