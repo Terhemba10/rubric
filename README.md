@@ -256,7 +256,7 @@ scripts/gno.sh test -v ./jury/r/rubric
 
 ## Review findings and fixes
 
-An independent read-only review of the whole repository (report: [docs/review-v1.md](docs/review-v1.md)) found no High findings and no path for an outsider to take funds from the v1 realm. Fixed in the web app: keyboard-reachable salt restore, visible Adena connect errors, wallet-signed Telegram challenge bound to the site origin, `setWebhook` only after signature check, per-page titles, darker form borders, skip link, security headers (CSP, frame-ancestors, referrer policy), wording of the draw-secret and vote-secrecy text. Fixed in v2: draw anchors must be lowercase hex, and the realm has no public draw. Added an MIT licence. Not changed: v1 is immutable on chain (one-step ownership transfer and the public-draw path stay as documented limits); GitHub Actions are pinned by tag, not commit SHA.
+An independent read-only review of the whole repository (report: [docs/review-v1.md](docs/review-v1.md)) found no High findings and no path for an outsider to take funds from the v1 realm. Fixed in the web app: keyboard-reachable salt restore, visible Adena connect errors, wallet-signed Telegram challenge bound to the site origin, `setWebhook` only after signature check, per-page titles, darker form borders, skip link, security headers (CSP, frame-ancestors, referrer policy), wording of the draw-secret and vote-secrecy text. Fixed in v2: draw anchors must be lowercase hex, and the realm has no public draw. Added an MIT licence. Also: GitHub Actions are pinned by commit SHA. Not changed: v1 is immutable on chain (one-step ownership transfer and the public-draw path stay as documented limits).
 
 ## Licence
 
