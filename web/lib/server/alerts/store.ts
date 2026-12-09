@@ -50,6 +50,10 @@ export class Store {
     return (await this.run("SELECT 1 FROM subscribers WHERE address = ?", address)).rows.length === 1;
   }
 
+  async count(): Promise<number> {
+    return Number((await this.run("SELECT COUNT(*) AS n FROM subscribers")).rows[0].n);
+  }
+
   async subscribers(): Promise<Subscriber[]> {
     const { rows } = await this.run("SELECT address, chat FROM subscribers ORDER BY address");
     return rows.map((r) => ({ address: String(r.address), chat: String(r.chat) }));

@@ -9,6 +9,18 @@ export const dynamic = "force-dynamic";
 
 const reply = (status: number, body: object) => Response.json(body, { status, headers: { "cache-control": "no-store" } });
 
+// Only how many wallets have alerts on: no address, no chat.
+export async function GET() {
+  const opened = openStore();
+  if (!opened) return reply(503, { error: "Alerts are not set up on this server." });
+  try {
+    return reply(200, { subscribers: await (await opened).count() });
+  } catch (err) {
+    console.log(`[alerts] count: ${errorText(err)}`);
+    return reply(502, { error: "Alerts are not reachable right now." });
+  }
+}
+
 export async function POST(request: Request) {
   const token = process.env.TELEGRAM_BOT_TOKEN?.trim();
   const opened = openStore();
