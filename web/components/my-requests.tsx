@@ -4,7 +4,7 @@ import Link from "next/link";
 import { getAllRequests, getHeight, getRound, getTask } from "@/lib/chain/reads";
 import type { RequestInfo, RoundInfo, TaskInfo } from "@/lib/chain/types";
 import { useQuery } from "@/lib/client/useQuery";
-import { DEPOSIT_UGNOT, RECLAIM_BLOCKS, SPAM_FEE_UGNOT } from "@/lib/config";
+import { DEPOSIT_UGNOT, RECLAIM_BLOCKS, SMALL_TX_UGNOT, SPAM_FEE_UGNOT } from "@/lib/config";
 import { caseLabel, gnot, kindLabel, roughly, voteLabel } from "@/lib/format";
 import { STATUS_TONE } from "./review-queue";
 import { Footer, Loadable, PageHeader, Pill, WalletButton } from "./ui";
@@ -60,7 +60,7 @@ function Row({ row, height }: { row: Mine; height: number }) {
       </span>
       {r.status === "pending" && (
         <>
-          <span className="small">Waiting for the owner or a moderator.{r.reports > 0 ? ` It has ${r.reports} ${r.reports === 1 ? "report" : "reports"}.` : ""} Cancelling returns the reward and the deposit in full.</span>
+          <span className="small">Waiting for the owner or a moderator.{r.reports > 0 ? ` It has ${r.reports} ${r.reports === 1 ? "report" : "reports"}.` : ""} Cancelling returns the reward and the deposit in full; the call itself costs about {gnot(SMALL_TX_UGNOT)} in gas.</span>
           <div className="actions">
             <button type="button" className="button" disabled={busy} onClick={() => window.confirm(`Cancel request #${r.id}? You get ${gnot(r.reward + r.deposit)} back.`) && void run(() => call("CancelRequest", [id]))}>
               Cancel request
@@ -84,7 +84,7 @@ function Row({ row, height }: { row: Mine; height: number }) {
             <>
               <span className="small">
                 {ready
-                  ? `No jury was drawn within 3 days. You can take back the reward (${gnot(r.reward)}) and the deposit (${gnot(r.deposit || DEPOSIT_UGNOT)}); the case is cancelled. This works only while no jury has been drawn.`
+                  ? `No jury was drawn within 3 days. You can take back the reward (${gnot(r.reward)}) and the deposit (${gnot(r.deposit || DEPOSIT_UGNOT)}); the case is cancelled. This works only while no jury has been drawn. The call costs about ${gnot(SMALL_TX_UGNOT)} in gas.`
                   : `Your deposit returns when the jury is drawn. If nothing is drawn within about ${roughly(reclaimAt - height)}, you can reclaim the reward and the deposit.`}
               </span>
               <div className="actions">

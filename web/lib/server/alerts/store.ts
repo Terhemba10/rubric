@@ -3,7 +3,7 @@
 import { createClient, type Client } from "@libsql/client";
 
 export type Subscriber = { address: string; chat: string };
-export type Kind = "drawn" | "reveal" | "reveal-soon" | "settled";
+export type Kind = "drawn" | "reveal" | "reveal-soon" | "settled" | "drawer-low";
 
 const SCHEMA = [
   "CREATE TABLE IF NOT EXISTS subscribers (address TEXT PRIMARY KEY, chat TEXT NOT NULL, linked_at INTEGER NOT NULL)",

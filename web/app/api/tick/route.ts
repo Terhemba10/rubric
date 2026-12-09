@@ -3,7 +3,9 @@
 // strangers cannot spend the drawer's gas or the judge's model quota.
 import { timingSafeEqual } from "node:crypto";
 import { after } from "next/server";
-import { getHeight, getRater, getRound, getTask } from "@/lib/chain/reads";
+import { GnoWallet } from "@gnolang/gno-js-client";
+import { getBalance, getHeight, getOwner, getRater, getRound, getTask } from "@/lib/chain/reads";
+import { alertLowDrawer } from "@/lib/server/alerts/drawer-funds";
 import { runAlerts } from "@/lib/server/alerts/send";
 import { openStore } from "@/lib/server/alerts/store";
 import { telegram } from "@/lib/server/alerts/telegram";
@@ -47,6 +49,17 @@ async function alerts(log: Log) {
   await runAlerts(await store, bot, { getRater, getTask, getRound, getHeight }, log);
 }
 
+/** Logs the drawer wallet's balance, and tells the realm owner on Telegram when it is low. */
+async function drawerFunds(mnemonic: string, log: Log) {
+  const address = await (await GnoWallet.fromMnemonic(mnemonic.trim())).getAddress();
+  const balance = await getBalance(address);
+  log("drawer", `wallet ${address} holds ${balance} ugnot`);
+  const token = process.env.TELEGRAM_BOT_TOKEN?.trim();
+  const store = openStore();
+  if (!token || !store) return alertLowDrawer(null, null, { address, balance, owner: "", now: Date.now() }, log);
+  await alertLowDrawer(await store, telegram(token), { address, balance, owner: await getOwner(), now: Date.now() }, log);
+}
+
 async function pass(request: Request): Promise<Response> {
   const lines: string[] = [];
   const log: Log = (job, message) => {
@@ -86,6 +99,7 @@ async function pass(request: Request): Promise<Response> {
     await run(seed).catch((e) => log(job, errorText(e)));
   };
   await seeded("drawer", "DRAWER_MNEMONIC", DRAWER_MNEMONIC, (seed) => runDrawer(seed, deadline, log));
+  if (DRAWER_MNEMONIC && !seedShapeProblem(DRAWER_MNEMONIC)) await drawerFunds(DRAWER_MNEMONIC, log).catch((e) => log("drawer", `balance check: ${errorText(e)}`));
   await seeded("judge", "JUDGE_MNEMONIC", JUDGE_MNEMONIC, (seed) => runJudge(seed, models, deadline, log));
   // Last, so a jury drawn or a case settled in this pass is announced at once.
   await alerts(log).catch((e) => log("alerts", errorText(e)));

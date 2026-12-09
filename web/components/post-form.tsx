@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState, type ReactNode } from "react";
 import { getRequestCount, getRequests } from "@/lib/chain/reads";
-import { DEPOSIT_UGNOT, MIN_REWARD_UGNOT, RECLAIM_BLOCKS, SPAM_FEE_UGNOT } from "@/lib/config";
+import { DEPOSIT_UGNOT, MIN_REWARD_UGNOT, POST_STORAGE_UGNOT, RECLAIM_BLOCKS, SPAM_FEE_UGNOT } from "@/lib/config";
 import { gnot, roughly } from "@/lib/format";
 import { fetchImage, MAX_IMAGE_BYTES, type ImageFetch } from "@/lib/image";
 import { formatChat, type Turn } from "@/lib/post/chat";
@@ -296,10 +296,12 @@ export function PostTask() {
         <div className="cost" aria-live="polite">
           <div className="cost-row"><span>Reward</span><span className="mono">{reward === null ? "—" : gnot(reward)}</span></div>
           <div className="cost-row"><span>Deposit (refundable)</span><span className="mono">{gnot(DEPOSIT_UGNOT)}</span></div>
-          <div className="cost-row strong"><span>Total to approve in Adena</span><span className="mono">{total === null ? "—" : gnot(total)}</span></div>
+          <div className="cost-row"><span>Storage on the chain (not refunded)</span><span className="mono">about {gnot(POST_STORAGE_UGNOT)}</span></div>
+          <div className="cost-row strong"><span>You pay in total</span><span className="mono">{total === null ? "—" : `about ${gnot(total + POST_STORAGE_UGNOT)}`}</span></div>
           <span className="small muted">
-            The deposit comes back when the jury is drawn, or at once if the task is rejected or cancelled. Adena also asks for gas and a
-            small storage deposit (about 0.1 GNOT per KB of text) that is returned when the data is freed.
+            Adena will ask you to approve {total === null ? "the reward plus the deposit" : gnot(total)} (reward and deposit) and then
+            takes the storage and a little gas on top. The deposit comes back when the jury is drawn, or at once if the task is
+            rejected or cancelled. The reward comes back if the task is rejected, cancelled or never drawn. The storage cost does not.
           </span>
         </div>
         <label className="small" style={{ display: "flex", gap: 8, alignItems: "flex-start" }}>
@@ -310,7 +312,7 @@ export function PostTask() {
         {tried && Object.keys(errors).length > 0 && !error && <p className="alert loss" role="alert">Fix the fields marked in red.</p>}
         <div className="actions">
           <button type="submit" className="button primary" disabled={busy}>
-            {busy ? "Waiting for Adena…" : `Post task${total === null ? "" : ` · ${gnot(total)}`}`}
+            {busy ? "Waiting for Adena…" : `Post task${total === null ? "" : ` · about ${gnot(total + POST_STORAGE_UGNOT)} in total`}`}
           </button>
         </div>
       </section>

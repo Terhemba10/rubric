@@ -45,6 +45,12 @@ export const DEPOSIT_UGNOT = 500_000;
 export const SPAM_FEE_UGNOT = 100_000;
 export const RECLAIM_BLOCKS = 70_054;
 export const MAX_DRAWERS = 3;
+// What the chain takes besides the money the realm holds (measured on Onyx), in ugnot.
+// Posting stores the text: about 0.6 GNOT, not refunded. Approving stores the case: 0.6 to 1 GNOT.
+export const POST_STORAGE_UGNOT = 600_000;
+export const SMALL_TX_UGNOT = 10_000;
+/** The cloud drawer wallet is topped up when it falls under this. */
+export const DRAWER_LOW_UGNOT = 5_000_000;
 export const REPO_URL = "https://github.com/Terhemba10/rubric";
 export const DENOM = "ugnot";
 export const UGNOT_PER_GNOT = 1_000_000;

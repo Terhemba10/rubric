@@ -12,7 +12,7 @@ import {
 } from "@/lib/chain/reads";
 import { REQUEST_STATUSES, type RequestInfo, type RequestStatus } from "@/lib/chain/types";
 import { useQuery } from "@/lib/client/useQuery";
-import { MAX_DRAWERS, SPAM_FEE_UGNOT } from "@/lib/config";
+import { MAX_DRAWERS, SMALL_TX_UGNOT, SPAM_FEE_UGNOT } from "@/lib/config";
 import { caseLabel, gnot, kindLabel, shortAddress } from "@/lib/format";
 import { isSha256 } from "@/lib/post/validate";
 import { Answers, PromptCard, Rubric } from "./task-view";
@@ -99,6 +99,10 @@ function RequestCard({ r, staff, address }: { r: RequestInfo; staff: boolean; ad
               <button type="button" className="button primary" disabled={busy} onClick={go("Approve", [id], `Approve request #${r.id}? It becomes a case and the jury is drawn later.`)}>
                 Approve
               </button>
+              <span className="small muted grow">
+                Approving costs you about 0.6 to 1 GNOT in storage (paid by the approver, not refunded). Rejecting costs about{" "}
+                {gnot(SMALL_TX_UGNOT)}.
+              </span>
               <button type="button" className="button" disabled={busy} onClick={go("Reject", [id, "false"], `Reject request #${r.id}? The reward and the deposit go back to the requester.`)}>
                 Reject
               </button>

@@ -66,7 +66,21 @@ Everything below is v1 on Onyx testnet, with free test GNOT.
 
 ### As a requester (coming with v2, in progress)
 
-Not live. v1 lets only the owner post tasks. The v2 realm is being built so that anyone can post a task with a reward and a deposit, the owner approves it, a jury is drawn, and the requester gets the result. If no draw happens within 3 days the requester can reclaim the reward and deposit. A task's requester and approver are never eligible for its jury. Treat this as a plan until v2 is deployed.
+Not live. v1 lets only the owner post tasks. The v2 realm is being built so that anyone can post a task with a reward and a deposit, the owner approves it, a jury is drawn, and the requester gets the result. If no draw happens within 3 days the requester can reclaim the reward and deposit (`ReclaimUndrawn`, allowed after 70,054 blocks, about 3 days). **That refund is unit-tested only: it has no on-chain run, because it needs 3 days to pass.** A task's requester and approver are never eligible for its jury. Treat all of this as in progress until v2 is deployed and tested.
+
+## Costs
+
+Test GNOT today. Storage deposits are measured on Onyx (see [docs/gas.md](docs/gas.md)); the v2 rows are measured too but v2 is not live, so they may still change.
+
+| Who | What they pay |
+|---|---|
+| Rater (v1, v2) | Register: about 0.75 to 1.13 GNOT storage, plus the stake they choose |
+| Requester (v2) | Reward (minimum 1 GNOT) + 0.5 GNOT refundable deposit + about 0.6 GNOT storage, which is not refundable (measured 0.52 to 0.63 GNOT) |
+| Approver, the owner (v2) | 0.6 to 1.0 GNOT storage per approval |
+| Drawer (v2) | About 0.6 to 1.1 GNOT per draw |
+| Spam task rejected (v2) | The requester keeps the reward and loses 0.1 GNOT of the 0.5 GNOT deposit |
+
+**Gas.** A v2 draw at 200 raters with an 8-address exclusion list costs 120.6 M gas for 3 seats, 128.7 M for 7 and 143.9 M for 15. The v1 draw measured 119.9 M, 128.6 M and 144.5 M (see [docs/gas.md](docs/gas.md)), so the exclusion list adds little.
 
 ## Architecture
 
@@ -84,7 +98,7 @@ Not live. v1 lets only the owner post tasks. The v2 realm is being built so that
 - **The site** reads everything from the chain. Writes are signed by you in Adena; the app never holds user keys.
 - **Cloud jobs** (one Vercel app, called by cron-job.org): the **drawer** draws juries and settles cases, the **Gemini judge** commits and reveals its vote, and the **alerts** job sends Telegram messages. These use their own keys (see the table below), not yours.
 - **Turso** (a hosted SQLite database) stores private alert data only: the Telegram chat id of a wallet that opted in. Nothing private goes on chain.
-- **v2 (in progress)** adds a second realm and package (`jury2/`, `rubric2/` in the repository) with the open task posting described above. It is not deployed.
+- **v2 (in progress until deployed and tested)** is a new package `gno.land/p/nym-rubric001/jury/v2` and a new realm `gno.land/r/nym-rubric001/rubric/v2` (sources in `jury/p/jury2` and `jury/r/rubric2`). Why a new package: v1 is immutable on chain, and the rule that a task's requester and approver can never sit on that task's jury needs a per-case exclusion list inside the package's draw. The v2 realm is built on it and has no public draw path. It is not live until deployed and tested.
 
 ## Draw fairness: how jurors are chosen and how it could be gamed
 
@@ -118,7 +132,8 @@ How we got here: the first version left the block time out, so everything in the
 ### What v2 changes (in progress)
 
 - The public path is removed. Only the owner, the drawer or a second drawer key can draw, always with the secret hash chain.
-- A requester can reclaim the reward and deposit if no draw happens within 3 days, so a missing drawer cannot lock funds.
+- A requester can reclaim the reward and deposit if no draw happens within 3 days, so a missing drawer cannot lock funds (unit-tested only, see above).
+- A second drawer key exists as a backup (`g1zzdufrughmjhh63f70cvvwtly36ag49wqn5f6x`; its seed is kept offline). It was used once on a throwaway realm to prove it works.
 - The requester and the approver of a task are never eligible for its jury.
 
 ### The trust assumption
@@ -204,7 +219,7 @@ npm run dev
 | Where | Name | What |
 |---|---|---|
 | Vercel env | `CRON_SECRET` | any long random string |
-| Vercel env | `DRAWER_MNEMONIC` | the drawer's seed phrase (also seeds its secret chain) |
+| Vercel env | `DRAWER_MNEMONIC` | the drawer's seed phrase (also seeds its secret chain); the job alerts the owner when this wallet falls below 5 GNOT |
 | Vercel env | `JUDGE_MNEMONIC` | the AI judge's seed phrase |
 | Vercel env | `GEMINI_API_KEY` | the AI judge's model (Google Gemini); `GEMINI_MODEL` is optional, default `gemini-3.6-flash` |
 | Vercel env | `ANTHROPIC_API_KEY` | optional: lets a judge labelled `Claude …` vote; `CLAUDE_MODEL` is optional |

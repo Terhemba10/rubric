@@ -35,7 +35,9 @@ What is built: the reusable jury package, the Rubric realm, a Next.js site signe
 
 **In progress, not live**
 
-- v2: anyone posts a task; the owner approves; the public draw path is removed; requesters can reclaim reward and deposit after 3 days without a draw; the requester and approver are never on the jury.
+- v2 (`gno.land/p/nym-rubric001/jury/v2`, `gno.land/r/nym-rubric001/rubric/v2`; in progress until deployed and tested): anyone posts a task; the owner approves; the public draw path is removed; the requester and approver are never on that task's jury (v1 is immutable, so this needed a new package with a per-case exclusion list); requesters can reclaim reward and deposit after 3 days without a draw (unit-tested only, no on-chain run since it needs 3 days).
+- Costs on testnet (README "Costs"): requester pays reward (min 1 GNOT) + 0.5 GNOT refundable deposit + about 0.6 GNOT storage; rater registration about 0.75 to 1.13 GNOT; a v2 draw at 200 raters costs 120.6 M gas for 3 seats (v1: 119.9 M).
+- A backup second drawer key exists (seed kept offline) and the cloud drawer wallet alerts the owner below 5 GNOT.
 
 **Deliberately not built (yet)**
 
