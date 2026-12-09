@@ -15,7 +15,12 @@ export async function GET() {
   const token = process.env.TELEGRAM_BOT_TOKEN?.trim();
   if (!token) return Response.json({ error: "not set up" }, { status: 503 });
   try {
-    const info = await telegram(token).webhookInfo();
+    const bot = telegram(token);
+    let info = await bot.webhookInfo();
+    if (info.url !== `${SITE_URL}/api/telegram`) {
+      await bot.setWebhook(); // idempotent, and only when Telegram has something else on record
+      info = await bot.webhookInfo();
+    }
     return Response.json({ ours: info.url === `${SITE_URL}/api/telegram`, ...info }, { headers: { "cache-control": "no-store" } });
   } catch (err) {
     return Response.json({ error: errorText(err) }, { status: 502, headers: { "cache-control": "no-store" } });

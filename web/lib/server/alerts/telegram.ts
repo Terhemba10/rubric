@@ -29,17 +29,22 @@ export type Telegram = ReturnType<typeof telegram>;
 
 export function telegram(token: string, request: typeof fetch = fetch) {
   const call = async (method: string, body: object) => {
-    let response: Response;
-    try {
-      response = await request(`https://api.telegram.org/bot${token}/${method}`, {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify(body),
-        signal: AbortSignal.timeout(10_000),
-      });
-    } catch (err) {
-      throw new TelegramError(`Telegram ${method}: no answer (${why(err, token)})`, 0);
+    let response: Response | undefined;
+    let failure: unknown;
+    // A cold server can fail its first connection; one more try costs nothing.
+    for (let attempt = 0; attempt < 2 && !response; attempt++) {
+      try {
+        response = await request(`https://api.telegram.org/bot${token}/${method}`, {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify(body),
+          signal: AbortSignal.timeout(15_000),
+        });
+      } catch (err) {
+        failure = err;
+      }
     }
+    if (!response) throw new TelegramError(`Telegram ${method}: no answer (${why(failure, token)})`, 0);
     if (!response.ok) {
       const reply = (await response.json().catch(() => null)) as { description?: string } | null;
       const why = String(reply?.description ?? "refused").split(token).join("[token]");
