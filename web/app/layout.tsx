@@ -20,10 +20,13 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" className={`${body.variable} ${heading.variable} ${mono.variable}`}>
       <body>
+        <a className="skip-link" href="#main">
+          Skip to the main content
+        </a>
         <WalletProvider>
           <div className="shell">
             <Sidebar />
-            <main className="main">{children}</main>
+            <main className="main" id="main" tabIndex={-1}>{children}</main>
           </div>
         </WalletProvider>
       </body>

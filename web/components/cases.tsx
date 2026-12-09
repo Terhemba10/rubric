@@ -23,7 +23,7 @@ export function timeLeft(view: CaseView, height: number): string {
 
 export function CasesTable({ cases, height, address }: { cases: CaseView[]; height: number; address: string | null }) {
   return (
-    <div className="card table-card">
+    <div className="card table-card" tabIndex={0} role="region" aria-label="Table, scrolls sideways on small screens">
       <table style={{ minWidth: 640 }}>
         <thead>
           <tr>

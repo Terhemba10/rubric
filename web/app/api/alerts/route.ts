@@ -1,5 +1,6 @@
 // The website's side of Telegram alerts (see lib/server/alerts/account.ts).
 import { answer, ask } from "@/lib/server/alerts/account";
+import { requestOrigin } from "@/lib/server/alerts/origin";
 import { openStore } from "@/lib/server/alerts/store";
 import { telegram } from "@/lib/server/alerts/telegram";
 import { errorText } from "@/lib/server/job";
@@ -35,9 +36,13 @@ export async function POST(request: Request) {
   }
   const asked = ask.safeParse(json);
   if (!asked.success) return reply(400, { error: "Not a request this page understands." });
+  // Challenges and signatures are tied to this site; a request from another origin gets nothing.
+  const origin = requestOrigin(request);
+  if ((asked.data.action === "challenge" || asked.data.action === "connect") && !origin) {
+    return reply(403, { error: "Open Rubric on its own website to set up alerts." });
+  }
   try {
-    if (asked.data.action === "connect") await telegram(token).setWebhook();
-    const result = await answer(asked.data, token, await opened, Date.now());
+    const result = await answer(asked.data, token, await opened, Date.now(), { origin: origin ?? undefined, bot: telegram(token) });
     return reply(result.status, result.body);
   } catch (err) {
     console.log(`[alerts] ${asked.data.action}: ${errorText(err)}`);

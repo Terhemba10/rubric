@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useWallet } from "@/components/wallet";
 import { BOT_USERNAME } from "@/lib/config";
 
-type Answer = { error?: string; ticket?: string; message?: string; session?: string; linked?: boolean; link?: string };
+type Answer = { sent?: boolean; error?: string; ticket?: string; message?: string; session?: string; linked?: boolean; link?: string };
 
 const keyFor = (address: string) => `rubric:alerts:${address}`;
 
@@ -23,6 +23,7 @@ export function TelegramAlerts({ address }: { address: string }) {
   const [link, setLink] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [note, setNote] = useState<string | null>(null);
 
   const remember = (value: string | null) => {
     setSession(value);
@@ -61,16 +62,21 @@ export function TelegramAlerts({ address }: { address: string }) {
     return () => clearTimeout(timer);
   }, [address, refresh]);
 
-  // After the link is opened, wait for the bot to confirm it.
+  // After the link is opened, wait for the bot to confirm it. The link is good for 10 minutes, so stop then.
   useEffect(() => {
     if (!link || !session || linked) return;
-    const timer = setInterval(() => void refresh(session), 4000);
+    let polls = 0;
+    const timer = setInterval(() => {
+      if (++polls > 150) clearInterval(timer);
+      else void refresh(session);
+    }, 4000);
     return () => clearInterval(timer);
   }, [link, session, linked, refresh]);
 
   const run = async (work: () => Promise<void>) => {
     setBusy(true);
     setError(null);
+    setNote(null);
     try {
       await work();
     } catch (err) {
@@ -89,6 +95,13 @@ export function TelegramAlerts({ address }: { address: string }) {
       remember(done.session ?? null);
       setLinked(done.linked ?? false);
       setLink(done.link ?? null);
+    });
+
+  const test = () =>
+    run(async () => {
+      if (!session) throw new Error("Sign in again to manage alerts.");
+      await post({ action: "test", address, session });
+      setNote("Test alert sent. Look in your Telegram chat.");
     });
 
   const disconnect = () =>
@@ -111,6 +124,9 @@ export function TelegramAlerts({ address }: { address: string }) {
         {linked ? (
           <div className="actions">
             <span className="alert success">Connected. Alerts for this wallet go to your Telegram chat.</span>
+            <button type="button" className="button" disabled={busy || !session} onClick={test}>
+              Send me a test alert
+            </button>
             <button type="button" className="button" disabled={busy} onClick={disconnect}>
               {busy ? "Working…" : "Disconnect"}
             </button>
@@ -130,6 +146,7 @@ export function TelegramAlerts({ address }: { address: string }) {
             <span className="small muted">Adena asks you to sign one free message to show this wallet is yours.</span>
           </div>
         )}
+        {note && <p className="alert success" role="status">{note}</p>}
         {error && (
           <p className="alert loss" role="alert">
             {error}

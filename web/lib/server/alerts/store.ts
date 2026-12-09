@@ -10,6 +10,7 @@ const SCHEMA = [
   "CREATE TABLE IF NOT EXISTS link_codes (code_hash TEXT PRIMARY KEY, address TEXT NOT NULL, expires_at INTEGER NOT NULL)",
   "CREATE TABLE IF NOT EXISTS used_challenges (nonce TEXT PRIMARY KEY, expires_at INTEGER NOT NULL)",
   "CREATE TABLE IF NOT EXISTS watched (address TEXT NOT NULL, case_id INTEGER NOT NULL, PRIMARY KEY (address, case_id))",
+  "CREATE TABLE IF NOT EXISTS test_alerts (address TEXT PRIMARY KEY, at INTEGER NOT NULL)",
   "CREATE TABLE IF NOT EXISTS sent (address TEXT NOT NULL, case_id INTEGER NOT NULL, round INTEGER NOT NULL, kind TEXT NOT NULL, PRIMARY KEY (address, case_id, round, kind))",
 ];
 
@@ -50,6 +51,30 @@ export class Store {
     return (await this.run("SELECT 1 FROM subscribers WHERE address = ?", address)).rows.length === 1;
   }
 
+  /** The Telegram chat tied to a wallet, or null. */
+  async chatOf(address: string): Promise<string | null> {
+    const { rows } = await this.run("SELECT chat FROM subscribers WHERE address = ?", address);
+    return rows[0] ? String(rows[0].chat) : null;
+  }
+
+  /** Takes the wallet's turn to send a test alert. Returns 0 if it may send now, else the seconds to wait. */
+  async tryTest(address: string, now: number, windowMs: number): Promise<number> {
+    const claimed = await this.run(
+      "INSERT INTO test_alerts VALUES (?, ?) ON CONFLICT(address) DO UPDATE SET at = excluded.at WHERE test_alerts.at <= ?",
+      address,
+      now,
+      now - windowMs,
+    );
+    if (claimed.rowsAffected === 1) return 0;
+    const { rows } = await this.run("SELECT at FROM test_alerts WHERE address = ?", address);
+    return Math.max(1, Math.ceil((Number(rows[0]?.at ?? now) + windowMs - now) / 1000));
+  }
+
+  /** Gives the turn back, for a test alert that could not be sent. */
+  async untest(address: string) {
+    await this.run("DELETE FROM test_alerts WHERE address = ?", address);
+  }
+
   async count(): Promise<number> {
     return Number((await this.run("SELECT COUNT(*) AS n FROM subscribers")).rows[0].n);
   }
@@ -62,7 +87,7 @@ export class Store {
   /** Deletes everything kept about a wallet. */
   async remove(address: string) {
     await this.db.batch(
-      ["subscribers", "link_codes", "watched", "sent"].map((table) => ({ sql: `DELETE FROM ${table} WHERE address = ?`, args: [address] })),
+      ["subscribers", "link_codes", "watched", "sent", "test_alerts"].map((table) => ({ sql: `DELETE FROM ${table} WHERE address = ?`, args: [address] })),
       "write",
     );
   }

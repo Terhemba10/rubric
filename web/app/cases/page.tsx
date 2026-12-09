@@ -5,13 +5,14 @@ import { CasesTable } from "@/components/cases";
 import { Footer, Loadable, PageHeader } from "@/components/ui";
 import { useWallet } from "@/components/wallet";
 import { isUpcoming, loadOpenCases } from "@/lib/cases";
-import { getHeight } from "@/lib/chain/reads";
+import { getConfig, getHeight } from "@/lib/chain/reads";
 import { useQuery } from "@/lib/client/useQuery";
+import { gnot, roughly } from "@/lib/format";
 import { IS_V2 } from "@/lib/config";
 
 export default function OpenCases() {
   const { address, version } = useWallet();
-  const cases = useQuery(`cases:${version}`, async () => ({ list: await loadOpenCases(), height: await getHeight() }));
+  const cases = useQuery(`cases:${version}`, async () => ({ list: await loadOpenCases(), height: await getHeight(), config: await getConfig() }));
   return (
     <>
       <PageHeader title="Open cases" intro="Every case that is not settled yet. Times are estimates from the block height." />
@@ -30,10 +31,10 @@ export default function OpenCases() {
               </section>
               {upcoming.length > 0 && (
                 <section aria-label="Upcoming cases" className="section">
-                  <h2>Upcoming · needs 3 raters</h2>
+                  <h2>Upcoming · needs {data.config.initialJurors} raters</h2>
                   <span className="small muted">
-                    These cases have no jury yet. A jury of 3 is drawn once enough raters have staked at least 1 GNOT and waited out
-                    the 10-minute activation delay. Register and stake on <Link href="/me">My record</Link> to be eligible.
+                    These cases have no jury yet. A jury of {data.config.initialJurors} is drawn once enough raters have staked at least{" "}
+                    {gnot(data.config.minStake)} and waited out the {roughly(data.config.activationBlocks)} activation delay. Register and stake on <Link href="/me">My record</Link> to be eligible.
                     {IS_V2 &&
                       " The jury is drawn by the drawer, a registered wallet; nobody else can draw. If no jury is drawn within about 3 days of approval, the person who posted the task can take back the reward and the deposit."}
                   </span>

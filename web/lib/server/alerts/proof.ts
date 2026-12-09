@@ -23,29 +23,30 @@ export function same(a: string, b: string): boolean {
   return x.length === y.length && timingSafeEqual(x, y);
 }
 
-const challengeText = (address: string, nonce: string, expires: number) =>
+const challengeText = (address: string, nonce: string, expires: number, origin: string) =>
   [
     "Rubric: set up Telegram alerts for this wallet.",
     "Signing is free. It is not a transaction and moves nothing.",
+    `Site: ${origin}`,
     `Wallet: ${address}`,
     `Code: ${nonce}`,
     `Valid until: ${new Date(expires).toISOString()}`,
   ].join("\n");
 
 /** What the wallet is asked to sign, and the ticket that lets the server recognise it later. */
-export function newChallenge(token: string, address: string, now: number) {
+export function newChallenge(token: string, address: string, now: number, origin = "") {
   const nonce = randomBytes(12).toString("hex");
   const expires = now + CHALLENGE_MS;
   const ticket = `${nonce}.${expires}`;
-  return { message: challengeText(address, nonce, expires), ticket: `${ticket}.${derive(token, `challenge:${address}:${ticket}`)}` };
+  return { message: challengeText(address, nonce, expires, origin), ticket: `${ticket}.${derive(token, `challenge:${address}:${origin}:${ticket}`)}` };
 }
 
-/** The message behind a ticket this server issued for this address and that is still valid. */
-export function openChallenge(token: string, address: string, ticket: string, now: number) {
+/** The message behind a ticket this server issued for this address and site and that is still valid. */
+export function openChallenge(token: string, address: string, ticket: string, now: number, origin = "") {
   const [nonce, expires, mac] = ticket.split(".");
-  if (!mac || !same(mac, derive(token, `challenge:${address}:${nonce}.${expires}`))) return null;
+  if (!mac || !same(mac, derive(token, `challenge:${address}:${origin}:${nonce}.${expires}`))) return null;
   if (Number(expires) < now) return null;
-  return { nonce, expires: Number(expires), message: challengeText(address, nonce, Number(expires)) };
+  return { nonce, expires: Number(expires), message: challengeText(address, nonce, Number(expires), origin) };
 }
 
 export const signature = z.object({

@@ -41,7 +41,7 @@ export function Record({ rater }: { rater: RaterInfo }) {
         {rater.categories.length === 0 ? (
           <div className="card blank muted">No settled cases yet.</div>
         ) : (
-          <div className="card table-card">
+          <div className="card table-card" tabIndex={0} role="region" aria-label="Table, scrolls sideways on small screens">
             <table style={{ minWidth: 640 }}>
               <thead>
                 <tr>

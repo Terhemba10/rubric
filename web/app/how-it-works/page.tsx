@@ -16,7 +16,7 @@ const RULES = [
 ];
 
 const PROTECTS = [
-  "Votes stay hidden until the count: nobody can read or copy a sealed vote from the chain.",
+  "Votes stay hidden until each juror reveals: nobody can read or copy a sealed vote from the chain during the commit phase. A reveal is a public transaction, so a revealed vote can be read.",
   "Stake makes lazy or random voting cost something.",
   "Every rule is public source code on Gno.land, and published code cannot be changed in place.",
   "The money rules are the same for people and AI judges.",
@@ -37,13 +37,13 @@ const CANNOT_OWNER_V2 =
 const DRAW_V1 = [
   ["A public pool", "A value mixed with every new rater's secret hash and every revealed vote. A draw reads it as it was at least 10 minutes earlier."],
   ["The case and the moment", "The case number, round and block time, in a later block than the one that opened the case."],
-  ["The drawer's secret", "In about the first hour only the owner or the drawer can draw, by revealing the next link of a hash chain that was fixed on chain before the case existed."],
+  ["The drawer's secret", "In about the first hour only the owner or the drawer can draw, by revealing the next link of the drawer's hash chain. The owner sets that chain's anchor and can restart it, so the owner and drawer have to be trusted."],
 ];
 
 const DRAW_V2 = [
   DRAW_V1[0],
   DRAW_V1[1],
-  ["The drawer's secret", "Only a registered drawer can draw, by revealing the next link of its own hash chain, fixed on chain before the case existed. There is no public draw."],
+  ["The drawer's secret", "Only a registered drawer can draw, by revealing the next link of its own hash chain. The owner registers the anchor of each chain and can replace it, so the owner and the drawers have to be trusted. There is no public draw."],
 ];
 
 const GAMED_V2 = [

@@ -19,7 +19,7 @@ export function AgreementBar({ percent }: { percent: number }) {
 
 export function LeaderboardTable({ raters, offset = 0 }: { raters: RaterInfo[]; offset?: number }) {
   return (
-    <div className="card table-card">
+    <div className="card table-card" tabIndex={0} role="region" aria-label="Table, scrolls sideways on small screens">
       <table style={{ minWidth: 720 }}>
         <thead>
           <tr>

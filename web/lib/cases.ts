@@ -1,4 +1,13 @@
 import { getOpenCaseIds, getRound, getTask } from "./chain/reads";
+
+/** Every open case id: the realm returns at most 100 a call. */
+async function getAllOpenCaseIds(): Promise<number[]> {
+  const all: number[] = [];
+  for (let page = await getOpenCaseIds(0, 100); ; page = await getOpenCaseIds(all.length, 100)) {
+    all.push(...page);
+    if (page.length < 100) return all;
+  }
+}
 import type { RoundInfo, TaskInfo } from "./chain/types";
 
 export type CaseView = { task: TaskInfo; round: RoundInfo | null };
@@ -11,7 +20,7 @@ export async function loadCase(id: number): Promise<CaseView | null> {
 }
 
 export async function loadOpenCases(): Promise<CaseView[]> {
-  const ids = await getOpenCaseIds();
+  const ids = await getAllOpenCaseIds();
   const all = await Promise.all(ids.map(loadCase));
   return all.filter((c): c is CaseView => c !== null).reverse();
 }

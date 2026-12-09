@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { loadCase, type CaseView } from "@/lib/cases";
 import { getAppealFee, getConfig, getHeight, getPublicDrawHeight, getRater, getRequest, getRequestForCase, getRound } from "@/lib/chain/reads";
 import type { JuryConfig, RaterInfo, RequestInfo, RoundInfo, SeatInfo, TaskInfo } from "@/lib/chain/types";
@@ -11,7 +11,7 @@ import { CHAIN_NAME, IS_V2, REALM_PATH, REALM_URL, RECLAIM_BLOCKS, VOTE_ABSTAIN 
 import { caseLabel, gnot, kindLabel, PHASE_LABEL, roughly, shortAddress, signedGnot, voteLabel } from "@/lib/format";
 import { timeLeft } from "./cases";
 import { Answers, PromptCard, Rubric } from "./task-view";
-import { Footer, Loadable, Pill, WalletButton } from "./ui";
+import { Footer, Loadable, Pill, WalletButton, WalletError } from "./ui";
 import { useAction } from "./use-action";
 import { useWallet } from "./wallet";
 
@@ -60,7 +60,15 @@ async function load(id: number): Promise<Data | null> {
 
 export function CaseScreen({ id }: { id: number | null }) {
   const { version } = useWallet();
-  const query = useQuery(`case:${id}:${version}`, async () => (id === null ? null : load(id)), 8_000);
+  // The key leaves out `version`: after a transaction the case is read again without blanking the page.
+  const query = useQuery(`case:${id}`, async () => (id === null ? null : load(id)), 8_000);
+  const seen = useRef(version);
+  const { reload } = query;
+  useEffect(() => {
+    if (seen.current === version) return;
+    seen.current = version;
+    reload();
+  }, [version, reload]);
   return (
     <>
       <div className="topline">
@@ -70,6 +78,7 @@ export function CaseScreen({ id }: { id: number | null }) {
           {CHAIN_NAME}
         </span>
       </div>
+      <WalletError />
       <Loadable query={query} isEmpty={(d) => d === null} empty={<span className="muted">There is no case with that number.</span>}>
         {(data) => <Case data={data!} />}
       </Loadable>
@@ -468,9 +477,9 @@ function Reveal({
         title="Your salt is not in this browser"
         text="Load the backup file you downloaded when you sealed the vote. Without it you cannot reveal and will lose part of your stake."
       >
-        <label className="button primary">
+        <label className="button primary file-button">
           Load salt backup
-          <input type="file" accept="application/json" hidden onChange={(e) => void restore(e.target.files?.[0])} />
+          <input type="file" accept="application/json" className="visually-hidden" onChange={(e) => void restore(e.target.files?.[0])} />
         </label>
         {advance}
       </Box>
@@ -523,7 +532,7 @@ function Jury({ data }: { data: Data }) {
       </div>
       <span className="small muted">
         {ai
-          ? "The AI judge sits on this jury like any other juror, and its vote stays sealed until the count too."
+          ? "The AI judge sits on this jury like any other juror, and its vote stays sealed until it reveals, like everyone else's."
           : "Jurors are drawn at random from staked raters."}
       </span>
     </section>
@@ -535,7 +544,7 @@ function Counted({ data }: { data: Data }) {
   return (
     <section className="section" aria-label="Counted rounds">
       <h2>Counted votes</h2>
-      <div className="card table-card">
+      <div className="card table-card" tabIndex={0} role="region" aria-label="Table, scrolls sideways on small screens">
         <table style={{ minWidth: 520 }}>
           <thead>
             <tr>

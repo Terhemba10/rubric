@@ -37,6 +37,12 @@ export function WalletButton() {
   );
 }
 
+/** The wallet's last error (wrong network, declined connect), for pages that have no PageHeader. */
+export function WalletError() {
+  const { error } = useWallet();
+  return error ? <p className="alert loss" role="alert">{error}</p> : null;
+}
+
 export function PageHeader({ title, intro, eyebrow }: { title: string; intro?: ReactNode; eyebrow?: ReactNode }) {
   const { error } = useWallet();
   return (

@@ -45,7 +45,7 @@ async function alerts(log: Log) {
   const store = openStore();
   if (!token || !store) return log("alerts", "TELEGRAM_BOT_TOKEN, TURSO_DATABASE_URL or TURSO_AUTH_TOKEN is not set");
   const bot = telegram(token);
-  await bot.setWebhook();
+  await bot.setWebhook().catch((e) => log("alerts", `setWebhook: ${errorText(e)}`)); // not worth skipping the alerts for
   await runAlerts(await store, bot, { getRater, getTask, getRound, getHeight }, log);
 }
 

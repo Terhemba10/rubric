@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { ARBITER } from "@/content/arbiter";
 import { PACKAGE_PATH, PACKAGE_URL, REPO_URL } from "@/lib/config";
 import { Footer, PageHeader } from "./ui";
@@ -41,7 +42,7 @@ export function PackagePage() {
             the repository ↗
           </a>
           , checked in CI; it is not deployed. Before you hold anything of value, read{" "}
-          <a href="/how-it-works#draws">how draws can be gamed</a>.
+          <Link href="/how-it-works#draws">how draws can be gamed</Link>.
         </span>
         <div className="card code-card">
           <pre className="code">{ARBITER}</pre>
