@@ -48,7 +48,7 @@ export function CasesTable({ cases, height, address }: { cases: CaseView[]; heig
                   </div>
                 </td>
                 <td>
-                  <Pill tone={PHASE_TONE[task.case.phase]}>{PHASE_LABEL[task.case.phase]}</Pill>
+                  <Pill tone={PHASE_TONE[task.case.phase]}>{task.case.phase === "open" && task.case.rounds === 0 ? "Upcoming" : PHASE_LABEL[task.case.phase]}</Pill>
                 </td>
                 <td className="mono">{timeLeft(view, height)}</td>
                 <td className="right">

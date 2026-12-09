@@ -40,3 +40,6 @@ export function myAction({ task, round }: CaseView, address: string): "Vote" | "
   if (task.case.phase === "reveal" && seat.committed && !seat.revealed) return "Reveal";
   return null;
 }
+
+/** A case no jury has been drawn for yet: it waits until enough raters are ready. */
+export const isUpcoming = ({ task }: CaseView) => task.case.phase === "open" && task.case.rounds === 0;

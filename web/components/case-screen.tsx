@@ -95,7 +95,7 @@ function Case({ data }: { data: Data }) {
         </div>
         <div className="facts">
           <Fact label="Phase">
-            <span className="strong accent-text">{PHASE_LABEL[phase]}</span>
+            <span className="strong accent-text">{phase === "open" && task.case.rounds === 0 ? "Upcoming" : PHASE_LABEL[phase]}</span>
           </Fact>
           <Fact label="Time left">
             <span className="mono">{timeLeft(view, height)}</span>
