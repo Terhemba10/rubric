@@ -87,8 +87,9 @@ func TestSetDrawerStartsANewChain(cur realm, t *testing.T) {
 
 	testing.SetRealm(testing.NewUserRealm(initialOwner))
 	uassert.AbortsContains(t, cur, "only a registered drawer", func() { Draw(cross(cur), id, drawChain[1]) })
-	uassert.AbortsContains(t, cur, "64 hex", func() { SetDrawer(cross(cur), initialOwner, "abc") })
-	uassert.AbortsContains(t, cur, "64 hex", func() { SetDrawer(cross(cur), initialOwner, strings.Repeat("z", 64)) })
+	uassert.AbortsContains(t, cur, "64 lowercase hex", func() { SetDrawer(cross(cur), initialOwner, "abc") })
+	uassert.AbortsContains(t, cur, "64 lowercase hex", func() { SetDrawer(cross(cur), initialOwner, strings.ToUpper(drawChain[0])) })
+	uassert.AbortsContains(t, cur, "64 lowercase hex", func() { SetDrawer(cross(cur), initialOwner, strings.Repeat("z", 64)) })
 	SetDrawer(cross(cur), initialOwner, drawChain[0])
 	Draw(cross(cur), id, drawChain[1])
 	uassert.True(t, strings.Contains(Render("how-it-works"), "anchor: `"+drawChain[1]+"`"))

@@ -781,7 +781,7 @@ func TestOnlyRegisteredDrawersDraw(cur realm, t *testing.T) {
 	testing.SetRealm(testing.NewUserRealm(initialOwner))
 	SetDrawer(cross(cur), addrOf("keeper"), second2[0])
 	uassert.Equal(t, second2[0], DrawAnchor(addrOf("keeper")))
-	uassert.AbortsContains(t, cur, "64 hex", func() { SetDrawer(cross(cur), addrOf("keeper"), "abc") })
+	uassert.AbortsContains(t, cur, "64 lowercase hex", func() { SetDrawer(cross(cur), addrOf("keeper"), "abc") })
 	Draw(cross(cur), first, nextSecret())
 
 	testing.SetRealm(testing.NewUserRealm(addrOf("keeper")))

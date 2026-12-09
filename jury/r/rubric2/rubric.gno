@@ -424,8 +424,8 @@ func SetDrawer(cur realm, addr address, newAnchor string) {
 	if !addr.IsValid() {
 		panic("invalid address")
 	}
-	if b, err := hex.DecodeString(newAnchor); err != nil || len(b) != 32 {
-		panic("anchor must be 64 hex characters (a sha256)")
+	if b, err := hex.DecodeString(newAnchor); err != nil || len(b) != 32 || newAnchor != strings.ToLower(newAnchor) {
+		panic("anchor must be 64 lowercase hex characters (a sha256)")
 	}
 	if !drawers.Has(addr.String()) && drawers.Size() >= maxDrawers {
 		panic("at most " + strconv.Itoa(maxDrawers) + " drawers")
