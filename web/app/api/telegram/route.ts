@@ -1,5 +1,6 @@
 // Telegram delivers the bot's messages here. The secret header proves it is
 // Telegram; the value was given to Telegram when the webhook was set.
+import { SITE_URL } from "@/lib/config";
 import { handleUpdate, update } from "@/lib/server/alerts/bot";
 import { derive, same } from "@/lib/server/alerts/proof";
 import { openStore } from "@/lib/server/alerts/store";
@@ -8,6 +9,18 @@ import { errorText } from "@/lib/server/job";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+
+// Public and read-only: where Telegram sends updates and the last error it had. No secret in it.
+export async function GET() {
+  const token = process.env.TELEGRAM_BOT_TOKEN?.trim();
+  if (!token) return Response.json({ error: "not set up" }, { status: 503 });
+  try {
+    const info = await telegram(token).webhookInfo();
+    return Response.json({ ours: info.url === `${SITE_URL}/api/telegram`, ...info }, { headers: { "cache-control": "no-store" } });
+  } catch (err) {
+    return Response.json({ error: errorText(err) }, { status: 502, headers: { "cache-control": "no-store" } });
+  }
+}
 
 export async function POST(request: Request) {
   const token = process.env.TELEGRAM_BOT_TOKEN?.trim();

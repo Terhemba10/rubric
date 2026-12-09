@@ -15,6 +15,16 @@ export class TelegramError extends Error {
   }
 }
 
+/** The error's name, message and cause, with the token cut out. */
+export function why(err: unknown, token: string): string {
+  const parts: string[] = [];
+  for (let e: unknown = err, i = 0; e && i < 3; e = (e as { cause?: unknown }).cause, i++) {
+    const { name, message, code } = e as { name?: string; message?: string; code?: string };
+    parts.push([name, code, message].filter(Boolean).join(" "));
+  }
+  return parts.join(" <- ").split(token).join("[token]").slice(0, 300);
+}
+
 export type Telegram = ReturnType<typeof telegram>;
 
 export function telegram(token: string, request: typeof fetch = fetch) {
@@ -28,7 +38,7 @@ export function telegram(token: string, request: typeof fetch = fetch) {
         signal: AbortSignal.timeout(10_000),
       });
     } catch (err) {
-      throw new TelegramError(`Telegram ${method}: no answer (${err instanceof Error ? err.name : "error"})`, 0);
+      throw new TelegramError(`Telegram ${method}: no answer (${why(err, token)})`, 0);
     }
     if (!response.ok) {
       const reply = (await response.json().catch(() => null)) as { description?: string } | null;
@@ -45,6 +55,19 @@ export function telegram(token: string, request: typeof fetch = fetch) {
         reply_markup: { inline_keyboard: message.buttons.map((b) => [b]) },
       }),
     acknowledge: (id: string) => call("answerCallbackQuery", { callback_query_id: id }),
+    /** What Telegram has on record for the webhook: our URL and its last error. */
+    webhookInfo: async () => {
+      let response: Response;
+      try {
+        response = await request(`https://api.telegram.org/bot${token}/getWebhookInfo`, { signal: AbortSignal.timeout(10_000) });
+      } catch (err) {
+        throw new TelegramError(`Telegram getWebhookInfo: no answer (${why(err, token)})`, 0);
+      }
+      const reply = (await response.json().catch(() => null)) as { ok?: boolean; result?: Record<string, unknown> } | null;
+      if (!reply?.ok || !reply.result) throw new TelegramError(`Telegram getWebhookInfo: ${response.status}`, response.status);
+      const { url, pending_update_count, last_error_date, last_error_message, has_custom_certificate } = reply.result;
+      return { url, pending_update_count, last_error_date, last_error_message, has_custom_certificate };
+    },
     /** Points the bot at this site. Safe to repeat. */
     setWebhook: () =>
       call("setWebhook", {
