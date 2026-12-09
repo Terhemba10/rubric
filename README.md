@@ -256,4 +256,4 @@ scripts/gno.sh test -v ./jury/r/rubric
 
 ## Licence
 
-To be decided.
+MIT, see [LICENSE](LICENSE).
