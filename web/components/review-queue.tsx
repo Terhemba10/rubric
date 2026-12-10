@@ -15,7 +15,7 @@ import { useQuery } from "@/lib/client/useQuery";
 import { MAX_DRAWERS, SMALL_TX_UGNOT, SPAM_FEE_UGNOT } from "@/lib/config";
 import { caseLabel, gnot, kindLabel, shortAddress } from "@/lib/format";
 import { isSha256 } from "@/lib/post/validate";
-import { Answers, PromptCard, Rubric } from "./task-view";
+import { Answers, Guidelines, PromptCard, Rubric } from "./task-view";
 import { Footer, Loadable, PageHeader, Pill, type Tone } from "./ui";
 import { useAction } from "./use-action";
 import { useWallet } from "./wallet";
@@ -88,6 +88,7 @@ function RequestCard({ r, staff, address }: { r: RequestInfo; staff: boolean; ad
         <div className="request-body">
           <PromptCard task={t} />
           <Answers task={t} picked={null} canPick={false} onPick={() => undefined} />
+          <Guidelines task={t} />
           <Rubric text={t.rubric} />
           {r.hidden && <p className="alert warning">Reported and hidden from the public queue. Only staff can open it.</p>}
         </div>

@@ -22,7 +22,9 @@ export type TaskType =
   | "chat-score"
   | "image-score"
   | "image-ab-captions"
-  | "image-ab-images";
+  | "image-ab-images"
+  | "text-rank3"
+  | "text-rank4";
 
 export const TASK_TYPES: { id: TaskType; label: string; hint: string }[] = [
   { id: "text-ab", label: "Text · A/B", hint: "Raters pick the better of two text answers." },
@@ -32,9 +34,15 @@ export const TASK_TYPES: { id: TaskType; label: string; hint: string }[] = [
   { id: "image-score", label: "Image · score 1–5", hint: "One image; raters score it (the answer says what to judge)." },
   { id: "image-ab-captions", label: "Image · A/B captions", hint: "One image and two captions; raters pick the better caption." },
   { id: "image-ab-images", label: "Image · A/B images", hint: "Two images for one prompt; raters pick the better image." },
+  { id: "text-rank3", label: "Text · rank 3", hint: "Three text answers; raters put them in order, best first." },
+  { id: "text-rank4", label: "Text · rank 4", hint: "Four text answers; raters put them in order, best first." },
 ];
 
-export type TaskShape = { kind: "ab" | "score"; format: "text" | "chat" | "image"; images: 0 | 1 | 2 };
+/** Types only a realm with ranking tasks accepts. */
+export const RANK_TYPES: TaskType[] = ["text-rank3", "text-rank4"];
+export const isRankType = (t: TaskType) => RANK_TYPES.includes(t);
+
+export type TaskShape = { kind: "ab" | "score" | "rank"; format: "text" | "chat" | "image"; images: 0 | 1 | 2 };
 
 export function shapeOf(type: TaskType): TaskShape {
   switch (type) {
@@ -52,6 +60,9 @@ export function shapeOf(type: TaskType): TaskShape {
       return { kind: "ab", format: "image", images: 1 };
     case "image-ab-images":
       return { kind: "ab", format: "image", images: 2 };
+    case "text-rank3":
+    case "text-rank4":
+      return { kind: "rank", format: "text", images: 0 };
   }
 }
 
@@ -62,6 +73,9 @@ export type PostForm = {
   prompt: string;
   answerA: string;
   answerB: string;
+  /** ranking tasks only */
+  answerC: string;
+  answerD: string;
   rubric: string;
   imageAURL: string;
   imageASha: string;
@@ -71,6 +85,8 @@ export type PostForm = {
   reward: string;
   /** the requester's estimate of minutes per juror */
   minutes: number;
+  /** 0 = not in a project */
+  projectID: number;
 };
 
 export const EMPTY_FORM: PostForm = {
@@ -80,6 +96,8 @@ export const EMPTY_FORM: PostForm = {
   prompt: "",
   answerA: "",
   answerB: "",
+  answerC: "",
+  answerD: "",
   rubric: "",
   imageAURL: "",
   imageASha: "",
@@ -87,6 +105,7 @@ export const EMPTY_FORM: PostForm = {
   imageBSha: "",
   reward: "1",
   minutes: 10,
+  projectID: 0,
 };
 
 const encoder = new TextEncoder();
@@ -150,9 +169,17 @@ export function validatePost(form: PostForm, minReward: number = MIN_REWARD_UGNO
   } else {
     const a = byteLength(form.answerA);
     if (a === 0 || a > LIMITS.answer) errors.answerA = `Answer A must be 1–${LIMITS.answer} bytes (now ${a}).`;
-    if (kind === "ab") {
+    if (kind === "ab" || kind === "rank") {
       const b = byteLength(form.answerB);
       if (b === 0 || b > LIMITS.answer) errors.answerB = `Answer B must be 1–${LIMITS.answer} bytes (now ${b}).`;
+    }
+    if (kind === "rank") {
+      const c = byteLength(form.answerC);
+      if (c === 0 || c > LIMITS.answer) errors.answerC = `Answer C must be 1–${LIMITS.answer} bytes (now ${c}).`;
+      if (form.type === "text-rank4") {
+        const d = byteLength(form.answerD);
+        if (d === 0 || d > LIMITS.answer) errors.answerD = `Answer D must be 1–${LIMITS.answer} bytes (now ${d}).`;
+      }
     }
   }
 
@@ -179,6 +206,10 @@ export function validatePost(form: PostForm, minReward: number = MIN_REWARD_UGNO
 export function postArgs(form: PostForm, hourly = false): string[] {
   const { kind, images } = shapeOf(form.type);
   const { format } = shapeOf(form.type);
+  if (kind === "rank") {
+    // PostRank(category, question, prompt, a, b, c, d, rubric, minutes, projectID); d is empty for three answers.
+    return [form.category, form.question, form.prompt, form.answerA, form.answerB, form.answerC, form.type === "text-rank4" ? form.answerD : "", form.rubric, String(form.minutes), String(form.projectID)];
+  }
   return [
     kind,
     format,
@@ -192,6 +223,9 @@ export function postArgs(form: PostForm, hourly = false): string[] {
     images >= 1 ? form.imageASha : "",
     images === 2 ? form.imageBURL : "",
     images === 2 ? form.imageBSha : "",
-    ...(hourly ? [String(form.minutes), "0"] : []),
+    ...(hourly ? [String(form.minutes), String(form.projectID)] : []),
   ];
 }
+
+/** The realm function that takes a form: rankings have their own. */
+export const postFunc = (form: PostForm) => (shapeOf(form.type).kind === "rank" ? "PostRank" : "Post");

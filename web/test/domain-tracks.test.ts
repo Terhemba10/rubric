@@ -101,3 +101,9 @@ describe("the drawer's expert wait", () => {
     expect(expertWait("insufficient fee")).toBeNull();
   });
 });
+
+describe("the drawer's wait for raters who chose a domain", () => {
+  it("is also an expected wait", () => {
+    expect(expertWait("panic: waiting for 2 more coding raters")).toBe("waiting for 2 more coding raters");
+  });
+});

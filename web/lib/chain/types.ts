@@ -59,11 +59,48 @@ const taskInfoV2Hourly = struct({ ...taskV2Fields, panel: int, expertsOnly: bool
  * The domain-track realm adds the panel size and the experts-only switch, the hourly-rate realm the estimated minutes.
  * An older copy reads as unknown (0, false, 0, 0).
  */
+const NO_PROJECT = { answerC: "", answerD: "", projectID: 0, projectTitle: "", guidelines: "" };
+/** The ranking, projects and guidelines realm: answers C and D sit after answer B, the project fields before the minutes. */
+const taskInfoV2Latest = struct({
+  id: int,
+  kind: str,
+  category: str,
+  question: str,
+  prompt: str,
+  answerA: str,
+  answerB: str,
+  answerC: str,
+  answerD: str,
+  rubric: str,
+  case: caseInfo,
+  format: str,
+  imageAURL: str,
+  imageASha: str,
+  imageBURL: str,
+  imageBSha: str,
+  requester: str,
+  approver: str,
+  reasoning: str,
+  reasonBy: str,
+  panel: int,
+  expertsOnly: bool,
+  expertsNeeded: int,
+  projectID: int,
+  projectTitle: str,
+  guidelines: str,
+  minutes: int,
+});
 const taskInfoV2: Schema<TaskInfo> = either<TaskInfo>(
-  taskInfoV2Hourly,
-  (v) => ({ ...taskInfoV2Domains(v), minutes: 0 }),
-  (v) => ({ ...taskInfoV2Old(v), panel: 0, expertsOnly: false, expertsNeeded: 0, minutes: 0 }),
+  (v) => rankKind(taskInfoV2Latest(v)),
+  (v) => ({ ...NO_PROJECT, ...taskInfoV2Hourly(v) }),
+  (v) => ({ ...NO_PROJECT, ...taskInfoV2Domains(v), minutes: 0 }),
+  (v) => ({ ...NO_PROJECT, ...taskInfoV2Old(v), panel: 0, expertsOnly: false, expertsNeeded: 0, minutes: 0 }),
 );
+
+/** A ranking is "rank3" or "rank4" here, so one string says how many answers there are. */
+function rankKind<T extends { kind: string; answerD: string }>(t: T): T {
+  return t.kind === "rank" ? { ...t, kind: t.answerD ? "rank4" : "rank3" } : t;
+}
 
 export type TaskInfo = Infer<typeof taskInfoV1> & {
   /** "text", "chat" or "image"; v1 tasks are all text */
@@ -85,6 +122,14 @@ export type TaskInfo = Infer<typeof taskInfoV1> & {
   expertsNeeded: number;
   /** the requester's estimate of minutes per juror; 0 when not given */
   minutes: number;
+  /** answers C and D, for a ranking only */
+  answerC: string;
+  answerD: string;
+  /** 0 = not in a project */
+  projectID: number;
+  projectTitle: string;
+  /** the project's guidelines, shown above the rubric */
+  guidelines: string;
 };
 
 const NO_EXTRAS = {
@@ -101,6 +146,7 @@ const NO_EXTRAS = {
   expertsOnly: false,
   expertsNeeded: 0,
   minutes: 0,
+  ...NO_PROJECT,
 };
 
 export const taskInfoFor = (v2: boolean): ((v: unknown) => TaskInfo) =>
@@ -203,10 +249,15 @@ export type DomainInfo = Infer<typeof domainOld> & {
   minRate?: number;
 };
 export const domainInfo: Schema<DomainInfo> = either<DomainInfo>(domainHourly, (v) => domainOld(v));
-export const badgeInfo = struct({ domain: str, source: str });
-export type BadgeInfo = Infer<typeof badgeInfo>;
+const badgeOld = struct({ domain: str, source: str });
+const badgeLatest = struct({ domain: str, source: str, level: str });
+export type BadgeInfo = Infer<typeof badgeOld> & {
+  /** "provisional" until the record confirms it, then "expert"; "" for a realm without levels */
+  level: string;
+};
+export const badgeInfo: Schema<BadgeInfo> = either<BadgeInfo>(badgeLatest, (v) => ({ ...badgeOld(v), level: "" }));
 
-export const raterInfo = struct({
+const raterFields = {
   address: str,
   name: str,
   ai: bool,
@@ -214,7 +265,16 @@ export const raterInfo = struct({
   juror: jurorInfo,
   agreement: int,
   categories: list(categoryStats),
-});
+};
+const raterOld = struct(raterFields);
+const raterLatest = struct({ ...raterFields, areas: list(str), level: str });
+type RaterShape = Infer<typeof raterOld> & {
+  /** domains the rater opted into; empty means every domain */
+  areas: string[];
+  /** "rater", "expert", "appeal-juror" or "suspended"; "" for a realm without levels */
+  level: string;
+};
+export const raterInfo: Schema<RaterShape> = either<RaterShape>(raterLatest, (v) => ({ ...raterOld(v), areas: [], level: "" }));
 
 export const juryConfig = struct({
   initialJurors: int,
@@ -241,3 +301,14 @@ export type JurorInfo = Infer<typeof jurorInfo>;
 export type CategoryStats = Infer<typeof categoryStats>;
 export type RaterInfo = Infer<typeof raterInfo>;
 export type JuryConfig = Infer<typeof juryConfig>;
+
+export const projectInfo = struct({ id: int, owner: str, title: str, guidelines: str, at: int });
+export type ProjectInfo = Infer<typeof projectInfo>;
+export const quizQuestion = struct({ id: int, text: str, options: str });
+export type QuizQuestion = Infer<typeof quizQuestion>;
+export const quizStatus = struct({ fails: int, nextAttempt: int, locked: bool, passed: bool });
+export type QuizStatus = Infer<typeof quizStatus>;
+export const suspensionInfo = struct({ rater: str, reason: str, cases: str, at: int, status: str, appealed: bool, reviewCase: int });
+export type SuspensionInfo = Infer<typeof suspensionInfo>;
+export const shadowRow = struct({ domain: str, committed: int, revealed: int, agreed: int });
+export type ShadowRow = Infer<typeof shadowRow>;

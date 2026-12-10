@@ -5,6 +5,11 @@ import {
   badgeInfo,
   domainInfo,
   drawerInfo,
+  projectInfo,
+  quizQuestion,
+  quizStatus,
+  shadowRow,
+  suspensionInfo,
   juryConfig,
   raterInfo,
   requestInfo,
@@ -13,6 +18,11 @@ import {
   type BadgeInfo,
   type DomainInfo,
   type DrawerInfo,
+  type ProjectInfo,
+  type QuizQuestion,
+  type QuizStatus,
+  type ShadowRow,
+  type SuspensionInfo,
   type RaterInfo,
   type RequestInfo,
   type RequestStatus,
@@ -55,6 +65,11 @@ export const isAddress = (s: string) => ADDRESS.test(s);
 function addr(a: string): string {
   if (!isAddress(a)) throw new Error("not a gno address");
   return `address("${a}")`;
+}
+/** A string literal built only from lower-case letters, digits and "-", the shape of a domain name. */
+function text(s: string): string {
+  if (!/^[a-z0-9-]{1,24}$/.test(s)) throw new Error("not a domain name");
+  return `"${s}"`;
 }
 function num(n: number): string {
   if (!Number.isSafeInteger(n) || n < 0) throw new Error("not a whole number");
@@ -151,4 +166,19 @@ export async function getBadgesFor(addresses: string[]): Promise<Record<string, 
   return out;
 }
 
-export type { BadgeInfo, DomainInfo, DrawerInfo };
+// ---- projects, quiz, shadow vote, removal rule, areas (the realm from commit 1863a4a on) ----
+
+export const getProject = (id: number): Promise<ProjectInfo | null> => found(`ProjectOf(${num(id)})`, projectInfo);
+export const getProjectsOf = (a: string) => one(`ProjectsOf(${addr(a)})`, list(projectInfo));
+export const getQuizFor = (a: string, domain: string) => one(`QuizFor(${addr(a)}, ${text(domain)})`, list(quizQuestion));
+export const getQuizStatus = (a: string, domain: string) => one(`QuizStatusOf(${addr(a)}, ${text(domain)})`, quizStatus);
+export const getShadowStats = () => one("ShadowStats()", list(shadowRow));
+export const getShadowJudge = () => one("ShadowJudge()", str);
+export const getSuspension = (a: string): Promise<SuspensionInfo | null> => found(`SuspensionOf(${addr(a)})`, suspensionInfo);
+export const getAreasOf = (a: string) => one(`AreasOf(${addr(a)})`, list(str));
+export const getWindowOf = async (a: string, domain: string) => {
+  const [agreed, of] = await evaluate(`WindowOf(${addr(a)}, ${text(domain)})`);
+  return { agreed: int(agreed), of: int(of) };
+};
+
+export type { BadgeInfo, DomainInfo, DrawerInfo, ProjectInfo, QuizQuestion, QuizStatus, ShadowRow, SuspensionInfo };

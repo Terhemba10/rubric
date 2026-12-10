@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { myAction, phaseEnd, type CaseView } from "@/lib/cases";
 import type { Phase } from "@/lib/chain/types";
+import { isRank, rankSize } from "@/lib/rank";
 import { caseLabel, duration, PHASE_LABEL, shortAddress } from "@/lib/format";
 import { Pill, type Tone } from "./ui";
 
@@ -44,7 +45,7 @@ export function CasesTable({ cases, height, address }: { cases: CaseView[]; heig
                 <td>
                   {task.question}
                   <div className="small muted">
-                    {task.category} · {task.kind === "ab" ? "A or B" : "score 1–5"}
+                    {task.category} · {task.kind === "ab" ? "A or B" : isRank(task.kind) ? `rank ${rankSize(task.kind)}` : "score 1–5"}
                     {task.format !== "text" && ` · ${task.format}`}
                     {task.requester && <> · posted by <span className="mono">{shortAddress(task.requester)}</span></>}
                   </div>

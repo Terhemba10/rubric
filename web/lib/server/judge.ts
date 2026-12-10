@@ -8,6 +8,7 @@ import { IS_V2, VOTE_ABSTAIN } from "../config";
 import { getBalance, getConfig, getRater, getRound, getTask } from "../chain/reads";
 import { openWallet, send, sha256hex, simulate } from "../chain/tx";
 import type { RaterInfo, TaskInfo } from "../chain/types";
+import { isRank } from "../rank";
 import { errorText, type Log, outOfTime } from "./job";
 import { ImageRefused, loadImages } from "./images";
 import { type Provider, providerFor } from "./providers";
@@ -84,6 +85,12 @@ async function commit(
   log: Log,
 ): Promise<void> {
   const salt = saltFor(mnemonic, task.id, task.case.rounds - 1);
+  if (isRank(task.kind)) {
+    // The judge does not rank answers yet: it abstains (no reward, no penalty) instead of guessing.
+    const hash = await sealVote(wallet, me, task, VOTE_ABSTAIN, salt);
+    log("judge", `case ${task.id}: abstaining, the AI judge does not rank answers yet (${hash})`);
+    return;
+  }
   let images;
   try {
     images = await loadImages(task);
@@ -110,7 +117,7 @@ async function explain(wallet: GnoWallet, me: RaterInfo, provider: Provider, dea
     if (outOfTime(deadline)) return;
     try {
       const task = await getTask(id);
-      if (!task || task.reasoning !== "" || (task.case.phase !== "appeal" && task.case.phase !== "final")) continue;
+      if (!task || isRank(task.kind) || task.reasoning !== "" || (task.case.phase !== "appeal" && task.case.phase !== "final")) continue;
       // The vote that counted is the one this judge revealed in the last round.
       const round = await getRound(id, task.case.rounds - 1);
       const seat = round?.seats.find((s) => s.juror === me.address);

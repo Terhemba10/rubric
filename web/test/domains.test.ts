@@ -11,7 +11,7 @@ function rater(address: string, categories: ReturnType<typeof cat>[], ai = false
   const sum = (k: "coherent" | "incoherent" | "missed" | "won" | "lost" | "seats") => categories.reduce((n, c) => n + c[k], 0);
   return {
     address, name: "", ai, model: "",
-    agreement: 0,
+    agreement: 0, areas: [], level: "",
     categories,
     juror: {
       address, stake: 0, locked: 0, free: 0, drawWeight: 0, pending: 0, pendingAt: 0, withdrawing: 0, withdrawAt: 0, activeCases: [],

@@ -27,7 +27,7 @@ function isSealed(v: unknown): v is SealedVote {
     Number.isInteger(s.round) &&
     typeof s.address === "string" &&
     Number.isInteger(s.vote) &&
-    ((s.vote >= 1 && s.vote <= 16) || s.vote === VOTE_ABSTAIN) &&
+    ((s.vote >= 1 && s.vote <= 24) || s.vote === VOTE_ABSTAIN) &&
     typeof s.salt === "string" &&
     s.salt.length >= 16 &&
     s.salt.length <= 128

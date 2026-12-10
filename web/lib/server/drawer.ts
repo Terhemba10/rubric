@@ -19,7 +19,7 @@ export const HELD_CASES: ReadonlySet<number> = IS_V2 ? new Set() : new Set([3, 4
  * realm does not advance the draw chain on a revert, so nothing is spent and the next tick tries again.
  */
 export function expertWait(message: string): string | null {
-  return /waiting for \d+ more [a-z-]+ experts?/.exec(message)?.[0] ?? null;
+  return /waiting for \d+ more [a-z-]+ (?:experts?|raters?)/.exec(message)?.[0] ?? null;
 }
 
 export async function runDrawer(mnemonic: string, deadline: number, log: Log): Promise<void> {

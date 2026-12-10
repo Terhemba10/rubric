@@ -1,5 +1,6 @@
 "use client";
 
+import { isRank } from "@/lib/rank";
 import { explainSeat } from "@/lib/front-door";
 import { domainLabel, domainOf, isSensitive, resultLabel, SENSITIVE_BANNER, waitingForExperts } from "@/lib/domains";
 import Link from "next/link";
@@ -12,7 +13,7 @@ import { useQuery } from "@/lib/client/useQuery";
 import { CHAIN_NAME, IS_V2, REALM_PATH, REALM_URL, RECLAIM_BLOCKS, VOTE_ABSTAIN } from "@/lib/config";
 import { caseLabel, gnot, kindLabel, PHASE_LABEL, roughly, shortAddress, signedGnot, voteLabel } from "@/lib/format";
 import { timeLeft } from "./cases";
-import { Answers, PromptCard, Rubric } from "./task-view";
+import { Answers, Guidelines, PromptCard, Rubric } from "./task-view";
 import { Footer, Loadable, Pill, WalletButton, WalletError } from "./ui";
 import { useAction } from "./use-action";
 import { useWallet } from "./wallet";
@@ -147,9 +148,10 @@ function Case({ data }: { data: Data }) {
       <div className="pin-scope">
         <PromptCard task={task} footer={IS_V2 ? undefined : <span className="small muted">Public calibration task posted by the realm owner. No client data.</span>} />
 
-        <Answers task={task} picked={shown} canPick={canPick} onPick={setPicked} />
+        <Answers task={task} picked={shown} canPick={canPick} onPick={(v) => setPicked(v === 0 ? null : v)} />
       </div>
 
+      <Guidelines task={task} />
       <Rubric text={task.rubric} />
 
       <Action data={data} seat={seat} picked={picked} onSealed={setMine} />
@@ -288,7 +290,7 @@ function Action({
           text="Your choice is locked with a secret. Adena asks you to sign once. The secret is saved in this browser so you can reveal later."
         >
           <button type="button" className="button primary" disabled={picked === null || busy} onClick={seal}>
-            {busy ? "Waiting for Adena…" : picked === null ? (task.kind === "ab" ? "Pick an answer first" : "Pick a score first") : `Seal vote for ${voteLabel(task.kind, picked)}`}
+            {busy ? "Waiting for Adena…" : picked === null ? (task.kind === "ab" ? "Pick an answer first" : isRank(task.kind) ? "Rank every answer first" : "Pick a score first") : `Seal vote for ${voteLabel(task.kind, picked)}`}
           </button>
         </Box>
         <p className="alert warning">

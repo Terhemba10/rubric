@@ -1,4 +1,5 @@
 import { UGNOT_PER_GNOT } from "./config";
+import { isRank, rankSize, rankText } from "./rank";
 import type { Phase, RaterInfo, Stats } from "./chain/types";
 
 // Onyx averaged 3.65 s a block over 200 blocks (docs/gas.md). Times are estimates.
@@ -32,11 +33,13 @@ export function roughly(blocks: number): string {
 
 export const settledSeats = (s: Stats) => s.coherent + s.incoherent + s.missed + s.neutral + s.abstained + s.near;
 
-export const kindLabel = (kind: string) => (kind === "ab" ? "A/B comparison" : "Score 1–5");
+export const kindLabel = (kind: string) =>
+  kind === "ab" ? "A/B comparison" : isRank(kind) ? `Rank ${rankSize(kind)} answers` : "Score 1–5";
 
 export function voteLabel(kind: string, vote: number): string {
   if (vote === 255) return "Abstained";
   if (vote === 0) return "—";
+  if (isRank(kind)) return rankText(rankSize(kind), vote);
   return kind === "ab" ? (vote === 1 ? "A" : "B") : String(vote);
 }
 

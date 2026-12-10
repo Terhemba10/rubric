@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState, type ReactNode } from "react";
-import { getDomainSettings, getRequestCount, getRequests } from "@/lib/chain/reads";
+import { getDomainSettings, getProjectsOf, getRequestCount, getRequests } from "@/lib/chain/reads";
 import { DEPOSIT_UGNOT, POST_STORAGE_UGNOT, RECLAIM_BLOCKS, SPAM_FEE_UGNOT } from "@/lib/config";
 import { gnot, roughly } from "@/lib/format";
 import { fetchImage, MAX_IMAGE_BYTES, type ImageFetch } from "@/lib/image";
@@ -16,12 +16,15 @@ import {
   postArgs,
   shapeOf,
   TASK_TYPES,
+  isRankType,
+  postFunc,
   totalUgnot,
   validatePost,
   type PostForm as Form,
 } from "@/lib/post/validate";
 import { DOMAINS, domainLabel, domainOf, EXPERT_ONLY_NOTE, isSensitive, SENSITIVE_BANNER, SENSITIVE_NOTICE, settingOf, type DomainSetting } from "@/lib/domains";
 import { HOURLY_NOTE, hourlyRate, hourlyText, MINUTES, minRewardFor } from "@/lib/front-door";
+import type { ProjectInfo } from "@/lib/chain/types";
 import { withRetry } from "@/lib/client/useQuery";
 import { Conversation } from "./task-view";
 import { WalletButton } from "./ui";
@@ -141,6 +144,13 @@ export function PostTask() {
   const [agreed, setAgreed] = useState(false);
   const [tried, setTried] = useState(false);
   const [domainSettings, setDomainSettings] = useState<DomainSetting[] | undefined>();
+  // Projects exist only in a realm with ranking tasks; a failed read means this realm has neither.
+  const [projects, setProjects] = useState<ProjectInfo[] | undefined>();
+  useEffect(() => {
+    let live = true;
+    if (address) getProjectsOf(address).then((p) => live && setProjects(p), () => live && setProjects(undefined));
+    return () => { live = false; };
+  }, [address]);
   useEffect(() => {
     let live = true;
     withRetry(getDomainSettings).then((s) => live && setDomainSettings(s), () => {});
@@ -202,7 +212,7 @@ export function PostTask() {
       setTried(true);
       if (Object.keys(errors).length > 0 || total === null) throw new Error("Fix the fields marked in red first.");
       if (!agreed) throw new Error("Confirm the content rules first.");
-      await call("Post", postArgs(effective, hourly), total);
+      await call(postFunc(effective), postArgs(effective, hourly), total);
       // The wallet reply carries no return value: find the request by its owner and question.
       let id: number | null = null;
       try {
@@ -230,7 +240,7 @@ export function PostTask() {
       <section className="card panel" aria-label="Task type">
         <span className="label">Type</span>
         <div className="type-grid" role="radiogroup" aria-label="Task type">
-          {TASK_TYPES.map((t) => (
+          {TASK_TYPES.filter((t) => projects !== undefined || !isRankType(t.id)).map((t) => (
             <button key={t.id} type="button" role="radio" aria-checked={form.type === t.id} className={form.type === t.id ? "type-option on" : "type-option"} onClick={() => set({ type: t.id })}>
               {t.label}
               <span className="small">{t.hint}</span>
@@ -311,12 +321,37 @@ export function PostTask() {
             >
               <textarea className={shown("answerA") ? "invalid" : ""} rows={5} value={form.answerA} onChange={(e) => set({ answerA: e.target.value })} />
             </Field>
-            {shape.kind === "ab" && (
+            {(shape.kind === "ab" || shape.kind === "rank") && (
               <Field label={shape.format === "image" ? "Caption B" : shape.format === "chat" ? "Reply B" : "Answer B"} counter={<Counter value={form.answerB} max={LIMITS.answer} />} error={shown("answerB")}>
                 <textarea className={shown("answerB") ? "invalid" : ""} rows={5} value={form.answerB} onChange={(e) => set({ answerB: e.target.value })} />
               </Field>
             )}
           </>
+        )}
+
+        {shape.kind === "rank" && (
+          <>
+            <Field label="Answer C" counter={<Counter value={form.answerC} max={LIMITS.answer} />} error={shown("answerC")}>
+              <textarea className={shown("answerC") ? "invalid" : ""} rows={5} value={form.answerC} onChange={(e) => set({ answerC: e.target.value })} />
+            </Field>
+            {form.type === "text-rank4" && (
+              <Field label="Answer D" counter={<Counter value={form.answerD} max={LIMITS.answer} />} error={shown("answerD")}>
+                <textarea className={shown("answerD") ? "invalid" : ""} rows={5} value={form.answerD} onChange={(e) => set({ answerD: e.target.value })} />
+              </Field>
+            )}
+          </>
+        )}
+
+        {projects !== undefined && (
+          <Field label="Project (optional)" hint="A project adds guidelines that raters see above your rubric. Guidelines are public on chain.">
+            <select value={form.projectID} onChange={(e) => set({ projectID: Number(e.target.value) })}>
+              <option value={0}>No project</option>
+              {projects.map((p) => (
+                <option key={p.id} value={p.id}>{p.title}</option>
+              ))}
+            </select>
+            <span className="small muted">Only you can post into your projects. <Link href="/projects">Create or see projects</Link></span>
+          </Field>
         )}
 
         <Field label="Rubric" counter={<Counter value={form.rubric} max={LIMITS.rubric} />} hint="What counts as better. Raters judge only against this." error={shown("rubric")}>

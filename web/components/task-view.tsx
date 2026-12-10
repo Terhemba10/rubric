@@ -7,6 +7,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import type { TaskInfo } from "@/lib/chain/types";
 import { shortAddress } from "@/lib/format";
 import { isHttps, verifyImage, type Verification } from "@/lib/image";
+import { isRank, orderOf, rankSize, rankText, voteOfOrder } from "@/lib/rank";
 import { parseChat } from "@/lib/post/chat";
 import { Pill } from "./ui";
 
@@ -113,6 +114,7 @@ export function Answers({
   onPick: (vote: number) => void;
 }) {
   const two = hasTwoImages(task);
+  if (isRank(task.kind)) return <RankAnswers task={task} picked={picked} canPick={canPick} onPick={onPick} />;
   const noun = task.format === "chat" ? "Reply" : two ? "Image" : task.format === "image" ? "Caption" : "Answer";
   if (task.kind === "score") {
     return (
@@ -168,6 +170,62 @@ export function Answers({
           )}
         </div>
       ))}
+    </div>
+  );
+}
+
+/** A ranking: the juror clicks the answers best first. A complete ordering is one vote number; an incomplete one is 0. */
+function RankAnswers({ task, picked, canPick, onPick }: { task: TaskInfo; picked: number | null; canPick: boolean; onPick: (vote: number) => void }) {
+  const k = rankSize(task.kind);
+  const texts = [task.answerA, task.answerB, task.answerC, task.answerD].slice(0, k);
+  const [order, setOrder] = useState<number[]>(() => (picked ? (orderOf(k, picked) ?? []) : []));
+  const final = task.case.phase === "final" ? orderOf(k, task.case.ruling) : null;
+  const choose = (i: number) => {
+    // Clicking an answer already in the order takes it and every later one out again.
+    const at = order.indexOf(i);
+    const next = at >= 0 ? order.slice(0, at) : [...order, i];
+    setOrder(next);
+    onPick(next.length === k ? voteOfOrder(next) : 0);
+  };
+  return (
+    <div className="stack">
+      {voting(task) && (
+        <span className="small muted">
+          Click the answers in order, best first. Click an answer again to take it out. {order.length}/{k} chosen
+          {order.length === k ? `: ${rankText(k, voteOfOrder(order))}` : ""}.
+        </span>
+      )}
+      <div className="grid two">
+        {texts.map((text, i) => {
+          const place = order.indexOf(i);
+          return (
+            <div key={i} className={place >= 0 ? "card panel picked" : "card panel"}>
+              <div className="answer-head">
+                <span className="answer-name">Answer {"ABCD"[i]}</span>
+                {place >= 0 && <span className="pill solid">Your #{place + 1}</span>}
+                {final && <span className="pill success">Jury #{final.indexOf(i) + 1}</span>}
+              </div>
+              <p className="answer">{text}</p>
+              {voting(task) && (
+                <button type="button" className={place >= 0 ? "button choose on" : "button choose"} aria-pressed={place >= 0} disabled={!canPick} onClick={() => choose(i)}>
+                  {place >= 0 ? `Your #${place + 1}: take out` : `Rank ${"ABCD"[i]}`}
+                </button>
+              )}
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+/** The project's guidelines, above the rubric. They are public on chain. */
+export function Guidelines({ task }: { task: TaskInfo }) {
+  if (!task.guidelines && !task.projectTitle) return null;
+  return (
+    <div className="card panel">
+      <span className="label">Project guidelines{task.projectTitle ? `: ${task.projectTitle}` : ""}</span>
+      {task.guidelines && <p className="answer">{task.guidelines}</p>}
     </div>
   );
 }

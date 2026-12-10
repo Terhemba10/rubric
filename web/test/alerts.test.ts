@@ -151,7 +151,7 @@ const round = (over: Partial<RoundInfo> = {}): RoundInfo => ({
 });
 const task = (phase: TaskInfo["case"]["phase"], ruling = 0, rounds = 1): TaskInfo => ({
   id: 10, kind: "ab", category: "e2e-test", question: "q", prompt: "p", answerA: "a", answerB: "b", rubric: "r",
-  format: "text", imageAURL: "", imageASha: "", imageBURL: "", imageBSha: "", requester: "", approver: "", reasoning: "", reasonBy: "", panel: 3, expertsOnly: false, expertsNeeded: 0, minutes: 0,
+  format: "text", imageAURL: "", imageASha: "", imageBURL: "", imageBSha: "", requester: "", approver: "", reasoning: "", reasonBy: "", panel: 3, expertsOnly: false, expertsNeeded: 0, minutes: 0, answerC: "", answerD: "", projectID: 0, projectTitle: "", guidelines: "",
   case: { id: 10, options: 2, phase, needsAdvance: false, canDraw: false, ruling, rounds, reward: 0, fees: 0, createdAt: 0, drawFrom: 0, drawDeadline: 0 },
 });
 
