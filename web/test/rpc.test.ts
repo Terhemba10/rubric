@@ -150,3 +150,23 @@ describe("the status call", () => {
     }
   });
 });
+
+describe("sharing the health check between reads", () => {
+  it("checks once before a burst of reads when reuse is on, and always before a send", async () => {
+    let statusCalls = 0;
+    const pool = new RpcPool<string>({
+      urls: ["https://a"], chainId: "onyx-1", reuseMs: 1500, now: () => 1_000_000,
+      status: async () => (statusCalls++, { network: "onyx-1", catchingUp: false, height: 10, blockTime: 1_000_000 }),
+      provider: async (url) => url,
+    });
+    await Promise.all([pool.run(async () => 1), pool.run(async () => 2), pool.run(async () => 3)]);
+    // three reads started together: one shared check before, and a fresh check after each
+    expect(statusCalls).toBe(4);
+    const before = statusCalls;
+    await pool.run(async () => 4);
+    expect(statusCalls - before).toBe(1); // reused pre-check, fresh post-check
+    const sends = statusCalls;
+    await pool.run(async () => 5, false);
+    expect(statusCalls - sends).toBeGreaterThanOrEqual(1);
+  });
+});

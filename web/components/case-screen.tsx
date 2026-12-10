@@ -45,21 +45,28 @@ async function postedRequest(task: TaskInfo): Promise<RequestInfo | null> {
 async function load(id: number): Promise<Data | null> {
   const view = await loadCase(id);
   if (!view) return null;
-  const earlier = await Promise.all(
-    Array.from({ length: Math.max(0, view.task.case.rounds - 1) }, (_, i) => getRound(id, i)),
-  );
+  // Independent reads go out together: one after another a case page took a quarter of a minute on Onyx.
+  const [earlier, people, height, config, appealFee, publicDraw, request, reasoner] = await Promise.all([
+    Promise.all(Array.from({ length: Math.max(0, view.task.case.rounds - 1) }, (_, i) => getRound(id, i))),
+    Promise.all((view.round?.seats ?? []).map((s) => getRater(s.juror))),
+    getHeight(),
+    getConfig(),
+    view.task.case.phase === "appeal" ? getAppealFee(id).catch(() => null) : null,
+    !IS_V2 && view.task.case.phase === "open" ? getPublicDrawHeight(id) : 0,
+    postedRequest(view.task),
+    view.task.reasonBy ? getRater(view.task.reasonBy) : null,
+  ]);
   const rounds = [...earlier, view.round].filter((r): r is RoundInfo => r !== null);
-  const people = await Promise.all((view.round?.seats ?? []).map((s) => getRater(s.juror)));
   return {
     view,
     rounds,
-    height: await getHeight(),
-    config: await getConfig(),
+    height,
+    config,
     jurors: new Map(people.filter((r): r is RaterInfo => r !== null).map((r) => [r.address, r])),
-    appealFee: view.task.case.phase === "appeal" ? await getAppealFee(id).catch(() => null) : null,
-    publicDraw: !IS_V2 && view.task.case.phase === "open" ? await getPublicDrawHeight(id) : 0,
-    request: await postedRequest(view.task),
-    reasoner: view.task.reasonBy ? await getRater(view.task.reasonBy) : null,
+    appealFee,
+    publicDraw,
+    request,
+    reasoner,
   };
 }
 

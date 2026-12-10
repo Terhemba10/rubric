@@ -30,6 +30,11 @@ export type PoolOptions<P> = {
   attempts?: number;
   pause?: (ms: number) => Promise<void>;
   callTimeoutMs?: number;
+  /**
+   * A healthy status check made this recently is reused for the check before a read (the check after it is always
+   * fresh). Reads that run together then share one check instead of making three round trips each. 0 turns it off.
+   */
+  reuseMs?: number;
 };
 
 /** Why a status cannot be trusted, or null. `floor` is the lowest acceptable height. */
@@ -53,6 +58,8 @@ export class RpcPool<P> {
   private seen: { height: number; at: number }[] = [];
   private badUntil = new Map<string, number>();
   private listeners = new Set<(down: boolean) => void>();
+  private pending: Promise<{ url: string; status: NodeStatus; behind: boolean }> | null = null;
+  private recent: { at: number; picked: { url: string; status: NodeStatus; behind: boolean } } | null = null;
   down = false;
   private o: Required<PoolOptions<P>>;
 
@@ -65,6 +72,7 @@ export class RpcPool<P> {
       attempts: 4,
       pause: (ms) => new Promise((r) => setTimeout(r, ms)),
       callTimeoutMs: 15_000,
+      reuseMs: 0,
       ...options,
     };
   }
@@ -117,6 +125,23 @@ export class RpcPool<P> {
     throw new ChainUnavailable(reason);
   }
 
+  /** The check before a read: a recent healthy one may be reused; a send always checks afresh. */
+  private async preCheck(reads: boolean) {
+    const now = this.o.now();
+    if (reads && this.o.reuseMs > 0 && this.recent && now - this.recent.at < this.o.reuseMs) return this.recent.picked;
+    if (!reads || this.o.reuseMs <= 0) return this.pick();
+    // Reads that start together wait for the same check.
+    this.pending ??= this.pick()
+      .then((picked) => {
+        this.recent = picked.behind ? null : { at: this.o.now(), picked };
+        return picked;
+      })
+      .finally(() => {
+        this.pending = null;
+      });
+    return this.pending;
+  }
+
   /**
    * Runs `fn` on a healthy endpoint. `retry` false is for sending a transaction: it is never repeated, only checked
    * before it goes out.
@@ -125,7 +150,7 @@ export class RpcPool<P> {
     let reason = "no answer";
     for (let attempt = 1; attempt <= (retry ? this.o.attempts : 1); attempt++) {
       try {
-        const picked = await this.pick();
+        const picked = await this.preCheck(retry);
         if (picked.behind) {
           reason = "node is behind";
           if (!retry) throw new ChainUnavailable(reason);
