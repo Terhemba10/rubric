@@ -182,7 +182,7 @@ export function PostTask() {
     return (
       <div className="card blank">
         <span className="muted">
-          {status === "mobile" ? "Posting a task needs the Adena extension in a desktop browser." : "Connect Adena to post a task."}
+          {status === "mobile" ? "Posting a task needs desktop Chrome with Adena." : "Connect Adena to post a task."}
         </span>
         {status !== "mobile" && <WalletButton />}
       </div>

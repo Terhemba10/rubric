@@ -13,7 +13,7 @@ import { IS_V2 } from "@/lib/config";
 
 export default function OpenCases() {
   const { address, version } = useWallet();
-  const cases = useQuery(`cases:${version}`, async () => ({ list: await loadOpenCases(), height: await getHeight(), config: await getConfig() }));
+  const cases = useQuery("cases", async () => ({ list: await loadOpenCases(), height: await getHeight(), config: await getConfig() }), 12_000, version);
   return (
     <>
       <PageHeader title="Open cases" intro="Every case that is not settled yet. Times are estimates from the block height." />

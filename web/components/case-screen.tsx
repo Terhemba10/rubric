@@ -252,7 +252,7 @@ function Action({
         title={status === "mobile" ? "View only on this device" : "Connect to take part"}
         text={
           status === "mobile"
-            ? "You can read every case here. Voting needs the Adena extension in a desktop browser."
+            ? "You can read every case here. Voting needs desktop Chrome with Adena."
             : "Connect Adena to see whether you are on this jury."
         }
       >

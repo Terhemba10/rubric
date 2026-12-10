@@ -11,14 +11,14 @@ import { useWallet } from "./wallet";
 /** Shown to a connected wallet that sits on a jury and owes a vote or a reveal. Works without Telegram. */
 export function DrawnBanner() {
   const { address, version } = useWallet();
-  const query = useQuery(`drawn:${address}:${version}`, async () => {
+  const query = useQuery(`drawn:${address}`, async () => {
     if (!address) return [];
     const rater = await getRater(address);
     if (!rater) return [];
     const [views, height] = await Promise.all([Promise.all(rater.juror.activeCases.map(loadCase)), getHeight()]);
     const now = Date.now();
     return drawnCases(views.filter((v) => v !== null), address, height, now).map((n) => ({ ...n, text: drawnText(n, now) }));
-  }, 10_000);
+  }, 10_000, version);
   const list = query.data ?? [];
   if (!address || list.length === 0) return null;
   return (

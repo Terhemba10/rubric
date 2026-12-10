@@ -16,11 +16,11 @@ import { useWallet } from "./wallet";
 
 export function JobsBoard() {
   const { address, version } = useWallet();
-  const jobs = useQuery(`jobs:${version}`, async () => ({ list: await loadOpenCases(), height: await getHeight() }));
-  const view = useQuery(`jobs-badges:${address}:${version}`, async () => {
+  const jobs = useQuery("jobs", async () => ({ list: await loadOpenCases(), height: await getHeight() }), 12_000, version);
+  const view = useQuery(`jobs-badges:${address}`, async () => {
     const settings = await getDomainSettings().catch(() => undefined);
     return { settings, held: address ? new Set((await getBadgeView(address)).badges.map((b) => b.domain)) : new Set<string>() };
-  });
+  }, 12_000, version);
   const [areas] = useAreas(address);
 
   return (

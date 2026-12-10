@@ -16,7 +16,7 @@ export const Pill = ({ tone = "neutral", children }: { tone?: Tone; children: Re
 export function WalletButton() {
   const { status, address, connect } = useWallet();
   if (status === "checking") return <span className="button disabled">Looking for Adena…</span>;
-  if (status === "mobile") return <span className="note">Voting needs the Adena extension in a desktop browser</span>;
+  if (status === "mobile") return <span className="note">Voting needs desktop Chrome with Adena.</span>;
   if (status === "missing") {
     return (
       <a className="button primary" href="https://adena.app" target="_blank" rel="noreferrer">

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { Record } from "@/components/record";
 import { TelegramAlerts } from "@/components/telegram-alerts";
+import { MOBILE_NOTE } from "@/lib/front-door";
 import { DrawnBanner } from "@/components/drawn-banner";
 import { Footer, Loadable, PageHeader, WalletButton } from "@/components/ui";
 import { useWallet } from "@/components/wallet";
@@ -22,11 +23,11 @@ const toUgnot = (text: string) => Math.round(Number(text) * UGNOT_PER_GNOT);
 
 export default function MyRecord() {
   const { status, address, version } = useWallet();
-  const query = useQuery(`mine:${address}:${version}`, async () => {
+  const query = useQuery(`mine:${address}`, async () => {
     if (!address) return null;
     const [rater, balance, config, height] = await Promise.all([getRater(address), getBalance(address), getConfig(), getHeight()]);
     return { rater, balance, config, height };
-  });
+  }, 12_000, version);
   return (
     <>
       <PageHeader walletBar title="My record" intro="Your stake and your results, read from the chain." />
@@ -35,7 +36,7 @@ export default function MyRecord() {
         <div className="card blank">
           <span className="muted">
             {status === "mobile"
-              ? "Registering happens in a desktop browser. You can still read everything here."
+              ? `${MOBILE_NOTE} You can still read everything here.`
               : "Connect Adena to register or to see your record."}
           </span>
           {status !== "mobile" && <WalletButton />}

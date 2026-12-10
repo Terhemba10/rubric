@@ -123,7 +123,7 @@ export function MyRequestsPage() {
       <PageHeader title="My requests" intro="The tasks you posted, where each one stands, and what has been refunded." />
       {!address ? (
         <div className="card blank">
-          <span className="muted">{status === "mobile" ? "Connecting needs a desktop browser." : "Connect Adena to see your requests."}</span>
+          <span className="muted">{status === "mobile" ? "Voting needs desktop Chrome with Adena." : "Connect Adena to see your requests."}</span>
           {status !== "mobile" && <WalletButton />}
         </div>
       ) : (
