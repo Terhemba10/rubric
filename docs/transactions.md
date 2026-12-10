@@ -131,3 +131,22 @@ Two raters signing in the real Adena extension through the live site, plus the G
 | Reveal (Adena account 1) | 11.1 M | [tx](https://rpc.onyx.testnets.gno.land:443/tx?hash=PBxME3bepBv7AbaciCrfk7jSPxDYIfkNlEvoD03H%2BIg%3D) |
 | Count votes (cloud job) | 9.9 M | [tx](https://rpc.onyx.testnets.gno.land:443/tx?hash=fq2r6YDrGRsIU0UXrn2CHeaLRFuEs%2FFtgmnUZGTea5o%3D) |
 | Settle (cloud job) | 31.1 M | [tx](https://rpc.onyx.testnets.gno.land:443/tx?hash=UspOI0kV%2BR%2F5PINxrSnOfmQi3wEhv9rjMsbAeBsm9ms%3D) |
+
+## Case 11: the Telegram test case, run unattended on v1 (2026-12-10)
+
+Question: "What is 20% of 60?" (A = 12, B = 14). Jury: the AI judge and the two test wallets. Verdict A, 3 to 0.
+Payouts: +0.333334, +0.333333 and +0.333333 GNOT (the 1 GNOT reward split three ways), no penalties.
+Times are UTC (Riyadh is UTC+3). The Telegram alerts (drawn, reveal open, settled) are sent by the cloud job; the owner confirmed the drawn alert arrived.
+
+| Step | UTC | Block | Transaction |
+|---|---|---|---|
+| NewTask (owner posts the case, 1 GNOT reward) | 06:36:57 | 1751665 | [tx](https://rpc.onyx.testnets.gno.land/tx?hash=VlGNVBR6UtqaUqeh2w0foOcOl7ysHRwITrbIwxdrcug%3D) |
+| Draw (cloud drawer, secret from the hash chain) | 06:40:15 | 1751716 | [tx](https://rpc.onyx.testnets.gno.land/tx?hash=46fy3%2BJPOTnv4j%2BSNMHrsYdleSP99KIjVdlVEs9knSo%3D) |
+| Commit, AI judge (Gemini 3.6 Flash) | 06:40:20 | 1751717 | [tx](https://rpc.onyx.testnets.gno.land/tx?hash=1zmsgKvVxAws4Sl9mI%2F7g9I3QqcizoCPe8yWOUWcu4w%3D) |
+| Commit, juror g1flg0…864d or g17zes…w202 | 06:51:17 | 1751890 | [tx](https://rpc.onyx.testnets.gno.land/tx?hash=771G%2FO7mPKQZvY9j1Z6orFNDl%2B1piv7ZszaS5f5a5HE%3D) |
+| Commit, the other human juror | 06:52:57 | 1751916 | [tx](https://rpc.onyx.testnets.gno.land/tx?hash=d7U74rqKXZbf%2FbkDbVHv0TgvXP%2Fi%2BwybZ9oip93HVnM%3D) |
+| Reveal 1 | 06:53:15 | 1751920 | [tx](https://rpc.onyx.testnets.gno.land/tx?hash=pCoRNfMzUaS7X2sA6LkztSd%2BI1V5TFYxsNHhgfd48PQ%3D) |
+| Reveal 2 | 06:53:38 | 1751927 | [tx](https://rpc.onyx.testnets.gno.land/tx?hash=HqIMQIMH2sCIlhP5CKOjDaV6sl6K3oUctI%2F5ukZJ3yo%3D) |
+| Reveal 3 | 06:55:07 | 1751949 | [tx](https://rpc.onyx.testnets.gno.land/tx?hash=WLqrel%2Bh8lp%2BJ6auLi7oko4%2FrDVv%2BBj%2BTDZ3USEez4s%3D) |
+| Advance: count the votes (cloud job) | 07:00:29 | 1752036 | [tx](https://rpc.onyx.testnets.gno.land/tx?hash=2i1cd5nqih3ByMchWLAMMcbNRx4dDkhJ3nRx%2BSX8Vrk%3D) |
+| Advance: settle after the appeal window (cloud job) | 07:25:12 | 1752422 | [tx](https://rpc.onyx.testnets.gno.land/tx?hash=eddrt0fndD%2FAPvXueP7hPfiCfxGx%2B4kPj7JMM6Qnk4s%3D) |
