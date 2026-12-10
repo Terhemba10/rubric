@@ -117,6 +117,19 @@ export const getTask = (id: number): Promise<TaskInfo | null> => found(`Task(${n
 export const getRound = (id: number, round: number): Promise<RoundInfo | null> =>
   found(`Round(${num(id)}, ${num(round)})`, roundInfo);
 export const getOpenCaseIds = (offset = 0, limit = 100) => one(`OpenCases(${num(offset)}, ${num(limit)})`, list(int));
+
+/** Pages through a reader that returns at most `size` ids a call, until a short page; the realm caps OpenCases at 100. */
+export async function pageAll(read: (offset: number, limit: number) => Promise<number[]>, size = 100): Promise<number[]> {
+  const all: number[] = [];
+  for (;;) {
+    const page = await read(all.length, size);
+    all.push(...page);
+    if (page.length < size) return all;
+  }
+}
+
+/** Every open case id, not only the first 100. */
+export const getAllOpenCaseIds = () => pageAll(getOpenCaseIds);
 export const getCaseCount = () => one("CaseCount()", int);
 export const getRater = (a: string): Promise<RaterInfo | null> => found(`Rater(${addr(a)})`, raterInfo);
 export const getLeaderboard = (offset = 0, limit = 100) =>

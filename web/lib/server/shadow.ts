@@ -5,7 +5,7 @@
 import { isChainUnavailable } from "../chain/rpc";
 import { createHmac } from "node:crypto";
 import type { GnoWallet } from "@gnolang/gno-js-client";
-import { getCaseCount, getOpenCaseIds, getRater, getShadowJudge, getShadowOf, getTask, requireFreshChain } from "../chain/reads";
+import { getCaseCount, getAllOpenCaseIds, getRater, getShadowJudge, getShadowOf, getTask, requireFreshChain } from "../chain/reads";
 import { openWallet, send, simulate } from "../chain/tx";
 import type { TaskInfo } from "../chain/types";
 import { isRank } from "../rank";
@@ -81,7 +81,7 @@ export async function runShadow(mnemonic: string, available: Provider[], deadlin
 
   if (!provider) return log("shadow", "info: no model key for the judge's label, not sealing shadow votes");
   let limited = false;
-  for (const id of await getOpenCaseIds(0, 100)) {
+  for (const id of await getAllOpenCaseIds()) {
     if (outOfTime(deadline) || limited) return;
     try {
       const task = await getTask(id);

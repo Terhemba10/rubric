@@ -95,6 +95,18 @@ describe("the package page", () => {
   });
 });
 
+describe("paging open cases", () => {
+  it("reads past the realm's 100-id cap, and stops on a short page", async () => {
+    const { pageAll } = await import("../lib/chain/reads");
+    const ids = Array.from({ length: 250 }, (_, i) => i + 1);
+    const calls: number[] = [];
+    const read = async (offset: number, limit: number) => (calls.push(offset), ids.slice(offset, offset + Math.min(limit, 100)));
+    expect(await pageAll(read)).toEqual(ids);
+    expect(calls).toEqual([0, 100, 200]);
+    expect(await pageAll(async () => [])).toEqual([]);
+  });
+});
+
 describe("the package page example", () => {
   it("imports jury/v2 and draws only through a registered drawer's hash chain", async () => {
     const { ARBITER } = await import("../content/arbiter");

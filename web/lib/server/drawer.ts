@@ -2,7 +2,7 @@
 // cases on when a phase is over (anyone may do that; this job pays for it).
 import { isChainUnavailable } from "../chain/rpc";
 import { requireFreshChain } from "../chain/reads";
-import { getDrawAnchor, getDrawAnchorOf, getDrawer, getOpenCaseIds, getTask } from "../chain/reads";
+import { getDrawAnchor, getDrawAnchorOf, getDrawer, getAllOpenCaseIds, getTask } from "../chain/reads";
 import { IS_V2 } from "../config";
 import { openWallet, send } from "../chain/tx";
 import { drawChain, nextSecret } from "./draw-chain";
@@ -38,7 +38,7 @@ export async function runDrawer(mnemonic: string, deadline: number, log: Log): P
     log("drawer", `this seed is ${me} with chain anchor ${chain[0]}; ${IS_V2 ? "it is not a registered drawer" : `the realm names ${named || "no drawer"}`}: only advancing cases`);
   }
 
-  for (const id of await getOpenCaseIds()) {
+  for (const id of await getAllOpenCaseIds()) {
     if (outOfTime(deadline)) return;
     const task = await getTask(id);
     if (!task) continue;
