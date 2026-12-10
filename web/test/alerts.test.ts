@@ -5,6 +5,7 @@ import { Secp256k1, sha256 } from "@cosmjs/crypto";
 import { toBase64 } from "@cosmjs/encoding";
 import { describe, expect, it } from "vitest";
 import type { RaterInfo, RoundInfo, TaskInfo } from "../lib/chain/types";
+import { publicHealth } from "../lib/server/alerts/health";
 import { answer } from "../lib/server/alerts/account";
 import { handleUpdate } from "../lib/server/alerts/bot";
 import * as say from "../lib/server/alerts/messages";
@@ -28,6 +29,14 @@ async function wallet(seed: number) {
 }
 
 const memory = async () => Store.open(createClient({ url: ":memory:" }));
+
+describe("the public webhook check", () => {
+  it("shows only whether it is ours and healthy, never Telegram's error text", () => {
+    const shown = publicHealth({ url: "https://rubric-jury.vercel.app/api/telegram", last_error_date: 0, last_error_message: "secret detail" } as never);
+    expect(shown).toEqual({ ours: true, healthy: true });
+    expect(publicHealth({ url: "https://elsewhere.example/hook", last_error_date: 1700000000 })).toEqual({ ours: false, healthy: false });
+  });
+});
 
 describe("proof of wallet ownership", () => {
   it("accepts the owner's signature and nobody else's", async () => {

@@ -1,6 +1,6 @@
 // Telegram delivers the bot's messages here. The secret header proves it is
 // Telegram; the value was given to Telegram when the webhook was set.
-import { SITE_URL } from "@/lib/config";
+import { publicHealth } from "@/lib/server/alerts/health";
 import { handleUpdate, update } from "@/lib/server/alerts/bot";
 import { derive, same } from "@/lib/server/alerts/proof";
 import { openStore } from "@/lib/server/alerts/store";
@@ -10,7 +10,7 @@ import { errorText } from "@/lib/server/job";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-// Public and read-only: where Telegram sends updates and the last error it had. No secret in it.
+// Public and read-only. No secret and no error text from Telegram in it.
 export async function GET() {
   const token = process.env.TELEGRAM_BOT_TOKEN?.trim();
   if (!token) return Response.json({ error: "not set up" }, { status: 503 });
@@ -18,9 +18,10 @@ export async function GET() {
     const bot = telegram(token);
     // Read only. The cloud job (api/tick) and a wallet that connects set the webhook.
     const info = await bot.webhookInfo();
-    return Response.json({ ours: info.url === `${SITE_URL}/api/telegram`, ...info }, { headers: { "cache-control": "no-store" } });
+    return Response.json(publicHealth(info), { headers: { "cache-control": "no-store" } });
   } catch (err) {
-    return Response.json({ error: errorText(err) }, { status: 502, headers: { "cache-control": "no-store" } });
+    console.log(`[bot] webhook info: ${errorText(err)}`);
+    return Response.json({ error: "Telegram did not answer" }, { status: 502, headers: { "cache-control": "no-store" } });
   }
 }
 
