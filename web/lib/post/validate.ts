@@ -2,6 +2,7 @@
 // browser first so a mistake costs nothing. Every limit counts BYTES, as the realm does.
 import { DEPOSIT_UGNOT, MIN_REWARD_UGNOT, UGNOT_PER_GNOT } from "../config";
 import { isDomain } from "../domains";
+import { isMinutes } from "../front-door";
 
 export const LIMITS = {
   category: 24,
@@ -68,6 +69,8 @@ export type PostForm = {
   imageBSha: string;
   /** GNOT as typed */
   reward: string;
+  /** the requester's estimate of minutes per juror */
+  minutes: number;
 };
 
 export const EMPTY_FORM: PostForm = {
@@ -83,6 +86,7 @@ export const EMPTY_FORM: PostForm = {
   imageBURL: "",
   imageBSha: "",
   reward: "1",
+  minutes: 10,
 };
 
 const encoder = new TextEncoder();
@@ -163,6 +167,7 @@ export function validatePost(form: PostForm, minReward: number = MIN_REWARD_UGNO
     else if (!isSha256(form.imageBSha)) errors.imageBSha = "The second image's sha256 is missing. Load the image to compute it.";
   }
 
+  if (!isMinutes(form.minutes)) errors.minutes = "Pick how many minutes one juror needs.";
   const reward = parseGnot(form.reward);
   if (reward === null) errors.reward = "Enter the reward in GNOT, for example 1 or 2.5.";
   else if (reward < minReward) errors.reward = `The reward for this domain is at least ${minReward / UGNOT_PER_GNOT} GNOT.`;
@@ -170,7 +175,8 @@ export function validatePost(form: PostForm, minReward: number = MIN_REWARD_UGNO
 }
 
 /** The arguments of Post, in the realm's order. A field a type does not use is sent empty. */
-export function postArgs(form: PostForm): string[] {
+/** hourly: the realm takes the estimated minutes and a project id (0 = none) after the images. */
+export function postArgs(form: PostForm, hourly = false): string[] {
   const { kind, images } = shapeOf(form.type);
   const { format } = shapeOf(form.type);
   return [
@@ -186,5 +192,6 @@ export function postArgs(form: PostForm): string[] {
     images >= 1 ? form.imageASha : "",
     images === 2 ? form.imageBURL : "",
     images === 2 ? form.imageBSha : "",
+    ...(hourly ? [String(form.minutes), "0"] : []),
   ];
 }

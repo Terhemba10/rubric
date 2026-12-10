@@ -135,7 +135,7 @@ export function domainCounts(raters: RaterInfo[]): Record<DomainFilter, number> 
   return out;
 }
 
-export type DomainSetting = { name: string; panel: number; minReward: number; expertOnly: boolean };
+export type DomainSetting = { name: string; panel: number; minReward: number; minRate?: number; expertOnly: boolean };
 
 /** A domain's settings from the realm; unknown (panel 0) when the realm has none for it. */
 export function settingOf(settings: readonly DomainSetting[] | undefined, domain: string): DomainSetting {

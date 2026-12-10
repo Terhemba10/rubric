@@ -21,6 +21,7 @@ import {
   type PostForm as Form,
 } from "@/lib/post/validate";
 import { DOMAINS, domainLabel, domainOf, EXPERT_ONLY_NOTE, isSensitive, SENSITIVE_BANNER, SENSITIVE_NOTICE, settingOf, type DomainSetting } from "@/lib/domains";
+import { HOURLY_NOTE, hourlyRate, hourlyText, MINUTES, minRewardFor } from "@/lib/front-door";
 import { withRetry } from "@/lib/client/useQuery";
 import { Conversation } from "./task-view";
 import { WalletButton } from "./ui";
@@ -151,7 +152,15 @@ export function PostTask() {
   const prompt = shape.format === "chat" ? formatChat(turns) : form.prompt;
   const effective: Form = { ...form, prompt };
   const setting = settingOf(domainSettings, form.category);
-  const errors = validatePost(effective, setting.minReward);
+  const minReward = minRewardFor(setting, form.minutes);
+  const hourly = domainSettings?.some((d) => d.minRate !== undefined) ?? false;
+  const errors = validatePost(effective, minReward);
+  // Picking a domain or a time that raises the minimum lifts the reward to it, so the form never sits below the realm's floor.
+  const bumpReward = (category: string, minutes: number): Partial<Form> => {
+    const min = minRewardFor(settingOf(domainSettings, category), minutes);
+    const current = parseGnot(form.reward);
+    return current === null || current < min ? { reward: String(min / 1_000_000) } : {};
+  };
   const shown = (k: keyof Form) => (tried ? errors[k] : undefined);
   const set = (patch: Partial<Form>) => setForm((f) => ({ ...f, ...patch }));
   const reward = parseGnot(form.reward);
@@ -193,7 +202,7 @@ export function PostTask() {
       setTried(true);
       if (Object.keys(errors).length > 0 || total === null) throw new Error("Fix the fields marked in red first.");
       if (!agreed) throw new Error("Confirm the content rules first.");
-      await call("Post", postArgs(effective), total);
+      await call("Post", postArgs(effective, hourly), total);
       // The wallet reply carries no return value: find the request by its owner and question.
       let id: number | null = null;
       try {
@@ -232,11 +241,7 @@ export function PostTask() {
 
       <section className="card panel" aria-label="Task">
         <Field label="Domain" hint="Raters are matched and ranked by domain." error={shown("category")}>
-          <select className={shown("category") ? "invalid" : ""} value={form.category} onChange={(e) => {
-            const min = settingOf(domainSettings, e.target.value).minReward;
-            const current = parseGnot(form.reward);
-            set({ category: e.target.value, ...(current === null || current < min ? { reward: String(min / 1_000_000) } : {}) });
-          }}>
+          <select className={shown("category") ? "invalid" : ""} value={form.category} onChange={(e) => set({ category: e.target.value, ...bumpReward(e.target.value, form.minutes) })}>
             {DOMAINS.map((d) => (
               <option key={d.id} value={d.id}>{d.label}</option>
             ))}
@@ -320,9 +325,23 @@ export function PostTask() {
       </section>
 
       <section className="card panel" aria-label="Payment">
-        <Field label="Jury reward in GNOT" hint={`The reward is shared by the jurors who vote with the final ruling. At least ${setting.minReward / 1_000_000} GNOT for ${domainLabel(domainOf(form.category))}.`} error={shown("reward")}>
+        {hourly && (
+          <Field label="Estimated minutes per juror" hint="Your own estimate of how long one juror needs. It is not measured." error={shown("minutes")}>
+            <select value={form.minutes} onChange={(e) => set({ minutes: Number(e.target.value), ...bumpReward(form.category, Number(e.target.value)) })}>
+              {MINUTES.map((m) => (
+                <option key={m} value={m}>{m} minutes</option>
+              ))}
+            </select>
+          </Field>
+        )}
+        <Field label="Jury reward in GNOT" hint={`The reward is shared by the jurors who vote with the final ruling. At least ${minReward / 1_000_000} GNOT for ${domainLabel(domainOf(form.category))}${hourly ? ` and ${form.minutes} minutes` : ""}.`} error={shown("reward")}>
           <input className={shown("reward") ? "mono invalid" : "mono"} inputMode="decimal" value={form.reward} onChange={(e) => set({ reward: e.target.value })} />
         </Field>
+        {hourly && setting.panel > 0 && reward !== null && (
+          <p className="small" aria-live="polite">
+            <strong>{hourlyText(hourlyRate(reward, setting.panel, form.minutes))}</strong> for jurors ({setting.panel} jurors, {form.minutes} minutes each). {HOURLY_NOTE}
+          </p>
+        )}
         <div className="cost" aria-live="polite">
           <div className="cost-row"><span>Reward</span><span className="mono">{reward === null ? "—" : gnot(reward)}</span></div>
           <div className="cost-row"><span>Deposit (refundable)</span><span className="mono">{gnot(DEPOSIT_UGNOT)}</span></div>

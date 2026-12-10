@@ -16,6 +16,7 @@ const WORKSPACE: Item[] = [
 
 // Only when the app talks to a v2 realm.
 const POSTING: Item[] = [
+  { label: "Jobs board", href: "/jobs", match: (p) => p === "/jobs" },
   { label: "Post a task", href: "/post", match: (p) => p === "/post" },
   { label: "Pending review", href: "/review", match: (p) => p === "/review" },
   { label: "My requests", href: "/requests", match: (p) => p === "/requests" },

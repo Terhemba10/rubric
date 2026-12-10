@@ -6,6 +6,7 @@ import type { RequestInfo, RoundInfo, TaskInfo } from "@/lib/chain/types";
 import { useQuery } from "@/lib/client/useQuery";
 import { DEPOSIT_UGNOT, RECLAIM_BLOCKS, SMALL_TX_UGNOT, SPAM_FEE_UGNOT } from "@/lib/config";
 import { caseLabel, gnot, kindLabel, roughly, voteLabel } from "@/lib/format";
+import { requestStage, REQUEST_STAGES } from "@/lib/front-door";
 import { STATUS_TONE } from "./review-queue";
 import { Footer, Loadable, PageHeader, Pill, WalletButton } from "./ui";
 import { useAction } from "./use-action";
@@ -54,6 +55,16 @@ function Row({ row, height }: { row: Mine; height: number }) {
         </div>
         <Pill tone={STATUS_TONE[r.status] ?? "neutral"}>{r.status}</Pill>
       </div>
+      <ol className="phases" aria-label="Request progress">
+        {REQUEST_STAGES.map((label, i) => {
+          const now = requestStage(r.status, task);
+          return (
+            <li key={label} className={i === now ? "now" : i < now ? "done" : ""} aria-current={i === now ? "step" : undefined}>
+              {label}
+            </li>
+          );
+        })}
+      </ol>
       <span className="small muted">
         Reward <span className="mono">{gnot(r.reward)}</span>
         {r.deposit > 0 ? <> · deposit held <span className="mono">{gnot(r.deposit)}</span></> : " · deposit returned or settled"}

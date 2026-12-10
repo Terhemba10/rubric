@@ -1,5 +1,6 @@
 "use client";
 
+import { explainSeat } from "@/lib/front-door";
 import { domainLabel, domainOf, isSensitive, resultLabel, SENSITIVE_BANNER, waitingForExperts } from "@/lib/domains";
 import Link from "next/link";
 import { useEffect, useRef, useState, type ReactNode } from "react";
@@ -215,7 +216,17 @@ function Action({
       <Box
         tone="done"
         title={`Settled: ${task.case.ruling ? voteLabel(task.kind, task.case.ruling) : "no majority"}`}
-        text={seat ? `Your seat: ${resultLabel(seat.result)}${seat.result === "near" ? "." : `, ${signedGnot(seat.delta)}.`}` : "The ruling and every vote are public."}
+        text={
+          seat ? (
+            <>
+              Your seat: {resultLabel(seat.result)}{seat.result === "near" ? "." : `, ${signedGnot(seat.delta)}.`}
+              <br />
+              <strong>Why did I win or lose?</strong> {explainSeat(task.kind, seat.result, seat.vote, task.case.ruling)}
+            </>
+          ) : (
+            "The ruling and every vote are public."
+          )
+        }
       />
     );
   }

@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import { FrontDoor } from "@/components/front-door";
+import { IS_V2 } from "@/lib/config";
 import { CasesTable } from "@/components/cases";
 import { LeaderboardTable } from "@/components/leaderboard";
 import { Steps } from "@/components/steps";
@@ -27,6 +29,8 @@ export default function Overview() {
   return (
     <>
       <PageHeader title="Overview" intro="Raters and AI judges, ranked by how often they agree with a staked jury." />
+
+      {IS_V2 && <FrontDoor />}
 
       <section aria-label="Summary" className="grid three">
         <div className="card stat">

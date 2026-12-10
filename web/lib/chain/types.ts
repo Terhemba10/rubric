@@ -53,9 +53,17 @@ const taskV2Fields = {
   reasonBy: str,
 };
 const taskInfoV2Old = struct(taskV2Fields);
-const taskInfoV2New = struct({ ...taskV2Fields, panel: int, expertsOnly: bool, expertsNeeded: int });
-/** The domain-track realm adds the panel size and the experts-only switch; an older copy reads as unknown (0, false, 0). */
-const taskInfoV2: Schema<TaskInfo> = either<TaskInfo>(taskInfoV2New, (v) => ({ ...taskInfoV2Old(v), panel: 0, expertsOnly: false, expertsNeeded: 0 }));
+const taskInfoV2Domains = struct({ ...taskV2Fields, panel: int, expertsOnly: bool, expertsNeeded: int });
+const taskInfoV2Hourly = struct({ ...taskV2Fields, panel: int, expertsOnly: bool, expertsNeeded: int, minutes: int });
+/**
+ * The domain-track realm adds the panel size and the experts-only switch, the hourly-rate realm the estimated minutes.
+ * An older copy reads as unknown (0, false, 0, 0).
+ */
+const taskInfoV2: Schema<TaskInfo> = either<TaskInfo>(
+  taskInfoV2Hourly,
+  (v) => ({ ...taskInfoV2Domains(v), minutes: 0 }),
+  (v) => ({ ...taskInfoV2Old(v), panel: 0, expertsOnly: false, expertsNeeded: 0, minutes: 0 }),
+);
 
 export type TaskInfo = Infer<typeof taskInfoV1> & {
   /** "text", "chat" or "image"; v1 tasks are all text */
@@ -75,6 +83,8 @@ export type TaskInfo = Infer<typeof taskInfoV1> & {
   expertsOnly: boolean;
   /** experts still missing before the jury can be drawn */
   expertsNeeded: number;
+  /** the requester's estimate of minutes per juror; 0 when not given */
+  minutes: number;
 };
 
 const NO_EXTRAS = {
@@ -90,6 +100,7 @@ const NO_EXTRAS = {
   panel: 0,
   expertsOnly: false,
   expertsNeeded: 0,
+  minutes: 0,
 };
 
 export const taskInfoFor = (v2: boolean): ((v: unknown) => TaskInfo) =>
@@ -185,8 +196,13 @@ const categoryNew = struct({ ...catFields, near: int, won: int, lost: int });
 type CategoryShape = Infer<typeof categoryOld> & { near: number };
 export const categoryStats: Schema<CategoryShape> = either<CategoryShape>(categoryNew, (v) => ({ ...categoryOld(v), near: 0 }));
 
-export const domainInfo = struct({ name: str, panel: int, minReward: int, expertOnly: bool });
-export type DomainInfo = Infer<typeof domainInfo>;
+const domainOld = struct({ name: str, panel: int, minReward: int, expertOnly: bool });
+const domainHourly = struct({ name: str, panel: int, minReward: int, minRate: int, expertOnly: bool });
+export type DomainInfo = Infer<typeof domainOld> & {
+  /** minimum pay per juror-hour in ugnot; undefined for a realm without hourly rates (its Post has no minutes argument) */
+  minRate?: number;
+};
+export const domainInfo: Schema<DomainInfo> = either<DomainInfo>(domainHourly, (v) => domainOld(v));
 export const badgeInfo = struct({ domain: str, source: str });
 export type BadgeInfo = Infer<typeof badgeInfo>;
 
