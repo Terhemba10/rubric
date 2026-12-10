@@ -24,7 +24,7 @@ describe("expert applications", () => {
 
   it("refuses to sign a form for a domain with no questions", async () => {
     const store = await open();
-    const r = await answer({ action: "challenge", address: ME, form: good }, deps(store));
+    const r = await answer({ action: "challenge", address: ME, form: { ...good, domain: "education" } }, deps(store));
     expect(r.status).toBe(409);
   });
 

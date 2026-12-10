@@ -1,8 +1,9 @@
 // What the website may ask about expert applications. Applying and reviewing both need a wallet signature.
+import { seedQuestions, seedReference } from "./seed";
 import { z } from "zod";
 import { isAddress } from "../../chain/reads";
 import { createHash } from "node:crypto";
-import { APPLY_TITLE, form, type Form, questionsFor, REVIEW_TITLE } from "../../applications";
+import { APPLY_DOMAINS, APPLY_TITLE, form, type Form, questionsFor, REVIEW_TITLE } from "../../applications";
 import { newChallenge, newSession, openChallenge, sessionValid, signature, signedBy } from "../alerts/proof";
 import type { AppStore } from "./store";
 
@@ -65,7 +66,12 @@ export async function answer(a: Ask, d: Deps): Promise<Answer> {
   // Everything below is for staff with a session.
   if (!sessionValid(token, a.address, a.session, now)) return no(401, "Sign in again to review.");
   if (!(await d.staff()).includes(a.address)) return no(403, "Only the owner or a moderator can review applications.");
-  if (a.action === "list") return ok({ applications: await store.pending() });
+  if (a.action === "list") {
+    // The key goes to staff only, and only for a domain still using the built-in questions (a rewritten set has no key).
+    const reference: Record<string, { correct: string; why: string }[]> = {};
+    for (const d of APPLY_DOMAINS) if (JSON.stringify(await store.questions(d)) === JSON.stringify(seedQuestions(d)) && seedQuestions(d).length > 0) reference[d] = seedReference(d);
+    return ok({ applications: await store.pending(), reference });
+  }
   if (a.action === "set-questions") {
     const parsed = questionsFor.safeParse(a.questions);
     if (!parsed.success) return no(400, "Write 3 to 5 questions, each at least 5 characters.");

@@ -15,12 +15,17 @@ export function ReviewApplications() {
   const { address, sign, call } = useWallet();
   const [session, setSession] = useState<string | null>(null);
   const [apps, setApps] = useState<Application[]>([]);
+  const [reference, setReference] = useState<Record<string, { correct: string; why: string }[]>>({});
   const [domain, setDomain] = useState<string>(APPLY_DOMAINS[0]);
   const [text, setText] = useState("");
   const [note, setNote] = useState<string | null>(null);
   const { busy, error, run } = useAction();
 
-  const refresh = async (s: string) => setApps(((await postApplications({ action: "list", address, session: s })).applications as Application[]) ?? []);
+  const refresh = async (s: string) => {
+    const r = await postApplications({ action: "list", address, session: s });
+    setApps((r.applications as Application[]) ?? []);
+    setReference((r.reference as typeof reference) ?? {});
+  };
 
   const signIn = () =>
     run(async () => {
@@ -85,7 +90,12 @@ export function ReviewApplications() {
                 <span className="mono small">{a.address}</span>
                 {a.link && <a href={a.link} target="_blank" rel="noreferrer noopener" className="small">{a.link}</a>}
                 <p className="answer">{a.summary}</p>
-                {a.answers.map((x, i) => <p key={i} className="small">{i + 1}. {x}</p>)}
+                {a.answers.map((x, i) => (
+                  <div key={i}>
+                    <p className="small">{i + 1}. {x}</p>
+                    {reference[a.domain]?.[i] && <p className="small muted">Key: {reference[a.domain][i].correct}. {reference[a.domain][i].why}</p>}
+                  </div>
+                ))}
                 <div className="actions">
                   <button type="button" className="button primary" disabled={busy} onClick={() => approve(a)}>Approve and grant badge</button>
                   <button type="button" className="button" disabled={busy} onClick={() => reject(a)}>Reject</button>

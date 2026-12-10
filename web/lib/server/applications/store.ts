@@ -1,5 +1,6 @@
 // Private storage for expert applications (Turso). Nothing here goes on chain or to any AI. A decision deletes the
 // application and keeps only who, which domain, the result and when.
+import { seedQuestions } from "./seed";
 import { createClient, type Client } from "@libsql/client";
 import type { Form } from "../../applications";
 
@@ -32,7 +33,8 @@ export class AppStore {
 
   async questions(domain: string): Promise<string[]> {
     const { rows } = await this.run("SELECT questions FROM app_questions WHERE domain = ?", domain);
-    return rows[0] ? (JSON.parse(String(rows[0].questions)) as string[]) : [];
+    // A domain the owner has not written questions for starts from the built-in bank.
+    return rows[0] ? (JSON.parse(String(rows[0].questions)) as string[]) : seedQuestions(domain);
   }
 
   async setQuestions(domain: string, questions: string[]) {
