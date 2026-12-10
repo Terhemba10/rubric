@@ -77,6 +77,8 @@ type Court struct {
 	totalStake int64 // sum of all juror stakes, locked included
 	escrow     int64 // rewards and appeal fees of unfinished cases
 	treasury   int64 // undistributed pots of cases with no coherent juror
+
+	barred *avl.Tree // address string -> true: suspended, never drawn (stake stays withdrawable)
 }
 
 type juror struct {
@@ -751,4 +753,27 @@ func caseKey(id uint64) string {
 		s = "0" + s
 	}
 	return s
+}
+
+// SetBarred suspends (true) or reinstates (false) a juror: a barred juror is
+// never drawn onto a new round. Seats already held are unaffected and the
+// stake stays withdrawable.
+func (c *Court) SetBarred(addr address, barred bool) error {
+	if !addr.IsValid() {
+		return ErrInvalidAddress
+	}
+	if c.barred == nil {
+		c.barred = avl.NewTree()
+	}
+	if barred {
+		c.barred.Set(addr.String(), true)
+	} else {
+		c.barred.Remove(addr.String())
+	}
+	return nil
+}
+
+// IsBarred reports whether addr is suspended.
+func (c *Court) IsBarred(addr address) bool {
+	return c.barred != nil && c.barred.Has(addr.String())
 }

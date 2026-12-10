@@ -106,6 +106,7 @@ type rater struct {
 	ai    bool
 	model string       // AI raters only, e.g. "Claude Sonnet"; may be empty
 	rank  string       // this rater's key in ranks
+	areas []string     // domains this rater opted into; empty = every domain
 	cats  []*catRecord // small: one entry per category the rater has sat in
 }
 
@@ -121,6 +122,8 @@ type catRecord struct {
 	near       int
 	won        int64
 	lost       int64
+	hist       uint16 // outcome of the last counted votes, newest in bit 0 (1 = agreed)
+	histN      int    // how many of them are recorded, at most AutoRevokeWindow
 }
 
 var (
@@ -152,6 +155,10 @@ func init() {
 	initRequests()
 	initDomains()
 	initShadow()
+	initLevels()
+	initQuiz()
+	initProjects()
+	initAreas()
 }
 
 // Config returns the jury rules used by this realm: 3 jurors (7 and 15 on
@@ -309,12 +316,18 @@ func Draw(cur realm, id uint64, secret string) {
 	if secret == "" || jury.SecretHash(secret) != v.(string) {
 		panic("secret does not match the draw anchor")
 	}
-	if t := getTask(id); t.experts {
-		experts := expertsOf(t.category)
-		if have, _ := court.EligibleCount(id, experts); have < mustSize(id) {
-			panic("waiting for " + strconv.Itoa(mustSize(id)-have) + " more " + t.category + " experts")
+	t := getTask(id)
+	ci, _ := court.Case(id)
+	pool, restricted := drawPool(t, id, ci.Rounds >= 1)
+	if restricted {
+		if have, _ := court.EligibleCount(id, pool); have < mustSize(id) {
+			noun := " raters"
+			if t.experts {
+				noun = " experts"
+			}
+			panic("waiting for " + strconv.Itoa(mustSize(id)-have) + " more " + t.category + noun)
 		}
-		must(court.DrawAmong(id, secret, experts))
+		must(court.DrawAmong(id, secret, pool))
 	} else {
 		must(court.DrawWithSecret(id, secret))
 	}
@@ -382,6 +395,7 @@ func Advance(cur realm, id uint64) {
 	if set.Refund.Amount > 0 {
 		send(cur, set.Refund.To, set.Refund.Amount)
 	}
+	finishReview(id, set.Ruling)
 	assertSolvent()
 	chain.Emit("Settle", "case", u64s(id), "ruling", strconv.Itoa(set.Ruling))
 }
@@ -675,6 +689,13 @@ func recordPayout(p jury.Payout, category string) {
 	case jury.ResultNear:
 		cr.near++
 	}
+	switch p.Result {
+	case jury.ResultCoherent, jury.ResultNear:
+		cr.push(true)
+	case jury.ResultIncoherent:
+		cr.push(false)
+	}
+	checkAutoRevoke(p.Juror, category, cr)
 	if p.Delta > 0 {
 		cr.won += p.Delta
 	} else {

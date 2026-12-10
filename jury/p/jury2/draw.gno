@@ -43,10 +43,12 @@ func drawSeed(pool []byte, id uint64, ri int, blockTime int64) []byte {
 	return hashParts(pool, []byte("draw"), u64(id), u64(uint64(ri)), u64(uint64(blockTime)))
 }
 
-// allowedSet turns the caller's list into a lookup for a restricted case,
-// and is nil (everyone) for any other case.
+// allowedSet turns the caller's list into a lookup. It is nil (everyone)
+// when no list is given. A restricted case always needs a list (checked by
+// its callers); for any other case a list is a preference the caller has
+// already checked is long enough.
 func allowedSet(cs *caseData, allowed *[]address) map[string]bool {
-	if !cs.restricted || allowed == nil {
+	if allowed == nil {
 		return nil
 	}
 	m := map[string]bool{}
@@ -76,7 +78,7 @@ func (c *Court) eligibleIn(cs *caseData, allowed map[string]bool) []candidate {
 	c.staked.Iterate("", "", func(key string, v any) bool {
 		j := v.(*juror)
 		free := weight(j, now)
-		if free >= c.cfg.LockAmount && !seated[key] && (allowed == nil || allowed[key]) {
+		if free >= c.cfg.LockAmount && !seated[key] && (allowed == nil || allowed[key]) && (c.barred == nil || !c.barred.Has(key)) {
 			out = append(out, candidate{addr: address(key), weight: uint64(free)})
 		}
 		return false

@@ -40,6 +40,10 @@ func resetState() {
 	initRequests()
 	initDomains()
 	initShadow()
+	initLevels()
+	initQuiz()
+	initProjects()
+	initAreas()
 	baseline = balanceOf(realmAddress())
 }
 

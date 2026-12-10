@@ -25,6 +25,7 @@ const (
 
 	BadgeEarned  = "earned"
 	BadgeGranted = "granted"
+	BadgeQuiz    = "quiz" // passed the domain qualification quiz
 )
 
 // Domains is the fixed list, in display order.
@@ -39,12 +40,14 @@ type domainSetting struct {
 
 var (
 	domainSettings map[string]*domainSetting
-	badges         map[string]string // domain + "/" + address -> BadgeGranted
+	badges         map[string]string // domain + "/" + address -> BadgeGranted or BadgeQuiz
+	autoRevoked    map[string]bool   // domain + "/" + address: badge withdrawn for low accuracy
 )
 
 func initDomains() {
 	domainSettings = map[string]*domainSetting{}
 	badges = map[string]string{}
+	autoRevoked = map[string]bool{}
 	for _, d := range Domains {
 		s := &domainSetting{size: 3, minReward: MinReward, minRate: 2 * MinReward}
 		if d == "medical" || d == "legal" || d == "finance" {
@@ -120,6 +123,15 @@ func badgeKey(domain string, who address) string { return domain + "/" + who.Str
 // agreement. A vote counts when it was revealed on a case that had a ruling;
 // it agrees when it matched the ruling or was within the score tolerance.
 func earnedBadge(domain string, who address) bool {
+	if autoRevoked[badgeKey(domain, who)] {
+		return false
+	}
+	return recordConfirmed(domain, who)
+}
+
+// recordConfirmed reports whether the settled record of who in domain meets
+// the badge bar (BadgeMinVotes counted votes, BadgeMinPercent agreement).
+func recordConfirmed(domain string, who address) bool {
 	r := getRater(who)
 	if r == nil {
 		return false
@@ -136,8 +148,8 @@ func earnedBadge(domain string, who address) bool {
 // BadgeSource says how who holds the expert badge of domain: "granted",
 // "earned", or "" when they do not hold it.
 func BadgeSource(domain string, who address) string {
-	if badges[badgeKey(domain, who)] == BadgeGranted {
-		return BadgeGranted
+	if s := badges[badgeKey(domain, who)]; s != "" {
+		return s
 	}
 	if earnedBadge(domain, who) {
 		return BadgeEarned
@@ -151,7 +163,8 @@ func HasBadge(domain string, who address) bool { return BadgeSource(domain, who)
 // Badge is one badge of one address.
 type Badge struct {
 	Domain string
-	Source string
+	Source string // "granted", "quiz" or "earned"
+	Level  string // "provisional" until the record confirms it, then "expert"
 }
 
 // BadgesOf lists the badges an address holds.
@@ -159,7 +172,7 @@ func BadgesOf(who address) []Badge {
 	var out []Badge
 	for _, d := range Domains {
 		if s := BadgeSource(d, who); s != "" {
-			out = append(out, Badge{Domain: d, Source: s})
+			out = append(out, Badge{Domain: d, Source: s, Level: BadgeLevel(d, who)})
 		}
 	}
 	return out
@@ -177,7 +190,12 @@ func GrantBadge(cur realm, who address, domain string) {
 	if !isDomain(domain) {
 		panic("unknown domain")
 	}
-	badges[badgeKey(domain, who)] = BadgeGranted
+	key := badgeKey(domain, who)
+	if autoRevoked[key] { // a fresh start after an automatic withdrawal
+		delete(autoRevoked, key)
+		resetWindow(who, domain)
+	}
+	badges[key] = BadgeGranted
 	chain.Emit("GrantBadge", "rater", who.String(), "domain", domain, "by", caller.String())
 }
 
@@ -199,7 +217,7 @@ func expertsOf(domain string) []address {
 	var out []address
 	raters.Iterate("", "", func(k string, _ any) bool {
 		a := address(k)
-		if BadgeSource(domain, a) != "" {
+		if BadgeSource(domain, a) != "" && inArea(a, domain) {
 			out = append(out, a)
 		}
 		return false

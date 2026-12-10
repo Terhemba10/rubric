@@ -29,6 +29,9 @@ type TaskInfo struct {
 	Panel         int  // first-panel size of this case
 	ExpertsOnly   bool // only badge holders are drawn
 	ExpertsNeeded int  // experts still missing before it can be drawn; 0 if none
+	ProjectID     uint64 // 0 = none
+	ProjectTitle  string
+	Guidelines    string // the project's guidelines, shown above the rubric
 	Minutes       int  // requester's estimate of minutes per juror; 0 if not given
 }
 
@@ -55,6 +58,8 @@ type RaterInfo struct {
 	Juror      jury.JurorInfo // stake, locks, active cases, totals
 	Agreement  int            // percent, see Agreement; -1 if no settled vote yet
 	Categories []CategoryStats
+	Areas      []string // domains the rater opted into; empty means every domain
+	Level      string   // "rater", "expert", "appeal-juror" or "suspended"
 }
 
 // Agreement returns how often a rater's vote matched the final jury, in
@@ -83,7 +88,7 @@ func Task(id uint64) (TaskInfo, bool) {
 		Case: c, Format: t.format, ImageAURL: t.imgA.url, ImageASha: t.imgA.sha,
 		ImageBURL: t.imgB.url, ImageBSha: t.imgB.sha, Requester: t.requester, Approver: t.approver,
 		Reasoning: revealedReasoning(t, c), ReasonBy: t.reasonBy,
-		Panel: t.panel, Minutes: t.minutes, ExpertsOnly: t.experts, ExpertsNeeded: ExpertsWaiting(id),
+		Panel: t.panel, Minutes: t.minutes, ProjectID: t.project, ProjectTitle: projectTitle(t.project), Guidelines: projectGuidelines(t.project), ExpertsOnly: t.experts, ExpertsNeeded: ExpertsWaiting(id),
 	}, true
 }
 
@@ -183,6 +188,8 @@ func raterInfo(j jury.JurorInfo) RaterInfo {
 		info.Name = r.name
 		info.AI = r.ai
 		info.Model = r.model
+		info.Areas = r.areas
+		info.Level = LevelOf(j.Address)
 		for _, c := range r.cats {
 			info.Categories = append(info.Categories, CategoryStats{
 				Category: c.category, Seats: c.seats, Coherent: c.coherent,

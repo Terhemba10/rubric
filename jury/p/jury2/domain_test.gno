@@ -75,12 +75,15 @@ func TestRestrictedCaseNeedsAList(t *testing.T) {
 	// A third eligible allowed juror is enough.
 	three := []address{addr("ja"), addr("jb"), addr("jc")}
 	urequire.NoError(t, c.DrawAmong(id, "s", three))
-	// An unrestricted case ignores any list it is given.
+	// An unrestricted case now also honours a list when one is given (used
+	// to prefer a pool such as appeal jurors); without a list it draws from
+	// everyone. Changed from "ignores any list it is given" on purpose.
 	skip(1)
 	id2, _ := c.NewCase(2, 0)
 	skip(1)
-	urequire.NoError(t, c.DrawAmong(id2, "s", few))
-	uassert.Equal(t, 3, len(seats(t, c, id2, 0)), "list ignored when the case is not restricted")
+	uassert.ErrorIs(t, c.DrawAmong(id2, "s", few), ErrNotEnoughJurors, "a list that is too short is not ignored")
+	urequire.NoError(t, c.DrawWithSecret(id2, "s"))
+	uassert.Equal(t, 3, len(seats(t, c, id2, 0)), "no list: everyone is eligible")
 }
 
 func TestRestrictedDrawNeverSeatsAnOutsider(t *testing.T) {
@@ -228,4 +231,51 @@ func TestNoToleranceMeansExactMatchOnly(t *testing.T) {
 	_, _, _ = c.Advance(id)
 	set := finalizeCase(t, c, id)
 	uassert.Equal(t, int(ResultIncoherent), int(payoutOf(set, ss[2].Juror).Result), "default behaviour unchanged")
+}
+
+// ---------- suspended jurors and preferred pools ----------
+
+func TestBarredJurorIsNeverDrawn(t *testing.T) {
+	l := &ledger{}
+	c := newCourt(t, testConfig())
+	all := names("b", 8)
+	joinAll(t, c, l, all, 1_000)
+	skip(1)
+	urequire.NoError(t, c.SetBarred(addr(all[0]), true))
+	uassert.True(t, c.IsBarred(addr(all[0])))
+	for i := 0; i < 2; i++ {
+		id, err := c.NewCaseWith(CaseOpts{Options: 2})
+		urequire.NoError(t, err)
+		skip(1)
+		urequire.NoError(t, c.DrawWithSecret(id, "secret-"+string(rune(97+i))))
+		for _, s := range seats(t, c, id, 0) {
+			uassert.True(t, s.Juror != addr(all[0]), "a barred juror must not be seated")
+		}
+	}
+	urequire.NoError(t, c.SetBarred(addr(all[0]), false))
+	uassert.False(t, c.IsBarred(addr(all[0])))
+}
+
+func TestPreferredPoolAppliesToAnOrdinaryCase(t *testing.T) {
+	l := &ledger{}
+	c := newCourt(t, testConfig())
+	all := names("q", 12)
+	joinAll(t, c, l, all, 1_000)
+	var pool []address
+	in := map[string]bool{}
+	for _, n := range all[:6] {
+		pool = append(pool, addr(n))
+		in[addr(n).String()] = true
+	}
+	skip(1)
+	id, err := c.NewCaseWith(CaseOpts{Options: 2})
+	urequire.NoError(t, err)
+	n, err := c.EligibleCount(id, pool)
+	urequire.NoError(t, err)
+	uassert.Equal(t, 6, n, "the list narrows the count even on an ordinary case")
+	skip(1)
+	urequire.NoError(t, c.DrawAmong(id, "secret-x", pool))
+	for _, s := range seats(t, c, id, 0) {
+		uassert.True(t, in[s.Juror.String()], "seated juror must come from the preferred pool")
+	}
 }

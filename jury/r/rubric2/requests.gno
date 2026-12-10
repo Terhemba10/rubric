@@ -102,6 +102,12 @@ func Post(cur realm, kind, format, category, question, prompt, answerA, answerB,
 	if !validMinutes(minutes) {
 		panic("estimated minutes per juror must be 3, 5, 10, 20, 30 or 60")
 	}
+	if projectID != 0 {
+		p := projects[projectID]
+		if p == nil || p.owner != caller {
+			panic("unknown project, or not yours")
+		}
+	}
 	minReward := MinRewardFor(category, minutes)
 	if sent < minReward+Deposit {
 		panic("send at least " + itoa64(minReward+Deposit) + " ugnot: reward (min " + itoa64(minReward) + " for " + category + ") plus deposit " + itoa64(Deposit))
@@ -113,7 +119,7 @@ func Post(cur realm, kind, format, category, question, prompt, answerA, answerB,
 		kind: kind, format: format, category: category, question: question, prompt: prompt,
 		answerA: answerA, answerB: answerB, rubric: rubricText,
 		imgA: media{imgAURL, imgASha}, imgB: media{imgBURL, imgBSha},
-		requester: caller, minutes: minutes,
+		requester: caller, minutes: minutes, project: projectID,
 	}
 	t.validate()
 	nextRequest++
