@@ -82,6 +82,18 @@ describe("text from a task cannot close the prompt's own tags", () => {
   });
 });
 
+describe("which cases a shadow reveal pass looks at", () => {
+  it("covers every case over time, not only the newest", async () => {
+    const { revealIds, recentIds } = await import("../lib/server/shadow");
+    const count = 200;
+    expect(revealIds(10, 0)).toEqual(recentIds(10));
+    const seen = new Set<number>();
+    for (let minute = 0; minute < 10; minute++) revealIds(count, minute * 60_000).forEach((id) => seen.add(id));
+    for (let id = 1; id <= count; id++) expect(seen.has(id)).toBe(true);
+    expect(revealIds(count, 0).every((id) => id >= 1 && id <= count)).toBe(true);
+  });
+});
+
 describe("decoding v2 answers", () => {
   const request = (key: string) => requestInfo((fixtures as Record<string, unknown[]>)[key][0]);
 

@@ -28,6 +28,21 @@ export function recentIds(count: number, limit = RECENT_CASES): number[] {
   return Array.from({ length: Math.min(count, limit) }, (_, i) => count - i);
 }
 
+/**
+ * The ids a reveal pass looks at: the newest cases first, then one older slice that moves on every minute, so a
+ * shadow vote left unopened on an old case is still found (it would otherwise count as a miss for good).
+ */
+export function revealIds(count: number, nowMs: number, limit = RECENT_CASES): number[] {
+  const ids = recentIds(count, limit);
+  const older = count - limit;
+  if (older <= 0) return ids;
+  const slices = Math.ceil(older / limit);
+  const slice = Math.floor(nowMs / 60_000) % slices;
+  const top = older - slice * limit;
+  for (let id = top; id > Math.max(0, top - limit); id--) ids.push(id);
+  return ids;
+}
+
 /** Whether a case is one the shadow vote applies to: experts only, and a kind the AI can vote on. */
 export const shadowable = (t: Pick<TaskInfo, "expertsOnly" | "kind">) => t.expertsOnly && !isRank(t.kind);
 
@@ -62,7 +77,7 @@ export async function runShadow(mnemonic: string, available: Provider[], deadlin
   const provider = rater?.ai ? providerFor(rater.model, available) : null;
 
   // Reveal first: it needs no model call.
-  for (const id of recentIds(await getCaseCount())) {
+  for (const id of revealIds(await getCaseCount(), Date.now())) {
     if (outOfTime(deadline)) return;
     try {
       const task = await getTask(id);
