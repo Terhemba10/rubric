@@ -3,6 +3,7 @@
 import { isChainUnavailable } from "../chain/rpc";
 import { requireFreshChain } from "../chain/reads";
 import { getDrawAnchor, getDrawAnchorOf, getDrawer, getAllOpenCaseIds, getTask } from "../chain/reads";
+import type { TaskInfo } from "../chain/types";
 import { IS_V2 } from "../config";
 import { openWallet, send } from "../chain/tx";
 import { drawChain, nextSecret } from "./draw-chain";
@@ -24,6 +25,16 @@ export function expertWait(message: string): string | null {
   return /waiting for \d+ more [a-z-]+ (?:experts?|raters?)/.exec(message)?.[0] ?? null;
 }
 
+export type DrawerAction = "advance" | "draw" | "wait-experts" | null;
+
+/** What the drawer does for a case, from one read of it; null when there is nothing to do. */
+export function drawerAction(task: Pick<TaskInfo, "id" | "expertsOnly" | "expertsNeeded" | "case">, isDrawer: boolean, held: ReadonlySet<number> = HELD_CASES): DrawerAction {
+  const c = task.case;
+  if (c.needsAdvance) return "advance";
+  if (!isDrawer || c.phase !== "open" || !c.canDraw || held.has(task.id)) return null;
+  return task.expertsOnly && task.expertsNeeded > 0 ? "wait-experts" : "draw";
+}
+
 export async function runDrawer(mnemonic: string, deadline: number, log: Log): Promise<void> {
   await requireFreshChain(); // an unreadable or stale chain: skip the whole run
   const wallet = await openWallet(mnemonic);
@@ -40,20 +51,19 @@ export async function runDrawer(mnemonic: string, deadline: number, log: Log): P
 
   for (const id of await getAllOpenCaseIds()) {
     if (outOfTime(deadline)) return;
-    const task = await getTask(id);
-    if (!task) continue;
-    const c = task.case;
     try {
-      // Never act on a stale read: check again right before each transaction.
+      // Never act on a stale read: confirm the chain is fresh, then read the case again, so the
+      // decision below comes from a read made after that check and not before it.
       await requireFreshChain();
-      if (c.needsAdvance) {
+      const task = await getTask(id);
+      if (!task) continue;
+      const action = drawerAction(task, isDrawer);
+      if (action === "advance") {
         const sent = await send(wallet, { func: "Advance", args: [String(id)], maxDeposit: SETTLE_MAX_DEPOSIT });
         log("drawer", `case ${id}: advanced (${sent.hash})`);
-      } else if (isDrawer && c.phase === "open" && c.canDraw && !HELD_CASES.has(id)) {
-        if (task.expertsOnly && task.expertsNeeded > 0) {
-          log("drawer", `info: case ${id}: waiting for ${task.expertsNeeded} more ${task.category} experts, will retry`);
-          continue;
-        }
+      } else if (action === "wait-experts") {
+        log("drawer", `info: case ${id}: waiting for ${task.expertsNeeded} more ${task.category} experts, will retry`);
+      } else if (action === "draw") {
         const secret = nextSecret(chain, IS_V2 ? await getDrawAnchorOf(me) : await getDrawAnchor());
         if (!secret) {
           log("drawer", "the realm's draw anchor is not from this chain, or the chain is used up");

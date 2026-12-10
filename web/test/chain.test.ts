@@ -95,6 +95,24 @@ describe("the package page", () => {
   });
 });
 
+describe("what the drawer does for a case", () => {
+  const c = (over: object = {}) => ({ id: 9, expertsOnly: false, expertsNeeded: 0, case: { phase: "open", canDraw: true, needsAdvance: false, ...over } }) as never;
+  it("draws only an open, drawable case, and only as a registered drawer", async () => {
+    const { drawerAction } = await import("../lib/server/drawer");
+    const none = new Set<number>();
+    expect(drawerAction(c(), true, none)).toBe("draw");
+    expect(drawerAction(c(), false, none)).toBeNull();
+    expect(drawerAction(c({ canDraw: false }), true, none)).toBeNull();
+    expect(drawerAction(c({ phase: "commit" }), true, none)).toBeNull();
+    expect(drawerAction(c(), true, new Set([9]))).toBeNull();
+  });
+  it("advances for anyone, and waits when experts are missing", async () => {
+    const { drawerAction } = await import("../lib/server/drawer");
+    expect(drawerAction(c({ needsAdvance: true, phase: "commit" }), false)).toBe("advance");
+    expect(drawerAction({ ...(c() as object), expertsOnly: true, expertsNeeded: 2 } as never, true, new Set())).toBe("wait-experts");
+  });
+});
+
 describe("paging open cases", () => {
   it("reads past the realm's 100-id cap, and stops on a short page", async () => {
     const { pageAll } = await import("../lib/chain/reads");
