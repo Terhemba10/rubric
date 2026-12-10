@@ -4,6 +4,7 @@
 import { timingSafeEqual } from "node:crypto";
 import { after } from "next/server";
 import { GnoWallet } from "@gnolang/gno-js-client";
+import { IS_V2 } from "@/lib/config";
 import { getBalance, getHeight, getOwner, getRater, getRound, getTask } from "@/lib/chain/reads";
 import { alertLowDrawer } from "@/lib/server/alerts/drawer-funds";
 import { runAlerts } from "@/lib/server/alerts/send";
@@ -13,6 +14,7 @@ import { runDrawer } from "@/lib/server/drawer";
 import { errorText, type Log, seedShapeProblem } from "@/lib/server/job";
 import { ImageRefused, loadImages } from "@/lib/server/images";
 import { runJudge } from "@/lib/server/judge";
+import { runShadow } from "@/lib/server/shadow";
 import { providers } from "@/lib/server/providers";
 import { costText } from "@/lib/server/verdict";
 
@@ -101,6 +103,7 @@ async function pass(request: Request): Promise<Response> {
   await seeded("drawer", "DRAWER_MNEMONIC", DRAWER_MNEMONIC, (seed) => runDrawer(seed, deadline, log));
   if (DRAWER_MNEMONIC && !seedShapeProblem(DRAWER_MNEMONIC)) await drawerFunds(DRAWER_MNEMONIC, log).catch((e) => log("drawer", `balance check: ${errorText(e)}`));
   await seeded("judge", "JUDGE_MNEMONIC", JUDGE_MNEMONIC, (seed) => runJudge(seed, models, deadline, log));
+  if (IS_V2 && JUDGE_MNEMONIC && !seedShapeProblem(JUDGE_MNEMONIC)) await runShadow(JUDGE_MNEMONIC, models, deadline, log).catch((e) => log("shadow", errorText(e)));
   // Last, so a jury drawn or a case settled in this pass is announced at once.
   await alerts(log).catch((e) => log("alerts", errorText(e)));
 

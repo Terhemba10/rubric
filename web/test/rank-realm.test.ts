@@ -116,3 +116,24 @@ describe("badge levels and the AI shadow record", () => {
     expect(rows.map((r) => [r.domain, r.percent])).toEqual([["medical", -1], ["legal", 75], ["finance", 33]]);
   });
 });
+
+import { recentIds, shadowable, shadowSalt } from "@/lib/server/shadow";
+import { saltFor } from "@/lib/server/judge";
+
+describe("shadow job helpers", () => {
+  it("derives a salt of its own from the seed", () => {
+    expect(shadowSalt("seed words", 5)).toBe(shadowSalt("seed words", 5));
+    expect(shadowSalt("seed words", 5)).not.toBe(shadowSalt("seed words", 6));
+    expect(shadowSalt("seed words", 5)).not.toBe(saltFor("seed words", 5, 0));
+  });
+  it("looks back over the newest cases only", () => {
+    expect(recentIds(3)).toEqual([3, 2, 1]);
+    expect(recentIds(100, 4)).toEqual([100, 99, 98, 97]);
+    expect(recentIds(0)).toEqual([]);
+  });
+  it("applies to experts-only cases the AI can vote on", () => {
+    expect(shadowable({ expertsOnly: true, kind: "ab" })).toBe(true);
+    expect(shadowable({ expertsOnly: true, kind: "rank3" })).toBe(false);
+    expect(shadowable({ expertsOnly: false, kind: "ab" })).toBe(false);
+  });
+});

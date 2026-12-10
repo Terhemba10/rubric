@@ -191,6 +191,11 @@ export const getQuizStatus = (a: string, domain: string) => one(`QuizStatusOf(${
 export const getShadowStats = () => one("ShadowStats()", list(shadowRow));
 export const getShadowJudge = () => one("ShadowJudge()", str);
 export const getSuspension = (a: string): Promise<SuspensionInfo | null> => found(`SuspensionOf(${addr(a)})`, suspensionInfo);
+/** The shadow vote on a case: sealed, opened, the vote once opened, and whether it matched the ruling. */
+export async function getShadowOf(id: number) {
+  const [committed, revealed, vote, agreed] = await evaluate(`ShadowOf(${num(id)})`);
+  return { committed: bool(committed), revealed: bool(revealed), vote: int(vote), agreed: bool(agreed) };
+}
 export const getAreasOf = (a: string) => one(`AreasOf(${addr(a)})`, list(str));
 export const getWindowOf = async (a: string, domain: string) => {
   const [agreed, of] = await evaluate(`WindowOf(${addr(a)}, ${text(domain)})`);
