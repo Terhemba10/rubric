@@ -181,12 +181,19 @@ export function parseUrls(list: string | undefined, fallback: string): string[] 
   return urls.length ? [...new Set(urls)] : [fallback];
 }
 
+/**
+ * The JSON-RPC body of a status call. Since 10 Dec 2026 the Onyx node answers "Invalid params: expected 1 parameters
+ * ([heightGte])" to an empty list and the whole site read as down. An object with heightGte "0" is accepted by that
+ * node, and an older node that takes no parameters ignores it. The height is a quoted string (Amino int64).
+ */
+export const statusRequest = () => JSON.stringify({ jsonrpc: "2.0", id: 1, method: "status", params: { heightGte: "0" } });
+
 /** The node's status over JSON-RPC, as the pool needs it. */
 export async function fetchStatus(url: string): Promise<NodeStatus> {
   const res = await fetch(url, {
     method: "POST",
     headers: { "content-type": "application/json" },
-    body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "status", params: [] }),
+    body: statusRequest(),
     signal: AbortSignal.timeout(5_000),
     cache: "no-store",
   });

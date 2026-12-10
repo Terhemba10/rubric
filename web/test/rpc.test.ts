@@ -128,3 +128,25 @@ describe("rpc pool", () => {
     expect(parseUrls(undefined, "https://d")).toEqual(["https://d"]);
   });
 });
+
+describe("the status call", () => {
+  it("sends heightGte as a quoted string, as the Onyx node now requires", async () => {
+    const { statusRequest, fetchStatus } = await import("../lib/chain/rpc");
+    const body = JSON.parse(statusRequest());
+    expect(body.method).toBe("status");
+    expect(body.params).toEqual({ heightGte: "0" });
+    // A node that rejects anything without heightGte, like Onyx did on 10 Dec 2026.
+    const real = globalThis.fetch;
+    globalThis.fetch = (async (_url: unknown, init?: RequestInit) => {
+      const sent = JSON.parse(String(init?.body));
+      const ok = sent.params && typeof sent.params.heightGte === "string";
+      const result = { node_info: { network: "onyx-1" }, sync_info: { catching_up: false, latest_block_height: "5", latest_block_time: "2026-12-10T21:40:23Z" } };
+      return new Response(JSON.stringify(ok ? { result } : { error: { message: "Invalid params" } }), { status: 200 });
+    }) as typeof fetch;
+    try {
+      expect((await fetchStatus("https://rpc.test")).height).toBe(5);
+    } finally {
+      globalThis.fetch = real;
+    }
+  });
+});
