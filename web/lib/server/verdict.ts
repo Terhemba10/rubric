@@ -36,7 +36,13 @@ export const SYSTEM = [
   "Give a short reason (at most three sentences), then your vote.",
 ].join(" ");
 
-export function question(task: TaskInfo): string {
+/** Text from a task goes between tags the prompt itself uses; a copy of one of those tags inside the text is made inert. */
+export function fence(text: string): string {
+  return text.replace(/<(\/?)(question|prompt|conversation|answer_a|answer_b|answer|rubric)(?=[\s>/])/gi, "‹$1$2");
+}
+
+export function question(raw: TaskInfo): string {
+  const task: TaskInfo = { ...raw, question: fence(raw.question), prompt: fence(raw.prompt), answerA: fence(raw.answerA), answerB: fence(raw.answerB), rubric: fence(raw.rubric) };
   const chat = task.format === "chat";
   const two = task.format === "image" && task.imageBURL !== "";
   const say = (text: string, fallback: string) => text || fallback;
