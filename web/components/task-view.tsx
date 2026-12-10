@@ -74,7 +74,8 @@ export function ImageFigure({ url, sha, label }: { url: string; sha: string; lab
       {check?.state === "mismatch" && (
         <p className="alert loss" role="alert">
           <strong>The image does not match its on-chain hash.</strong> It was changed or replaced after the task was posted. Do not
-          trust it; you may still vote, but consider voting to abstain if the task depends on this image.
+          trust it. Only AI judges can abstain, so a human juror who doubts the image can only vote or skip the case and risk the
+          stake: weigh that before you commit.
         </p>
       )}
       {check?.state === "unchecked" && (

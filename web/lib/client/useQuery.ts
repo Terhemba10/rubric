@@ -16,8 +16,12 @@ export async function withRetry<T>(load: () => Promise<T>, pausesMs: number[] = 
   }
 }
 
-/** Reads from the chain, and again every few seconds while the page is visible. */
-export function useQuery<T>(key: string, load: () => Promise<T>, everyMs = 12_000): Query<T> {
+/**
+ * Reads from the chain, and again every few seconds while the page is visible. A change of `key` is a new
+ * question and clears the data; a change of `refreshOn` (the wallet's transaction counter) reads again and
+ * keeps what is shown meanwhile, so a page does not blank out after every transaction.
+ */
+export function useQuery<T>(key: string, load: () => Promise<T>, everyMs = 12_000, refreshOn?: unknown): Query<T> {
   const [state, setState] = useState<{ key: string; data?: T; error: string | null }>({ key, error: null });
   const [tick, setTick] = useState(0);
 
@@ -38,7 +42,7 @@ export function useQuery<T>(key: string, load: () => Promise<T>, everyMs = 12_00
     };
     // `load` is rebuilt every render; `key` says when it really changed.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [key, tick]);
+  }, [key, tick, refreshOn]);
 
   useEffect(() => {
     const timer = setInterval(() => document.visibilityState === "visible" && setTick((t) => t + 1), everyMs);

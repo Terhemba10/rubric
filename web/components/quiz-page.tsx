@@ -23,12 +23,12 @@ export function QuizPage() {
   const [result, setResult] = useState<"passed" | "failed" | null>(null);
   const { busy, error, run } = useAction();
 
-  const info = useQuery(`quiz:${address}:${domain}:${version}:${result}`, async () => {
+  const info = useQuery(`quiz:${address}:${domain}:${result}`, async () => {
     if (!address) return null;
     const [rater, status, height, settings] = await Promise.all([getRater(address), getQuizStatus(address, domain), getHeight(), getDomainSettings().catch(() => [])]);
     const questions = started && status.passed === false ? await getQuizFor(address, domain) : [];
     return { rater, status, height, questions, expertOnly: settings.find((s) => s.name === domain)?.expertOnly ?? false };
-  });
+  }, 12_000, version);
 
   const pick = (i: number, option: number) => setPicked((p) => p.map((v, k) => (k === i ? option : v)));
   const reset = (d: DomainId) => {

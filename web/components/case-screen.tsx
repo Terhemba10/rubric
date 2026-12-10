@@ -282,7 +282,7 @@ function Action({
         // The salt is made once and saved first. The file goes to the user BEFORE Adena opens, so a vote can never be sealed without a copy.
         const { entry } = prepareSeal(task.id, round.index, address, picked);
         downloadVote(entry);
-        await call("Commit", [id, await commitHash(entry.vote, entry.salt, address)]);
+        await call("Commit", [id, await commitHash(entry.vote, entry.salt, address)], 0, address);
         const vote = markFinal(entry);
         onSealed(vote);
       });
@@ -482,7 +482,7 @@ function Reveal({
       // The finalized salt first, then every other one saved for this seat.
       for (const v of votes) {
         try {
-          await call("Reveal", [String(task.id), String(v.vote), v.salt]);
+          await call("Reveal", [String(task.id), String(v.vote), v.salt], 0, address);
           return;
         } catch (err) {
           last = err;

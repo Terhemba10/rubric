@@ -4,6 +4,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { pool } from "@/lib/chain/reads";
 import { currentRealm } from "@/lib/chain/realm";
+import { assertCaller } from "@/lib/client/caller";
 import { CHAIN_ID, CHAIN_NAME, RPC_URL } from "@/lib/config";
 
 type AdenaReply = { status: "success" | "failure"; type: string; message: string; data?: Record<string, unknown> };
@@ -31,7 +32,8 @@ type Wallet = {
   error: string | null;
   connect: () => Promise<void>;
   /** Asks Adena to sign and send one call to the Rubric realm. */
-  call: (func: string, args: string[], sendUgnot?: number) => Promise<void>;
+  /** `expectCaller`: the address the call was prepared for (a vote's seal is bound to it); the call is refused if Adena is on another account now. */
+  call: (func: string, args: string[], sendUgnot?: number, expectCaller?: string) => Promise<void>;
   /** Asks Adena to sign a text message. Free: not a transaction, and nothing is sent. */
   sign: (message: string) => Promise<{ pubKey: { typeUrl: string; value: string }; signature: string }>;
   /** Goes up after every successful call, so pages know to read again. */
@@ -125,11 +127,12 @@ export function WalletProvider({ children }: { children: ReactNode }) {
     return () => clearInterval(timer);
   }, [connect]);
 
-  const call = useCallback(async (func: string, args: string[], sendUgnot = 0) => {
+  const call = useCallback(async (func: string, args: string[], sendUgnot = 0, expectCaller?: string) => {
     const adena = window.adena;
     if (!adena) throw new Error("Adena is not installed.");
     if (pool.down) throw new Error("The Gno.land testnet server is down or re-syncing. Your votes are safe on chain. Try again in a few minutes.");
     const caller = await account(adena);
+    assertCaller(caller, expectCaller);
     const reply = await adena.DoContract({
       messages: [
         {

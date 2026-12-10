@@ -206,12 +206,12 @@ export function ReviewPage() {
   const { address, version } = useWallet();
   const [status, setStatus] = useState<RequestStatus | "">("pending");
   const [page, setPage] = useState(0);
-  const query = useQuery(`review:${status}:${page}:${version}`, async () => {
+  const query = useQuery(`review:${status}:${page}`, async () => {
     const [list, owner, moderators] = await Promise.all([getRequests(status, page * PAGE, PAGE + 1), getOwner(), getModerators()]);
     const isOwner = !!address && address === owner;
     const [drawers, fees] = isOwner ? await Promise.all([getDrawers(), getFeesHeld()]) : [[], 0];
     return { list, owner, moderators, drawers, fees };
-  });
+  }, 12_000, version);
   return (
     <>
       <PageHeader

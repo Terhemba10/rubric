@@ -117,7 +117,7 @@ function Row({ row, height }: { row: Mine; height: number }) {
 
 export function MyRequestsPage() {
   const { address, status, version } = useWallet();
-  const query = useQuery(`my-requests:${address}:${version}`, async () => (address ? loadMine(address) : null), 20_000);
+  const query = useQuery(`my-requests:${address}`, async () => (address ? loadMine(address) : null), 20_000, version);
   return (
     <>
       <PageHeader title="My requests" intro="The tasks you posted, where each one stands, and what has been refunded." />

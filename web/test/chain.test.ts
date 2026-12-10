@@ -113,6 +113,15 @@ describe("what the drawer does for a case", () => {
   });
 });
 
+describe("a vote is sent only from the account it was sealed for", () => {
+  it("refuses when Adena switched account, and allows the same one or no expectation", async () => {
+    const { assertCaller } = await import("../lib/client/caller");
+    expect(() => assertCaller("g1a", "g1a")).not.toThrow();
+    expect(() => assertCaller("g1a")).not.toThrow();
+    expect(() => assertCaller("g1b", "g1a")).toThrow(/different account/);
+  });
+});
+
 describe("paging open cases", () => {
   it("reads past the realm's 100-id cap, and stops on a short page", async () => {
     const { pageAll } = await import("../lib/chain/reads");

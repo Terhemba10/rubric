@@ -1,5 +1,6 @@
 "use client";
 
+import { KIND_LABEL, raterKind } from "@/lib/testers";
 import Link from "next/link";
 import type { RaterInfo } from "@/lib/chain/types";
 import { displayName, settledSeats, shortAddress, signedGnot } from "@/lib/format";
@@ -49,7 +50,7 @@ export function LeaderboardTable({ raters, offset = 0, domain = "all", badges }:
                   <Badges badges={badges?.[r.address]} />
                 </td>
                 <td>
-                  <Pill tone={r.ai ? "accent" : "neutral"}>{r.ai ? "AI" : "Human"}</Pill>
+                  <Pill tone={r.ai ? "accent" : "neutral"}>{KIND_LABEL[raterKind(r)]}</Pill>
                   {r.model && <div className="small muted">{r.model}</div>}
                   {r.level && r.level !== "rater" && (
                     <div>
