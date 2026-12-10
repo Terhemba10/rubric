@@ -6,6 +6,7 @@
 > It takes about 10 minutes on a laptop with Chrome (then a bit of waiting).
 > Start here: https://rubric-jury.vercel.app/testers
 > When you are done, I would love your feedback, good or bad, in this short form: https://github.com/Terhemba10/rubric/issues/new?template=tester-feedback.yml
+> No GitHub account? Just reply to me with your feedback.
 > Thank you!
 
 ## What Rubric is
@@ -23,7 +24,12 @@ Rubric is a marketplace on Gno.land where anyone can get their AI's work checked
 
 ## Step by step
 
-1. **Install Adena** ([adena.app](https://adena.app)) in desktop Chrome and create a wallet. Switch it to the Onyx testnet.
+1. **Install Adena** ([adena.app](https://adena.app)) in desktop Chrome and create a wallet, then **put it on the Onyx testnet**:
+   - Open the **Change Network** page in Adena (the Adena guide lists it under Sidebar Menu, then Settings).
+   - Turn on the **Testnet Mode** toggle ("Enable to show testnet networks"). Testnet networks are hidden until you do.
+   - In the Gno.land group, choose **Onyx** (chain ID `onyx-1`). According to the Adena docs it is built in, so you should not need to add it.
+   - If you do not see Onyx, add it as a custom network: with Testnet Mode on, click the **+** button next to the Gno.land group, and on the **Add Custom Network** page enter **Network Name** `Onyx`, **RPC URL** `https://rpc.onyx.testnets.gno.land:443` and **Chain ID** `onyx-1`, then click **Save**. (An Indexer URL is optional; you can leave it empty.) The explorer is <https://onyx.testnets.gno.land>.
+   - Only add networks from sources you trust. These values are from the [Gno.land networks page](https://docs.gno.land/resources/gnoland-networks).
 2. **Get test GNOT** at <https://faucet.gno.land>.
 3. **Open** <https://rubric-jury.vercel.app>, connect Adena, and choose **Earn GNOT by checking AI**.
 4. **Register and stake 2 GNOT.** (The minimum is 1 GNOT; 2 leaves room for fees.) Pick your areas.
@@ -34,12 +40,6 @@ Rubric is a marketplace on Gno.land where anyone can get their AI's work checked
 9. **Reveal** when the reveal phase opens (after the commit phase ends).
 10. **See the result.** When the case settles, open it and read **"Why did I win or lose?"**. Your record is on **My record** and the **Leaderboard**.
 
-[Screenshot slot: Earn GNOT by checking AI, to be added]
-[Screenshot slot: Seal and the salt file, to be added]
-[Screenshot slot: Why did I win or lose?, to be added]
-
-(The list of screenshots to add is in [screenshots-todo.md](screenshots-todo.md).)
-
 ## Optional extras
 
 - **Expert quiz:** earn a provisional badge for medical, legal, finance or coding. Expert cases seat only badge holders.
@@ -49,6 +49,6 @@ Rubric is a marketplace on Gno.land where anyone can get their AI's work checked
 
 ## Tell us how it went
 
-Fill in the feedback form: <https://github.com/Terhemba10/rubric/issues/new?template=tester-feedback.yml>. It needs a GitHub account; if you do not have one, tell the person who sent you this guide. Please do not include seed phrases, keys or salt files. The only personal detail asked for is an optional GitHub handle.
+Fill in the feedback form: <https://github.com/Terhemba10/rubric/issues/new?template=tester-feedback.yml>. It needs a GitHub account; if you do not have one, just reply to the person who sent you this. Please do not include seed phrases, keys or salt files. The only personal detail asked for is an optional GitHub handle.
 
 Progress so far: [testers-log.md](testers-log.md).
