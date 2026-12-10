@@ -3,7 +3,7 @@
 import { describe, expect, it } from "vitest";
 import { bool, list, str } from "../lib/chain/decode";
 import { drawerInfo, requestInfo, taskInfoFor, taskInfo as taskInfoConfigured } from "../lib/chain/types";
-import { IS_V2, resolveRealm, V1_PACKAGE_PATH, V1_REALM_PATH } from "../lib/config";
+import { IS_V2, resolveRealm, V1_PACKAGE_PATH, V1_REALM_PATH, V2_PACKAGE_PATH, V2_REALM_PATH } from "../lib/config";
 import { fetchImage, sha256Hex, verifyImage } from "../lib/image";
 import { formatChat, parseChat } from "../lib/post/chat";
 import { byteLength, EMPTY_FORM, imageURLProblem, parseGnot, postArgs, totalUgnot, validatePost, type PostForm } from "../lib/post/validate";
@@ -18,13 +18,19 @@ const ABC = "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"; 
 const ME = "g1sndpl8jj05c33lpm82p63vm3hfkvyu38565l6p";
 
 describe("configuration", () => {
-  it("defaults to the live v1 realm", () => {
+  it("defaults to the live v2 realm when no variable is set", () => {
     const r = resolveRealm({});
-    expect(r).toMatchObject({ realmPath: V1_REALM_PATH, packagePath: V1_PACKAGE_PATH, v2: false });
-    expect(V1_REALM_PATH).toBe("gno.land/r/nym-rubric001/rubric/v1");
-    expect(V1_PACKAGE_PATH).toBe("gno.land/p/nym-rubric001/jury/v1");
-    expect(r.realmUrl).toBe("https://onyx.testnets.gno.land/r/nym-rubric001/rubric/v1");
-    expect(r.packageUrl).toBe("https://onyx.testnets.gno.land/p/nym-rubric001/jury/v1");
+    expect(r).toMatchObject({ realmPath: V2_REALM_PATH, packagePath: V2_PACKAGE_PATH, v2: true });
+    expect(V2_REALM_PATH).toBe("gno.land/r/nym-rubric001/rubric/v2");
+    expect(V2_PACKAGE_PATH).toBe("gno.land/p/nym-rubric001/jury/v2");
+    expect(r.realmUrl).toBe("https://onyx.testnets.gno.land/r/nym-rubric001/rubric/v2");
+    expect(r.packageUrl).toBe("https://onyx.testnets.gno.land/p/nym-rubric001/jury/v2");
+  });
+
+  it("reads the live path rubric/v2 as v2 even without the flag, and the v1 path as v1", () => {
+    expect(resolveRealm({ realmPath: "gno.land/r/nym-rubric001/rubric/v2" }).v2).toBe(true);
+    expect(resolveRealm({ realmPath: V1_REALM_PATH, packagePath: V1_PACKAGE_PATH }).v2).toBe(false);
+    expect(resolveRealm({ realmPath: V1_REALM_PATH, v2: "0" }).v2).toBe(false);
   });
 
   it("points at the test copy and turns v2 on from its path", () => {
@@ -37,10 +43,10 @@ describe("configuration", () => {
     expect(resolveRealm({ v2: "1" }).v2).toBe(true);
     expect(resolveRealm({ v2: "true" }).v2).toBe(true);
     expect(resolveRealm({ realmPath: "gno.land/r/nym-rubric001/rubrictest/v1", v2: "0" }).v2).toBe(false);
-    expect(resolveRealm({ realmPath: " ", packagePath: "" })).toMatchObject({ realmPath: V1_REALM_PATH, packagePath: V1_PACKAGE_PATH });
+    expect(resolveRealm({ realmPath: " ", packagePath: "" })).toMatchObject({ realmPath: V2_REALM_PATH, packagePath: V2_PACKAGE_PATH });
   });
 
-  it("is v1 under the default environment", () => {
+  it("is v1 when the flag pins it, as the test environment does", () => {
     expect(IS_V2).toBe(false);
     expect(DRAW_DOMAIN).toBe(DRAW_DOMAIN_V1);
   });

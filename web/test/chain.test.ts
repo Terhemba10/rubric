@@ -95,6 +95,18 @@ describe("the package page", () => {
   });
 });
 
+describe("the package page example", () => {
+  it("imports jury/v2 and draws only through a registered drawer's hash chain", async () => {
+    const { ARBITER } = await import("../content/arbiter");
+    expect(ARBITER).toContain('"gno.land/p/nym-rubric001/jury/v2"');
+    expect(ARBITER).not.toContain("jury/v1");
+    expect(ARBITER).toContain("court.DrawWithSecret(id, secret)");
+    expect(ARBITER).not.toMatch(/court\.Draw\(/);
+    expect(ARBITER).not.toMatch(/Anyone may call it/);
+    expect(ARBITER).toContain("only a registered drawer can draw");
+  });
+});
+
 describe("judging cost", () => {
   it("prices a known model and only counts tokens for others", () => {
     const usage = { inputTokens: 1000, outputTokens: 500 };

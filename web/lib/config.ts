@@ -6,26 +6,28 @@ export const RPC_URL = "https://rpc.onyx.testnets.gno.land:443";
 export const RPC_URLS_RAW = process.env.NEXT_PUBLIC_RPC_URLS ?? process.env.RPC_URLS;
 export const GNOWEB_URL = "https://onyx.testnets.gno.land";
 
-// Which realm the app talks to. The defaults are the live v1 realm; a preview
-// points the two NEXT_PUBLIC_ variables at another copy (for example the v2
-// test copy). NEXT_PUBLIC_V2=1 switches on the v2 features (posting tasks,
-// review queue); when it is unset the realm path decides (see resolveRealm).
+// Which realm the app talks to. The defaults are the live v2 realm, so a deploy with no
+// environment variables is still correct; a preview points the two NEXT_PUBLIC_ variables
+// at another copy (for example the v2 test copy). NEXT_PUBLIC_V2=0 forces the v1 reading;
+// when the flag is unset the realm path decides (see resolveRealm).
 export const V1_REALM_PATH = "gno.land/r/nym-rubric001/rubric/v1";
 export const V1_PACKAGE_PATH = "gno.land/p/nym-rubric001/jury/v1";
+export const V2_REALM_PATH = "gno.land/r/nym-rubric001/rubric/v2";
+export const V2_PACKAGE_PATH = "gno.land/p/nym-rubric001/jury/v2";
 
 type RealmEnv = { realmPath?: string; packagePath?: string; v2?: string };
 
 /** A v2 realm is named by the flag, or else by a path the v2 test copy or the v2 release uses. */
 export function resolveRealm(env: RealmEnv) {
-  const realmPath = env.realmPath?.trim() || V1_REALM_PATH;
-  const packagePath = env.packagePath?.trim() || V1_PACKAGE_PATH;
+  const realmPath = env.realmPath?.trim() || V2_REALM_PATH;
+  const packagePath = env.packagePath?.trim() || V2_PACKAGE_PATH;
   const flag = env.v2?.trim().toLowerCase();
   const v2 =
     flag === "1" || flag === "true"
       ? true
       : flag === "0" || flag === "false"
         ? false
-        : /^gno\.land\/r\/[^/]+\/(rubric2|rubrictest)\//.test(realmPath);
+        : /^gno\.land\/r\/[^/]+\/(rubric2|rubrictest|rubric\/v2)(\/|$)/.test(realmPath);
   return { realmPath, packagePath, v2, realmUrl: `${GNOWEB_URL}${realmPath.replace(/^gno\.land/, "")}`, packageUrl: `${GNOWEB_URL}${packagePath.replace(/^gno\.land/, "")}` };
 }
 

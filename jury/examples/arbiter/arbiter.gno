@@ -1,5 +1,6 @@
 // Package arbiter settles yes/no questions with a staked jury. It is the
-// smallest useful realm built on the jury package.
+// smallest useful realm built on the jury package. Only a registered drawer
+// can draw a jury, with the next secret of its own hash chain.
 package arbiter
 
 import (
@@ -9,12 +10,15 @@ import (
 	"strconv"
 
 	"gno.land/p/nt/avl/v0"
-	"gno.land/p/nym-rubric001/jury/v1"
+	"gno.land/p/nym-rubric001/jury/v2"
 )
 
 var (
 	court     *jury.Court // keep the Court unexported
 	questions = avl.NewTree()
+	owner     = unsafe.OriginCaller() // whoever deployed the realm
+	drawers   = avl.NewTree()          // drawer address -> hex sha256 its next secret must hash to
+	askers    = avl.NewTree()          // case id -> address that asked
 )
 
 func init() {
@@ -23,6 +27,16 @@ func init() {
 		panic(err)
 	}
 	court = c
+}
+
+// SetDrawer lets the owner register an address that may draw, with the hex
+// sha256 of the first secret of its own hash chain, or replace that chain.
+func SetDrawer(cur realm, addr address, anchor string) {
+	noCoins(cur)
+	if cur.Previous().Address() != owner {
+		panic("only the owner can set a drawer")
+	}
+	drawers.Set(addr.String(), anchor)
 }
 
 // Join stakes the ugnot sent with the call. entropy is the hex sha256 of a
@@ -36,17 +50,41 @@ func Ask(cur realm, question string) uint64 {
 	id, err := court.NewCase(2, paid(cur))
 	must(err)
 	questions.Set(key(id), question)
+	askers.Set(key(id), cur.Previous().Address())
 	return id
 }
 
-// Draw picks the jury. Anyone may call it here; read how draws can be gamed
-// before you rely on that with something of value.
-func Draw(cur realm, id uint64) {
+// Draw picks the jury. There is no public draw: only a registered drawer
+// can call it, with the next secret of its hash chain (a value whose sha256
+// is the drawer's anchor). The secret then becomes the new anchor, so each one
+// works once and was fixed before the case existed. Nobody else can predict
+// the jury. If no drawer draws, the asker can take the reward back with Cancel.
+func Draw(cur realm, id uint64, secret string) {
 	noCoins(cur)
 	if !cur.Previous().IsUserCall() {
 		panic("draw must be a direct wallet call")
 	}
-	must(court.Draw(id))
+	caller := cur.Previous().Address().String()
+	anchor := drawers.Get(caller)
+	if anchor == nil {
+		panic("only a registered drawer can draw")
+	}
+	if secret == "" || jury.SecretHash(secret) != anchor.(string) {
+		panic("secret does not match the draw anchor")
+	}
+	must(court.DrawWithSecret(id, secret))
+	drawers.Set(caller, secret)
+}
+
+// Cancel gives the reward back to the asker while no jury has been drawn.
+func Cancel(cur realm, id uint64) {
+	noCoins(cur)
+	if askers.Get(key(id)) != cur.Previous().Address() {
+		panic("only the asker can cancel")
+	}
+	refund, err := court.Cancel(id)
+	must(err)
+	send(cur, cur.Previous().Address(), refund)
 }
 
 func Commit(cur realm, id uint64, commitment string) {
