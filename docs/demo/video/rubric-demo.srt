@@ -224,5 +224,5 @@ and the Gemini judge uses a free tier.
 
 57
 00:02:28,612 --> 00:02:31,901
-Try it at rubric-web-rho.vercel.app.
+Try it at rubric-jury.vercel.app.
 

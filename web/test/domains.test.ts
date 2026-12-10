@@ -72,3 +72,23 @@ describe("domain filter", () => {
     expect(domainCounts(all)).toMatchObject({ all: 3, medical: 2, coding: 2, legal: 0, general: 0 });
   });
 });
+
+import { oldHostRedirect } from "@/lib/old-host";
+
+describe("old host redirect", () => {
+  const old = "rubric-web-rho.vercel.app";
+  it("does nothing unless the flag is 1", () => {
+    expect(oldHostRedirect(undefined, old, "GET", "/leaderboard", "")).toBeNull();
+    expect(oldHostRedirect("0", old, "GET", "/leaderboard", "")).toBeNull();
+  });
+  it("sends page visits on the old host to the new one, keeping path and query", () => {
+    expect(oldHostRedirect("1", old, "GET", "/leaderboard", "?x=1")).toBe("https://rubric-jury.vercel.app/leaderboard?x=1");
+    expect(oldHostRedirect("1", old, "GET", "/", "")).toBe("https://rubric-jury.vercel.app/");
+  });
+  it("leaves the webhook, the cron job, other hosts and non-GET alone", () => {
+    expect(oldHostRedirect("1", old, "POST", "/api/telegram", "")).toBeNull();
+    expect(oldHostRedirect("1", old, "GET", "/api/tick", "?background=1")).toBeNull();
+    expect(oldHostRedirect("1", "rubric-jury.vercel.app", "GET", "/", "")).toBeNull();
+    expect(oldHostRedirect("1", old, "POST", "/api/alerts", "")).toBeNull();
+  });
+});

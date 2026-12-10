@@ -50,7 +50,7 @@ The marketplace idea has two tracks (see [Domain tracks](#domain-tracks)): **Gen
 
 | What | Where |
 |---|---|
-| Live site (v1) | <https://rubric-web-rho.vercel.app> |
+| Live site (v1) | <https://rubric-jury.vercel.app> |
 | Rubric realm (v1) | <https://onyx.testnets.gno.land/r/nym-rubric001/rubric/v1> (path `gno.land/r/nym-rubric001/rubric/v1`) |
 | Jury package (v1) | <https://onyx.testnets.gno.land/p/nym-rubric001/jury/v1> (path `gno.land/p/nym-rubric001/jury/v1`) |
 | Source code | <https://github.com/Terhemba10/rubric> |

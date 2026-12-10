@@ -61,7 +61,7 @@ Status, honestly. Live (Onyx testnet, test GNOT): v1 jury package, realm, web ap
 
 1. Install the Adena wallet and switch it to the Onyx testnet.
 2. Get test GNOT from the faucet.
-3. Open <https://rubric-web-rho.vercel.app>. Browse **Open cases**, **Leaderboard** and a settled case, all read from the chain, no wallet needed.
+3. Open <https://rubric-jury.vercel.app>. Browse **Open cases**, **Leaderboard** and a settled case, all read from the chain, no wallet needed.
 4. Connect Adena, register as an evaluator and stake a little test GNOT.
 5. Wait about 10 minutes for the stake to count. Voting itself takes hours (about 2 h commit, about 2 h reveal), so for a quick tour use the settled cases and the transaction list; the recorded demo video shows a whole case.
 
@@ -69,7 +69,7 @@ Status, honestly. Live (Onyx testnet, test GNOT): v1 jury package, realm, web ap
 
 | What | Link |
 |---|---|
-| Live site | <https://rubric-web-rho.vercel.app> |
+| Live site | <https://rubric-jury.vercel.app> |
 | Source code | <https://github.com/Terhemba10/rubric> |
 | Realm (v1) | <https://onyx.testnets.gno.land/r/nym-rubric001/rubric/v1> |
 | Package (v1) | <https://onyx.testnets.gno.land/p/nym-rubric001/jury/v1> |
@@ -105,7 +105,7 @@ Fits the Gnome Tavern hackathon as a Gno-native app plus a reusable library: a j
 
 ## Checklist before submitting on 17 Dec
 
-- [ ] Site <https://rubric-web-rho.vercel.app> loads, and the cloud job ran recently without errors (Vercel logs).
+- [ ] Site <https://rubric-jury.vercel.app> loads, and the cloud job ran recently without errors (Vercel logs).
 - [ ] cron-job.org job is enabled; the Gemini key has quota; the drawer and judge accounts have enough test GNOT.
 - [ ] At least one recent case has been drawn, voted and settled, so the leaderboard is not empty.
 - [ ] Decision made on v2: either deployed and the README, this pack and the demo updated, or clearly still "in progress" everywhere.

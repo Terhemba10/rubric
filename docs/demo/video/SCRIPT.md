@@ -56,7 +56,7 @@ Scenes marked **[V2 PLACEHOLDER]** show a placeholder card because the real scre
 ## 5. Honest limits and links (about 15 s)
 
 ### Scene 14: Limits and links
-> Honest limits: a majority is not always right, this is testnet only, and the Gemini judge uses a free tier. Try it at rubric-web-rho.vercel.app.
+> Honest limits: a majority is not always right, this is testnet only, and the Gemini judge uses a free tier. Try it at rubric-jury.vercel.app.
 
 ## Facts used (all real, from case 9 on Onyx)
 
@@ -64,4 +64,4 @@ Scenes marked **[V2 PLACEHOLDER]** show a placeholder card because the real scre
 - Voters: juror g1flg0…64d (5 GNOT staked), juror g17zes…202 (4 GNOT), AI judge g1tx5c…txz, labelled "Gemini 3.6 Flash".
 - Reward: +0.166667 GNOT each.
 - Transaction links for the closing screen: `docs/transactions.md`.
-- Site: https://rubric-web-rho.vercel.app (Onyx testnet).
+- Site: https://rubric-jury.vercel.app (Onyx testnet).

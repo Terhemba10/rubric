@@ -4,7 +4,7 @@ import asyncio, json, re, edge_tts, subprocess, sys
 V = [l[2:].strip() for l in open("SCRIPT.md", encoding="utf8") if l.startswith("> ")]
 # spoken form only; captions keep the real spelling (longest first)
 SAY = [("g1flg0…64d", "g one f l g zero"), ("g17zes…202", "g one seven z e s"), ("0.166667 GNOT", "zero point one six six six six seven G-NOT"),
-       ("rubric-web-rho.vercel.app", "rubric-web-rho dot vercel dot app"), ("Gemini 3.6 Flash", "Gemini three point six Flash"),
+       ("rubric-jury.vercel.app", "rubric jury dot vercel dot app"), ("Gemini 3.6 Flash", "Gemini three point six Flash"),
        ("15% of 80", "fifteen percent of eighty"), ("SHA-256", "S H A two fifty-six"), ("Gno.land", "Gno dot land"),
        ("GNOT", "G-NOT"), ("CI.", "C I."), ("Adena", "Adena")]
 def say(t):

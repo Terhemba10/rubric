@@ -235,35 +235,35 @@ const S03: React.FC = () => (
 );
 const S04: React.FC = () => (
   <Shell s={4} section="3 · Walkthrough · case 9" v2>
-    <Screen v2 what="connect, register, stake" url="rubric-web-rho.vercel.app" cams={[{ t: 0, x: 800, y: 450, z: 0.72, rx: 12, ry: 18 }, { t: 3, x: 700, y: 400, z: 1.0, rx: 4, ry: 6 }, { t: 9, x: 900, y: 480, z: 0.95, rx: 5, ry: -6 }]}
+    <Screen v2 what="connect, register, stake" url="rubric-jury.vercel.app" cams={[{ t: 0, x: 800, y: 450, z: 0.72, rx: 12, ry: 18 }, { t: 3, x: 700, y: 400, z: 1.0, rx: 4, ry: 6 }, { t: 9, x: 900, y: 480, z: 0.95, rx: 5, ry: -6 }]}
       panels={[{ x: 60, y: 90, w: 700, h: 260, title: "Connect wallet", lines: ["approve in Adena"] }, { x: 840, y: 90, w: 700, h: 260, title: "Register as juror", big: "stake GNOT", lines: ["your skin in the game"] }, { x: 60, y: 420, w: 1480, h: 300, title: "Stake becomes active in about 10 minutes", lines: ["status: waiting…"] }]}
       steps={[{ t: at(4, "click"), p: 0, click: true }, { t: at(4, "Register"), p: 1, click: true }, { t: at(4, "Then"), p: 2 }]} />
   </Shell>
 );
 const S05: React.FC = () => (
   <Shell s={5} section="3 · Walkthrough · case 9" v2>
-    <Screen v2 what="'You were drawn' for a case" url="rubric-web-rho.vercel.app/cases" cams={[{ t: 0, x: 800, y: 450, z: 0.75, rx: 12, ry: -16 }, { t: 3, x: 800, y: 430, z: 1.0, rx: 4, ry: 4 }]}
+    <Screen v2 what="'You were drawn' for a case" url="rubric-jury.vercel.app/cases" cams={[{ t: 0, x: 800, y: 450, z: 0.75, rx: 12, ry: -16 }, { t: 3, x: 800, y: 430, z: 1.0, rx: 4, ry: 4 }]}
       panels={[{ x: 60, y: 90, w: 700, h: 280, title: "Chance, weighted by stake", lines: ["more stake, more chance"] }, { x: 840, y: 90, w: 700, h: 280, title: "Case 9 · e2e-test", big: "You are drawn", tone: "ind" }, { x: 60, y: 430, w: 1480, h: 280, title: "Other cases", lines: ["waiting for a jury"] }]}
       steps={[{ t: at(5, "draws"), p: 0 }, { t: at(5, "drawn"), p: 1 }]} />
   </Shell>
 );
 const S06: React.FC = () => (
   <Shell s={6} section="3 · Walkthrough · case 9">
-    <Screen real what="case 9 page with the rubric" url="rubric-web-rho.vercel.app/case/9" cams={[{ t: 0, x: 800, y: 450, z: 0.72, rx: 12, ry: 18 }, { t: 3.4, x: 800, y: 330, z: 1.0, rx: 4, ry: 5 }, { t: 7, x: 800, y: 520, z: 1.0, rx: 4, ry: -5 }]}
+    <Screen real what="case 9 page with the rubric" url="rubric-jury.vercel.app/case/9" cams={[{ t: 0, x: 800, y: 450, z: 0.72, rx: 12, ry: 18 }, { t: 3.4, x: 800, y: 330, z: 1.0, rx: 4, ry: 5 }, { t: 7, x: 800, y: 520, z: 1.0, rx: 4, ry: -5 }]}
       panels={[{ x: 60, y: 60, w: 1480, h: 150, title: "Case 9 · e2e-test", lines: ["What is 15% of 80?"] }, { x: 60, y: 250, w: 720, h: 220, title: "Answer A", big: "12" }, { x: 820, y: 250, w: 720, h: 220, title: "Answer B", big: "14" }, { x: 60, y: 520, w: 1480, h: 250, title: "Rubric", lines: ["what a good answer needs:", "correct, short, shows the working"] }]}
       steps={[{ t: at(6, "what"), p: 0 }, { t: at(6, "Answer"), p: 1 }, { t: at(6, "Answer", 2), p: 2 }, { t: at(6, "rubric"), p: 3 }, { t: at(6, "Pick"), p: 1, click: true }]} />
   </Shell>
 );
 const S07: React.FC = () => (
   <Shell s={7} section="3 · Walkthrough · case 9" v2>
-    <Screen v2 what="seal, download salt, reveal" url="rubric-web-rho.vercel.app/case/9" cams={[{ t: 0, x: 800, y: 450, z: 0.72, rx: 12, ry: -18 }, { t: 2.5, x: 800, y: 430, z: 1.0, rx: 4, ry: 5 }, { t: 6, x: 800, y: 430, z: 1.0, rx: 4, ry: -5 }]}
+    <Screen v2 what="seal, download salt, reveal" url="rubric-jury.vercel.app/case/9" cams={[{ t: 0, x: 800, y: 450, z: 0.72, rx: 12, ry: -18 }, { t: 2.5, x: 800, y: 430, z: 1.0, rx: 4, ry: 5 }, { t: 6, x: 800, y: 430, z: 1.0, rx: 4, ry: -5 }]}
       panels={[{ x: 60, y: 90, w: 480, h: 480, title: "Seal vote", big: "hidden", lines: ["only a hash goes on chain"] }, { x: 560, y: 90, w: 480, h: 480, title: "Download salt", lines: ["salt-case-9.json", "keep it safe"] }, { x: 1060, y: 90, w: 480, h: 480, title: "Reveal", big: "A", lines: ["after voting closes"] }]}
       steps={[{ t: at(7, "Sealing"), p: 0, click: true }, { t: at(7, "Download"), p: 1, click: true }, { t: at(7, "reveal", 2), p: 2, click: true }]} />
   </Shell>
 );
 const S08: React.FC = () => (
   <Shell s={8} section="3 · Walkthrough · case 9">
-    <Screen real what="case 9 result and rewards" url="rubric-web-rho.vercel.app/case/9" cams={[{ t: 0, x: 800, y: 450, z: 0.72, rx: 12, ry: 18 }, { t: 3, x: 800, y: 380, z: 1.0, rx: 4, ry: 4 }, { t: 9, x: 800, y: 560, z: 1.0, rx: 4, ry: -4 }]}
+    <Screen real what="case 9 result and rewards" url="rubric-jury.vercel.app/case/9" cams={[{ t: 0, x: 800, y: 450, z: 0.72, rx: 12, ry: 18 }, { t: 3, x: 800, y: 380, z: 1.0, rx: 4, ry: 4 }, { t: 9, x: 800, y: 560, z: 1.0, rx: 4, ry: -4 }]}
       panels={[{ x: 60, y: 60, w: 1480, h: 150, title: "Case 9 · e2e-test · 15% of 80", lines: ["Verdict: A won 3–0"] }, { x: 60, y: 250, w: 720, h: 200, title: "Answer A", big: "12  ✓ won 3–0", tone: "good" }, { x: 820, y: 250, w: 720, h: 200, title: "Answer B", big: "14" },
         { x: 60, y: 500, w: 480, h: 290, title: "Juror g1flg0…64d", lines: ["5 GNOT staked", "voted A", "+0.166667 GNOT"] }, { x: 560, y: 500, w: 480, h: 290, title: "Juror g17zes…202", lines: ["4 GNOT staked", "voted A", "+0.166667 GNOT"] }, { x: 1060, y: 500, w: 480, h: 290, title: "AI judge g1tx5c…txz", lines: ["Gemini 3.6 Flash", "voted A", "+0.166667 GNOT"] }]}
       steps={[{ t: at(8, "three"), p: 1 }, { t: at(8, "g"), p: 3 }, { t: at(8, "g", 3), p: 4 }, { t: at(8, "AI"), p: 5 }, { t: at(8, "earned"), p: 5 }]} />
@@ -271,14 +271,14 @@ const S08: React.FC = () => (
 );
 const S09: React.FC = () => (
   <Shell s={9} section="3 · Walkthrough · case 9" v2>
-    <Screen v2 what="juror record, then Telegram alert" url="rubric-web-rho.vercel.app/record" cams={[{ t: 0, x: 800, y: 450, z: 0.72, rx: 12, ry: -18 }, { t: 3, x: 640, y: 430, z: 1.0, rx: 4, ry: -6 }, { t: 5, x: 1000, y: 430, z: 1.0, rx: 4, ry: 6 }]}
+    <Screen v2 what="juror record, then Telegram alert" url="rubric-jury.vercel.app/record" cams={[{ t: 0, x: 800, y: 450, z: 0.72, rx: 12, ry: -18 }, { t: 3, x: 640, y: 430, z: 1.0, rx: 4, ry: -6 }, { t: 5, x: 1000, y: 430, z: 1.0, rx: 4, ry: 6 }]}
       panels={[{ x: 60, y: 90, w: 900, h: 560, title: "Public record", lines: ["case 9 · voted A · with the jury · +0.166667 GNOT", "case 8 · …", "case 7 · …"] }, { x: 1000, y: 90, w: 540, h: 560, title: "Telegram alert", big: "You are drawn", lines: ["case 9 needs your vote"] }]}
       steps={[{ t: at(9, "record"), p: 0 }, { t: at(9, "Connect"), p: 1, click: true }]} />
   </Shell>
 );
 const S10: React.FC = () => (
   <Shell s={10} section="3 · Walkthrough · case 9" v2>
-    <Screen v2 what="post a task with a reward" url="rubric-web-rho.vercel.app/post" cams={[{ t: 0, x: 800, y: 450, z: 0.72, rx: 12, ry: 18 }, { t: 2.5, x: 800, y: 430, z: 1.0, rx: 4, ry: 4 }]}
+    <Screen v2 what="post a task with a reward" url="rubric-jury.vercel.app/post" cams={[{ t: 0, x: 800, y: 450, z: 0.72, rx: 12, ry: 18 }, { t: 2.5, x: 800, y: 430, z: 1.0, rx: 4, ry: 4 }]}
       panels={[{ x: 60, y: 90, w: 700, h: 560, title: "New task", lines: ["task text", "answers A and B", "reward: 1 GNOT"] }, { x: 840, y: 90, w: 700, h: 260, title: "Owner approves", big: "pending", tone: "ind" }, { x: 840, y: 400, w: 700, h: 250, title: "Then the jury sees it", lines: ["only real, approved work"] }]}
       steps={[{ t: at(10, "post"), p: 0, click: true }, { t: at(10, "owner"), p: 1 }, { t: at(10, "jurors"), p: 2 }]} />
   </Shell>
@@ -339,7 +339,7 @@ const S14: React.FC = () => {
         { title: "Free-tier judge", body: "Gemini runs on a free tier", from: at(14, "Gemini") - 0.4, tone: "warn" },
       ]} steps={[{ t: at(14, "majority"), p: 0 }, { t: at(14, "testnet"), p: 1 }, { t: at(14, "Gemini"), p: 2 }]} />
       <div style={{ position: "absolute", left: 0, right: 0, top: 660, textAlign: "center", opacity: fade(t, at(14, "Try") - 0.2), transform: `translateY(${(1 - fade(t, at(14, "Try") - 0.2)) * 20}px)` }}>
-        <div style={{ display: "inline-flex", alignItems: "center", gap: 20, background: C.card, border: `2px solid ${C.ind}`, borderRadius: 24, padding: "20px 44px", boxShadow: "0 0 70px rgba(67,56,202,0.28)" }}><LogoMark size={64} /><span style={{ fontFamily: grot, fontWeight: 700, fontSize: 56, color: C.ind }}>rubric-web-rho.vercel.app</span></div>
+        <div style={{ display: "inline-flex", alignItems: "center", gap: 20, background: C.card, border: `2px solid ${C.ind}`, borderRadius: 24, padding: "20px 44px", boxShadow: "0 0 70px rgba(67,56,202,0.28)" }}><LogoMark size={64} /><span style={{ fontFamily: grot, fontWeight: 700, fontSize: 56, color: C.ind }}>rubric-jury.vercel.app</span></div>
         <div style={{ fontFamily: mono, fontWeight: 500, fontSize: 26, color: C.mute, marginTop: 20 }}>Onyx testnet · transactions: docs/transactions.md in the repo</div>
       </div>
     </Shell>

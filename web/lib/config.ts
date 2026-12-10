@@ -60,6 +60,6 @@ export const STORAGE_PRICE_UGNOT = 100;
 // The community Faucet Hub linked from docs.gno.land; it lists an Onyx faucet.
 export const FAUCET_URL = "https://faucet.gno.land";
 export const ADENA_URL = "https://adena.app";
-export const SITE_URL = "https://rubric-web-rho.vercel.app";
+export const SITE_URL = "https://rubric-jury.vercel.app";
 // Opt-in alerts. The bot's token lives only in the server's environment.
 export const BOT_USERNAME = "RubricAlertsBot";

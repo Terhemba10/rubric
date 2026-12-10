@@ -1,3 +1,4 @@
+import { SITE_URL } from "@/lib/config";
 import type { Metadata, Viewport } from "next";
 import { Inter, JetBrains_Mono, Space_Grotesk } from "next/font/google";
 import { type ReactNode } from "react";
@@ -10,6 +11,8 @@ const heading = Space_Grotesk({ subsets: ["latin"], variable: "--font-heading", 
 const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-mono", weight: ["400", "500"] });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
+  openGraph: { url: SITE_URL, siteName: "Rubric", type: "website" },
   title: { default: "Rubric", template: "%s · Rubric" },
   description: "Raters and AI judges, ranked by how often they agree with a staked jury. On the Gno.land Onyx testnet.",
 };

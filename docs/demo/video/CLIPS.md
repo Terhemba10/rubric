@@ -16,7 +16,7 @@ These are the real Adena clips that replace the placeholder cards in the video. 
 | # | Clip | What to do | Length |
 |---|---|---|---|
 | 1 | Open Adena and show the account | Click the Adena icon in the browser bar. Show the account name, its short address and the test GNOT balance. Switch to the Onyx network if it is not selected. Do not open any settings page. | 8 s |
-| 2 | Connect on the site | Open https://rubric-web-rho.vercel.app. Click **Connect**. In the Adena popup, click **Approve** to connect. Show the site with your short address in the header. | 10 s |
+| 2 | Connect on the site | Open https://rubric-jury.vercel.app. Click **Connect**. In the Adena popup, click **Approve** to connect. Show the site with your short address in the header. | 10 s |
 | 3 | Register with stake and approve | Open the register page. Type the stake amount (for example 5 GNOT). Click **Register**. In the Adena popup, click **Approve**. Wait for the "registered" confirmation. | 15 s |
 | 4 | Seal the vote and approve | Open your drawn case. Read the task and the rubric by scrolling slowly. Pick answer A. Click **Seal vote**. In the Adena popup, click **Approve**. Wait for the "sealed" confirmation. | 20 s |
 | 5 | Download the salt | Right after sealing, click **Download salt**. Show the downloaded file name in the browser's download bar. Do not open the file. | 6 s |
