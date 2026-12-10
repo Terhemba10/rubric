@@ -8,9 +8,9 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { loadCase, type CaseView } from "@/lib/cases";
 import { getAppealFee, getConfig, getHeight, getPublicDrawHeight, getRater, getRequest, getRequestForCase, getRound } from "@/lib/chain/reads";
 import type { JuryConfig, RaterInfo, RequestInfo, RoundInfo, SeatInfo, TaskInfo } from "@/lib/chain/types";
-import { commitHash, downloadVote, loadVotes, newSalt, parseBackup, saveVote, type SealedVote } from "@/lib/client/salt";
+import { commitHash, downloadVote, loadVotes, markFinal, parseBackup, prepareSeal, revealCandidates, saveVote, type SealedVote } from "@/lib/client/salt";
 import { useQuery } from "@/lib/client/useQuery";
-import { CHAIN_NAME, IS_V2, REALM_PATH, REALM_URL, RECLAIM_BLOCKS, VOTE_ABSTAIN } from "@/lib/config";
+import { CHAIN_NAME, IS_V2, REALM_URL, RECLAIM_BLOCKS, VOTE_ABSTAIN } from "@/lib/config";
 import { caseLabel, gnot, kindLabel, PHASE_LABEL, roughly, shortAddress, signedGnot, voteLabel } from "@/lib/format";
 import { timeLeft } from "./cases";
 import { Answers, Guidelines, PromptCard, Rubric } from "./task-view";
@@ -108,7 +108,7 @@ function Case({ data }: { data: Data }) {
   const [mine, setMine] = useState<SealedVote | null>(null);
   const phase = task.case.phase;
   const canPick = phase === "commit" && !!seat && !seat.committed;
-  const stored = seat && address && round ? loadVotes(task.id, round.index, address)[0] : undefined;
+  const stored = seat && address && round ? revealCandidates(loadVotes(task.id, round.index, address))[0] : undefined;
   const shown = picked ?? mine?.vote ?? (seat?.committed ? (stored?.vote ?? null) : null);
 
   return (
@@ -275,12 +275,11 @@ function Action({
     const seal = () =>
       run(async () => {
         if (picked === null) return;
-        const salt = newSalt();
-        const vote: SealedVote = { realm: REALM_PATH, caseId: task.id, round: round.index, address, vote: picked, salt };
-        const kept = saveVote(vote);
-        // Without the salt the vote can never be opened, so make sure there is a copy.
-        if (!kept) downloadVote(vote);
-        await call("Commit", [id, await commitHash(picked, salt, address)]);
+        // The salt is made once and saved first. The file goes to the user BEFORE Adena opens, so a vote can never be sealed without a copy.
+        const { entry } = prepareSeal(task.id, round.index, address, picked);
+        downloadVote(entry);
+        await call("Commit", [id, await commitHash(entry.vote, entry.salt, address)]);
+        const vote = markFinal(entry);
         onSealed(vote);
       });
     return wrap(
@@ -444,7 +443,7 @@ function Reasoning({ data }: { data: Data }) {
 }
 
 function Backup({ caseId, round, address }: { caseId: number; round: number; address: string }) {
-  const vote = loadVotes(caseId, round, address)[0];
+  const vote = revealCandidates(loadVotes(caseId, round, address))[0];
   if (!vote) return <span className="small">This browser has no salt for this vote. Use your backup file at reveal time.</span>;
   return (
     <button type="button" className="button" onClick={() => downloadVote(vote)}>
@@ -470,20 +469,23 @@ function Reveal({
 }) {
   const { call } = useWallet();
   const [restored, setRestored] = useState<SealedVote | null>(null);
-  const votes = restored ? [restored] : loadVotes(task.id, round, address);
+  const votes = restored ? revealCandidates([restored, ...loadVotes(task.id, round, address)]) : revealCandidates(loadVotes(task.id, round, address));
   const vote = votes[0];
   const reveal = () =>
     run(async () => {
       let last: unknown;
-      // Usually one entry; more only if sealing was retried.
+      // The finalized salt first, then every other one saved for this seat.
       for (const v of votes) {
         try {
           await call("Reveal", [String(task.id), String(v.vote), v.salt]);
           return;
         } catch (err) {
           last = err;
-          if (!String(err).includes("commitment")) break;
+          if (!String(err).includes("commitment")) throw err;
         }
+      }
+      if (votes.length > 1 || String(last).includes("commitment")) {
+        throw new Error("None of the salts saved in this browser opens your sealed vote. Load the salt backup file that was downloaded when you sealed it.");
       }
       throw last;
     });

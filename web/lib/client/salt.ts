@@ -2,7 +2,11 @@
 // in this browser before the commit is signed, and can be saved to a file.
 import { REALM_PATH, VOTE_ABSTAIN } from "../config";
 
-export type SealedVote = { realm: string; caseId: number; round: number; address: string; vote: number; salt: string };
+/**
+ * status: "pending" = prepared and saved before Adena opened; "final" = the commit transaction succeeded with this
+ * vote and salt. Older saved entries have no status and are treated as candidates.
+ */
+export type SealedVote = { realm: string; caseId: number; round: number; address: string; vote: number; salt: string; status?: "pending" | "final" };
 
 const key = (caseId: number, round: number, address: string) => `rubric:vote:${REALM_PATH}:${caseId}:${round}:${address}`;
 
@@ -47,19 +51,54 @@ export function loadVotes(caseId: number, round: number, address: string): Seale
 /** Returns false if the browser would not keep it (private mode, storage off). */
 export function saveVote(vote: SealedVote): boolean {
   try {
-    const others = loadVotes(vote.caseId, vote.round, vote.address).filter((v) => v.salt !== vote.salt);
-    localStorage.setItem(key(vote.caseId, vote.round, vote.address), JSON.stringify([vote, ...others].slice(0, 5)));
+    // One entry per (vote, salt). Nothing is ever dropped: a seat's history stays so no sealed vote is lost.
+    const others = loadVotes(vote.caseId, vote.round, vote.address).filter((v) => !(v.salt === vote.salt && v.vote === vote.vote));
+    localStorage.setItem(key(vote.caseId, vote.round, vote.address), JSON.stringify([vote, ...others].slice(0, 50)));
     return true;
   } catch {
     return false;
   }
 }
 
+/** "rubrictest-v4" from "gno.land/r/nym-rubric001/rubrictest/v4". */
+export const realmShortName = (path: string) => path.split("/").slice(-2).join("-");
+
+export const saltFileName = (v: Pick<SealedVote, "realm" | "caseId" | "round" | "address">) =>
+  `rubric-salt-${realmShortName(v.realm)}-case-${v.caseId}-round-${v.round}-${v.address.slice(0, 8)}-${v.address.slice(-4)}.json`;
+
+/**
+ * The vote to seal. The salt is made once per realm, case, round and wallet and then reused for every attempt, so a
+ * second press, a reload or a cancelled Adena window never replaces a salt a transaction may already have used.
+ * The attempt is saved as "pending" straight away.
+ */
+export function prepareSeal(caseId: number, round: number, address: string, vote: number): { entry: SealedVote; kept: boolean } {
+  const existing = loadVotes(caseId, round, address);
+  const salt = existing[0]?.salt ?? newSalt();
+  const entry: SealedVote = existing.find((v) => v.salt === salt && v.vote === vote) ?? { realm: REALM_PATH, caseId, round, address, vote, salt, status: "pending" };
+  return { entry, kept: saveVote(entry) };
+}
+
+/** The commit transaction succeeded: this (vote, salt) is the sealed one. */
+export function markFinal(entry: SealedVote): SealedVote {
+  const final: SealedVote = { ...entry, status: "final" };
+  saveVote(final);
+  return final;
+}
+
+/** What to try at reveal: the finalized one first, then every other saved attempt, each once. */
+export function revealCandidates(votes: readonly SealedVote[]): SealedVote[] {
+  const seen = new Set<string>();
+  return [...votes.filter((v) => v.status === "final"), ...votes.filter((v) => v.status !== "final")].filter((v) => {
+    const k = `${v.vote}:${v.salt}`;
+    return seen.has(k) ? false : (seen.add(k), true);
+  });
+}
+
 export function downloadVote(vote: SealedVote): void {
   const url = URL.createObjectURL(new Blob([JSON.stringify(vote, null, 2)], { type: "application/json" }));
   const a = document.createElement("a");
   a.href = url;
-  a.download = `rubric-salt-case-${vote.caseId}-round-${vote.round}.json`;
+  a.download = saltFileName(vote);
   a.click();
   URL.revokeObjectURL(url);
 }
