@@ -4,7 +4,10 @@ import Link from "next/link";
 import { useRealmFeatures } from "@/lib/client/features";
 import { usePathname } from "next/navigation";
 import { CHAIN_NAME, IS_V2, REALM_URL } from "@/lib/config";
+import { getModerators, getOwner } from "@/lib/chain/reads";
+import { useQuery } from "@/lib/client/useQuery";
 import { Logo } from "./logo";
+import { useWallet } from "./wallet";
 
 type Item = { label: string; href: string; match: (path: string) => boolean };
 
@@ -23,7 +26,10 @@ const POSTING: Item[] = [
   { label: "My requests", href: "/requests", match: (p) => p === "/requests" },
   { label: "Projects", href: "/projects", match: (p) => p === "/projects" },
   { label: "Expert quiz", href: "/quiz", match: (p) => p === "/quiz" },
+  { label: "Apply as an expert", href: "/apply", match: (p) => p === "/apply" },
 ];
+
+const STAFF: Item[] = [{ label: "Review applications", href: "/review-applications", match: (p) => p === "/review-applications" }];
 
 const LEARN: Item[] = [
   { label: "How it works", href: "/how-it-works", match: (p) => p === "/how-it-works" },
@@ -33,6 +39,9 @@ const LEARN: Item[] = [
 export function Sidebar() {
   const path = usePathname();
   const { domainTracks } = useRealmFeatures();
+  const { address } = useWallet();
+  const staff = useQuery("staff", async () => (IS_V2 ? [await getOwner(), ...(await getModerators())] : []), 120_000);
+  const isStaff = !!address && !!staff.data?.includes(address);
   const NEWER = ["/projects", "/quiz"];
   const item = (i: Item) => {
     const on = i.match(path);
@@ -52,6 +61,7 @@ export function Sidebar() {
       <nav aria-label="Main">
         <span className="label nav-label">Workspace</span>
         {WORKSPACE.map(item)}
+        {IS_V2 && isStaff && STAFF.map(item)}
         {IS_V2 && POSTING.filter((i) => domainTracks !== false || !NEWER.includes(i.href)).map(item)}
         <span className="label nav-label spaced">Learn</span>
         {LEARN.map(item)}

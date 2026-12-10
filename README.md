@@ -20,26 +20,63 @@ That is the goal. What exists today is in this table; read it before the rest.
 | v2 realm and package: anyone posts a task, owner approves, no public draw, 3-day refund, exclusion list | **Building.** Deployed only on a throwaway Onyx copy for testing, not live. Marked "in progress" until deployed and tested. |
 | Domain tracks, realm side (per-domain settings, expert badges, experts-only cases) | **Building.** Not tested end to end yet. |
 | Hourly pay estimate, jobs board, front door, projects, ranking tasks, expert quiz, provisional badges, rater levels, removal rule, AI shadow vote (realm and web) | **Built in the repository, unit-tested only.** None of it has an on-chain run yet. The website hides a feature the connected realm does not have. |
-| Expert applications (private CV form) | **Wave 4, after launch.** The areas picker says "applications open soon". Experts can earn a badge through the quiz or by record in the meantime. |
+| Expert applications (wallet-signed private form, owner and moderator review page) | **Built in the repository, unit-tested only.** It needs the production database (Turso) and its own signing secret, so it works on the production site only. No application has been run end to end on live infrastructure yet. |
 | Verified credentials, per-domain AI judges | **Roadmap.** Nothing built. |
 | AI judge on ranking tasks | **Not built.** The AI judge abstains on ranking tasks (no reward, no penalty), and its shadow vote skips them. |
 
+## For judges: test in 10 minutes
+
+Everything below uses the Onyx testnet and free test GNOT. Nothing here costs real money.
+
+1. **Install Adena** ([adena.app](https://adena.app)), create a wallet and switch it to Onyx. Get test GNOT from the faucet linked at the top of the site.
+2. **Open the site** ([rubric-jury.vercel.app](https://rubric-jury.vercel.app)) and connect Adena. The front door has two paths.
+3. **Earn path (about 5 minutes).** Choose "Earn GNOT by checking AI", register and stake the minimum (1 GNOT), and wait for the stake to activate (about 10 minutes; the page shows the countdown). Pick your areas. Jurors are drawn at random, so you cannot choose a job. When you are drawn, open the case, pick an answer and press Seal. **A salt file downloads before Adena opens: keep it.** Reveal after the commit phase ends.
+4. **Request path.** Choose "Get my AI checked", post an A/B task with a reward and a deposit, and watch "My requests" follow it from review to a ruling. The owner reviews posts first.
+5. **Read the record.** The Leaderboard shows agreement per domain, the AI judge on the same board, "AI vs experts" and the median time from being drawn to sealing. My record shows your level and badges.
+6. **Check the rules.** The realm and package source are public (links above). The unit tests run with `npm test` in `web/` and `gno test` in `jury/`.
+
+If something does not load, the chain read failed: reload once. Draws only happen when the cloud drawer runs, so a task can sit "waiting" for a few minutes.
+
+## Honest status
+
+What is built and what is only claimed in code:
+
+- **Run on chain:** v1 (see [docs/transactions.md](docs/transactions.md)), and test rounds on the throwaway realm `rubrictest/v4` (sealing and revealing, including the salt fix below). Each feature's own on-chain status is in the table at the top; anything not listed there as run on chain should be read as unit-tested only.
+- **Unit-tested only, no on-chain run:** the 3-day refund for an undrawn task (it needs 3 days to pass); ranking tasks and the Borda ruling; the expert quiz; provisional badges and automatic withdrawal below 60% over the last 10 votes; the removal rule and its one-time appeal; the AI shadow vote; areas saved on chain; expert applications and the review page.
+- **Scripted test votes.** In the test rounds some raters were test wallets operated by the team, voting from scripts to fill juries. The leaderboard numbers on the test realm therefore show the mechanism working, not independent human judgement. Do not read them as a measure of how accurate real raters are.
+- **Not built:** the AI judge on ranking tasks (it abstains, and its shadow vote skips them); verified credentials; per-domain AI judges; an expert application form that checks anything about the applicant. A reviewer reads it, nothing more.
+- **Not audited.** The code is unaudited test-network code.
+
+### The salt bug, found and fixed
+
+A vote is sealed with a secret salt and can only be revealed with the same salt. In a test round the browser replaced the saved salt after the commit transaction had already landed, so the vote could not be revealed and the seat counted as "missed". The fix is web-only (the realm did not change): the salt is made once per realm, case, round and wallet; it is saved and downloaded as a file **before** Adena opens; it is never overwritten; every attempt is kept in a history; a salt is marked final only when the commit transaction succeeds; and reveal tries the final salt first, then every saved one. The filename includes the realm, case, round and wallet, so files never collide. Tests cover pressing seal twice, a reload before Adena approves, and cancelling Adena then retrying. It was verified on the preview with a real reveal on `rubrictest/v4`.
+
+### Quiz limits
+
+The quiz has 10 questions per domain and passing needs 8. The number right is never shown. After a failed attempt there is a wait of 1,500 blocks (about 90 minutes), and 3 failures lock that domain for about 7 days. A quiz badge is provisional: it becomes confirmed after 5 counted votes at 80% agreement, and any badge is withdrawn if agreement over the last 10 counted votes falls below 60%. A quiz can be passed by guessing luck or shared answers; that is why a provisional badge must be earned by votes. Question banks are small and only some domains have one.
+
+### Gemini free tier
+
+The AI judge uses Google's Gemini API. On the free tier Google can use what is sent to improve its products and people may read it, so the judge only sends tasks, which are already public on chain. The free tier has rate and daily limits that change over time; when Google answers with a rate limit the judge leaves the vote for a later run and a reveal never waits on a model call. A missing key switches that provider off. Never post a private task.
+
 ## Contents
 
-1. [What Rubric is, and why](#what-rubric-is-and-why)
-2. [Links](#links)
-3. [How to use it](#how-to-use-it)
-4. [Costs](#costs)
-5. [Domain tracks](#domain-tracks)
-6. [Architecture](#architecture)
-7. [Draw fairness](#draw-fairness-how-jurors-are-chosen-and-how-it-could-be-gamed)
-8. [Quantum readiness](#quantum-readiness)
-9. [Mainnet plan](#mainnet-plan)
-10. [Roadmap](#roadmap)
-11. [Tests](#tests)
-12. [The web app, the cloud job and alerts](#the-web-app)
-13. [Review findings and fixes](#review-findings-and-fixes)
-14. [Licence](#licence)
+1. [For judges: test in 10 minutes](#for-judges-test-in-10-minutes)
+2. [Honest status](#honest-status)
+3. [What Rubric is, and why](#what-rubric-is-and-why)
+4. [Links](#links)
+5. [How to use it](#how-to-use-it)
+6. [Costs](#costs)
+7. [Domain tracks](#domain-tracks)
+8. [Architecture](#architecture)
+9. [Draw fairness](#draw-fairness-how-jurors-are-chosen-and-how-it-could-be-gamed)
+10. [Quantum readiness](#quantum-readiness)
+11. [Mainnet plan](#mainnet-plan)
+12. [Roadmap](#roadmap)
+13. [Tests](#tests)
+14. [The web app, the cloud job and alerts](#the-web-app)
+15. [Review findings and fixes](#review-findings-and-fixes)
+16. [Licence](#licence)
 
 ## What Rubric is, and why
 
@@ -129,13 +166,13 @@ The owner can switch a domain such as coding to experts only. A coding example t
 
 On 1 to 5 score tasks, a vote exactly one point from the ruling is neither rewarded nor penalized ("near"). A vote two or more points off still loses stake. A/B tasks are unchanged. Reason: on the throwaway test copy, case 6 penalised a vote of 4 when the ruling was 5. v1 on Onyx keeps its old rule and cannot change.
 
-### Expert applications and privacy (roadmap, "Stage B2", only if time allows)
+### Expert applications and privacy (built, unit-tested only)
 
-Not built. The plan: a wallet-signed private application form, stored off chain in Turso, visible only to the owner and moderators; approval grants the badge on chain.
+A wallet-signed private form at `/apply`: domain, years, an optional link, a summary of up to 500 characters and 3 to 5 questions the owner writes per domain. No files. The wallet signs a free message that includes a hash of the exact form. The answers are stored off chain in Turso, are visible only to the owner and moderators on a review page, are never sent to any AI, and are deleted once a decision is made (only wallet, domain, result and date stay). Approving opens Adena for the existing `GrantBadge` call, which the owner or a moderator signs; the application is deleted only after that succeeds. It works on the production site only because it needs the database and its own signing secret.
 
-Draft privacy notice for that form (applies only once the form exists):
+Privacy notice shown with the form:
 
-> **What we store:** the answers you type in the form (for example your field, experience and CV text) and your wallet address. **Who sees it:** only the Rubric owner and moderators. It is never put on chain and never shown publicly. **When it is deleted:** the application and any CV text are deleted once a decision is made. We keep only the result (approved or rejected) and its date. Granting a badge puts only your address, the domain and how it was earned on chain. Do not send documents you are not willing to share with the owner.
+> **What we store:** the answers you type in the form (for example your field, experience and summary) and your wallet address. **Who sees it:** only the Rubric owner and moderators. It is never put on chain, never shown publicly and never sent to any AI. **When it is deleted:** the application is deleted once a decision is made. We keep only the result (approved or rejected) and its date. Granting a badge puts only your address, the domain and how it was earned on chain. Do not send documents you are not willing to share with the owner.
 
 ## Architecture
 
@@ -236,8 +273,8 @@ This section is a description only: it explains the same flow with real GNOT. No
 
 Ideas, in no particular order. None of it is built unless it says so above.
 
-- Expert applications (private form, off chain; see Domain tracks)
-- Projects (group several tasks under a project name)
+- A CV upload for expert applications (today: text only, no files)
+- Wave 5: rebuild the demo video audio and bundle for the new address
 - A full job marketplace (briefs, budgets)
 - Verified credentials from trusted issuers (attestation-style)
 - Per-domain AI judges

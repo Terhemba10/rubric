@@ -1,4 +1,4 @@
-// The website's side of expert applications (see lib/server/applications/account.ts). Production only: it needs Turso.
+// The website's side of expert applications (see lib/server/applications/account.ts). Production only: it needs Turso and its own signing secret, APPLICATIONS_SIGNING_SECRET.
 import { getModerators, getOwner } from "@/lib/chain/reads";
 import { requestOrigin } from "@/lib/server/alerts/origin";
 import { answer, ask } from "@/lib/server/applications/account";
@@ -11,7 +11,7 @@ export const dynamic = "force-dynamic";
 const reply = (status: number, body: object) => Response.json(body, { status, headers: { "cache-control": "no-store" } });
 
 export async function POST(request: Request) {
-  const token = process.env.TELEGRAM_BOT_TOKEN?.trim();
+  const token = process.env.APPLICATIONS_SIGNING_SECRET?.trim();
   const opened = openAppStore();
   if (!token || !opened) return reply(503, { error: "Applications are not set up on this server." });
   const text = await request.text();
