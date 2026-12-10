@@ -28,6 +28,9 @@ export default function Leaderboard() {
         title="Leaderboard"
         intro="Ranked on chain by agreement with the final jury, then number of counted votes, then stake won or lost. Pick a domain to see accuracy in that domain only, the AI judge included."
       />
+      <p className="note" style={{ maxWidth: "none" }} role="note">
+        Test rater N wallets are run by the builder from scripts; the two Terhemba wallets and the Gemini judge are real.
+      </p>
       <section aria-label="Full ranking" className="section">
         <Loadable query={board}>
           {({ ranked: all, test, badges }) => {
