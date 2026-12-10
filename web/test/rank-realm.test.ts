@@ -183,3 +183,18 @@ describe("quiz paused for expert domains", () => {
     for (const d of QUIZ_PAUSED_DOMAINS) await expect(getQuizFor(ADDR, d)).rejects.toThrow(QUIZ_PAUSED_TEXT);
   });
 });
+
+import { OFFERED_TYPES, RANK4_PAUSED } from "@/lib/post/validate";
+
+describe("rank 4 is not offered", () => {
+  it("lists rank 3 and no rank 4", () => {
+    const ids = OFFERED_TYPES.map((t) => t.id);
+    expect(ids).toContain("text-rank3");
+    expect(ids).not.toContain("text-rank4");
+    expect(OFFERED_TYPES.find((t) => t.id === "text-rank3")?.label).toContain("rank 3 answers");
+  });
+  it("refuses to post a rank 4 task even if one is built by hand", () => {
+    const form: PostForm = { ...EMPTY_FORM, type: "text-rank4", question: "q", prompt: "p", answerA: "a", answerB: "b", answerC: "c", answerD: "d", rubric: "r" };
+    expect(validatePost(form).type).toBe(RANK4_PAUSED);
+  });
+});

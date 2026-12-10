@@ -16,7 +16,7 @@ import {
   parseGnot,
   postArgs,
   shapeOf,
-  TASK_TYPES,
+  OFFERED_TYPES,
   isRankType,
   postFunc,
   totalUgnot,
@@ -242,7 +242,7 @@ export function PostTask() {
       <section className="card panel" aria-label="Task type">
         <span className="label">Type</span>
         <div className="type-grid" role="radiogroup" aria-label="Task type">
-          {TASK_TYPES.filter((t) => projects !== undefined || !isRankType(t.id)).map((t) => (
+          {OFFERED_TYPES.filter((t) => projects !== undefined || !isRankType(t.id)).map((t) => (
             <button key={t.id} type="button" role="radio" aria-checked={form.type === t.id} className={form.type === t.id ? "type-option on" : "type-option"} onClick={() => set({ type: t.id })}>
               {t.label}
               <span className="small">{t.hint}</span>
