@@ -20,6 +20,7 @@ import {
   validatePost,
   type PostForm as Form,
 } from "@/lib/post/validate";
+import { DOMAINS, isSensitive, SENSITIVE_BANNER, SENSITIVE_NOTICE } from "@/lib/domains";
 import { Conversation } from "./task-view";
 import { WalletButton } from "./ui";
 import { useAction } from "./use-action";
@@ -222,9 +223,20 @@ export function PostTask() {
       </section>
 
       <section className="card panel" aria-label="Task">
-        <Field label="Category" hint="a–z, 0–9 and '-', at most 24. For example: summaries, code-review." error={shown("category")}>
-          <input className={shown("category") ? "invalid" : ""} value={form.category} maxLength={60} onChange={(e) => set({ category: e.target.value.toLowerCase() })} />
+        <Field label="Domain" hint="Raters are matched and ranked by domain." error={shown("category")}>
+          <select className={shown("category") ? "invalid" : ""} value={form.category} onChange={(e) => set({ category: e.target.value })}>
+            {DOMAINS.map((d) => (
+              <option key={d.id} value={d.id}>{d.label}</option>
+            ))}
+          </select>
         </Field>
+        {isSensitive(form.category) && (
+          <div className="stack tight">
+            <p className="notice" role="note">{SENSITIVE_NOTICE}</p>
+            <div className="label">How the case page will show it</div>
+            <p className="banner" role="note">{SENSITIVE_BANNER}</p>
+          </div>
+        )}
         <Field label="Question" counter={<Counter value={form.question} max={LIMITS.question} />} hint="What raters are asked, in one line." error={shown("question")}>
           <input className={shown("question") ? "invalid" : ""} value={form.question} onChange={(e) => set({ question: e.target.value })} />
         </Field>

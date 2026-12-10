@@ -3,6 +3,7 @@
 import Link from "next/link";
 import type { RaterInfo } from "@/lib/chain/types";
 import { displayName, settledSeats, shortAddress, signedGnot } from "@/lib/format";
+import { accuracy, domainStats, type DomainFilter } from "@/lib/domains";
 import { Pill } from "./ui";
 
 export function AgreementBar({ percent }: { percent: number }) {
@@ -17,7 +18,7 @@ export function AgreementBar({ percent }: { percent: number }) {
   );
 }
 
-export function LeaderboardTable({ raters, offset = 0 }: { raters: RaterInfo[]; offset?: number }) {
+export function LeaderboardTable({ raters, offset = 0, domain = "all" }: { raters: RaterInfo[]; offset?: number; domain?: DomainFilter }) {
   return (
     <div className="card table-card" tabIndex={0} role="region" aria-label="Table, scrolls sideways on small screens">
       <table style={{ minWidth: 720 }}>
@@ -33,7 +34,8 @@ export function LeaderboardTable({ raters, offset = 0 }: { raters: RaterInfo[]; 
         </thead>
         <tbody>
           {raters.map((r, i) => {
-            const net = r.juror.stats.won - r.juror.stats.lost;
+            const s = domainStats(r, domain);
+            const net = s.won - s.lost;
             return (
               <tr key={r.address} className={r.ai ? "ai" : undefined}>
                 <td className="mono">{offset + i + 1}</td>
@@ -47,9 +49,9 @@ export function LeaderboardTable({ raters, offset = 0 }: { raters: RaterInfo[]; 
                   <Pill tone={r.ai ? "accent" : "neutral"}>{r.ai ? "AI" : "Human"}</Pill>
                   {r.model && <div className="small muted">{r.model}</div>}
                 </td>
-                <td className="mono">{settledSeats(r.juror.stats)}</td>
+                <td className="mono">{settledSeats(s)}</td>
                 <td>
-                  <AgreementBar percent={r.agreement} />
+                  <AgreementBar percent={domain === "all" ? r.agreement : accuracy(s)} />
                 </td>
                 <td className={`mono ${net > 0 ? "success-text" : net < 0 ? "loss-text" : ""}`}>{signedGnot(net)}</td>
               </tr>

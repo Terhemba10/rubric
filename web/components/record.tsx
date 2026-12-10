@@ -1,8 +1,11 @@
 "use client";
 
+import { useState } from "react";
 import { REALM_URL } from "@/lib/config";
 import type { RaterInfo } from "@/lib/chain/types";
 import { settledSeats, signedGnot } from "@/lib/format";
+import { accuracy, domainStats, DOMAINS, settledIn, type DomainFilter } from "@/lib/domains";
+import { DomainTabs } from "./domain-tabs";
 import { AgreementBar } from "./leaderboard";
 
 function share(c: { coherent: number; incoherent: number; missed: number }): number {
@@ -11,14 +14,16 @@ function share(c: { coherent: number; incoherent: number; missed: number }): num
 }
 
 export function Record({ rater }: { rater: RaterInfo }) {
-  const s = rater.juror.stats;
+  const [domain, setDomain] = useState<DomainFilter>("all");
+  const s = domainStats(rater, domain);
   const net = s.won - s.lost;
   return (
     <>
+      <DomainTabs value={domain} onChange={setDomain} />
       <section aria-label="Record summary" className="grid three">
         <div className="card stat">
           <span className="label">Agreement rate</span>
-          <span className="mono big">{rater.agreement < 0 ? "—" : `${rater.agreement}%`}</span>
+          <span className="mono big">{(domain === "all" ? rater.agreement : accuracy(s)) < 0 ? "—" : `${domain === "all" ? rater.agreement : accuracy(s)}%`}</span>
           <span className="small muted">
             {s.coherent} matched, {s.incoherent} differed, {s.missed} missed.
           </span>
@@ -37,6 +42,26 @@ export function Record({ rater }: { rater: RaterInfo }) {
         </div>
       </section>
       <section aria-label="Record by category" className="section">
+        <h2>By domain</h2>
+        <div className="card table-card" tabIndex={0} role="region" aria-label="Accuracy by domain">
+          <table style={{ minWidth: 480 }}>
+            <thead>
+              <tr><th>DOMAIN</th><th>CASES</th><th>AGREEMENT</th></tr>
+            </thead>
+            <tbody>
+              {DOMAINS.map((d) => {
+                const ds = domainStats(rater, d.id);
+                return (
+                  <tr key={d.id}>
+                    <td>{d.label}</td>
+                    <td className="mono">{settledIn(ds)}</td>
+                    <td><AgreementBar percent={accuracy(ds)} /></td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
         <h2>By category</h2>
         {rater.categories.length === 0 ? (
           <div className="card blank muted">No settled cases yet.</div>

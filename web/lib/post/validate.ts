@@ -71,7 +71,7 @@ export type PostForm = {
 
 export const EMPTY_FORM: PostForm = {
   type: "text-ab",
-  category: "",
+  category: "general",
   question: "",
   prompt: "",
   answerA: "",

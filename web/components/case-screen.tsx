@@ -1,5 +1,6 @@
 "use client";
 
+import { isSensitive, SENSITIVE_BANNER } from "@/lib/domains";
 import Link from "next/link";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { loadCase, type CaseView } from "@/lib/cases";
@@ -131,6 +132,8 @@ function Case({ data }: { data: Data }) {
           </Fact>
         </div>
       </header>
+
+      {isSensitive(task.category) && <p className="banner" role="note">{SENSITIVE_BANNER}</p>}
 
       <Phases phase={phase} />
 

@@ -198,3 +198,10 @@ input.invalid, textarea.invalid { border-color: var(--loss); }
   .bubble { max-width: 94%; }
   .pin-scope { gap: 22px; }
 }
+
+.notice { margin: 0; padding: 11px 14px; border-radius: 10px; background: #fff7ed; border: 1px solid #fdba74; color: #7c2d12; font-size: 13px; }
+.banner { margin: 0 0 16px; padding: 11px 14px; border-radius: 10px; background: var(--accent-soft); color: var(--accent-hover); font-size: 13px; font-weight: 500; }
+.domain-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 16px; }
+.domain-tab { padding: 6px 12px; border: 1px solid var(--border); border-radius: 999px; background: var(--card); color: var(--text); font: 500 13px var(--font-body), sans-serif; cursor: pointer; }
+.domain-tab[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+.domain-tab .count { margin-left: 6px; opacity: 0.7; }
