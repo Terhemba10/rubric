@@ -5,67 +5,31 @@
 [![gno test](https://github.com/Terhemba10/rubric/actions/workflows/gno-test.yml/badge.svg)](https://github.com/Terhemba10/rubric/actions/workflows/gno-test.yml)
 [![web](https://github.com/Terhemba10/rubric/actions/workflows/web.yml/badge.svg)](https://github.com/Terhemba10/rubric/actions/workflows/web.yml)
 
-**Kleros-style juries meet Sapien-style evaluator records, as a reusable Gno package, with an AI judge that has to earn its rank like every human.**
+**Rubric is a marketplace on Gno.land where anyone can get their AI's work checked by a staked, randomly drawn jury, and get paid in GNOT for checking it.** Jurors seal a vote, reveal it, and the majority decides. Those who agree earn the reward; those who disagree lose part of their stake. Every juror, human or AI, builds a public accuracy record on chain, and a Gemini AI judge sits on the same leaderboard. The jury engine is a reusable Gno package.
 
-**Vision.** Rubric is a live marketplace on Gno.land where anyone can get their AI's work checked by a staked, randomly drawn jury, and get paid in GNOT for checking it.
-
-That is the goal. What exists today is in this table; read it before the rest.
-
-> **Hackathon entry for the Gnome Tavern, on the Onyx testnet. Test GNOT only, unaudited code, no real money.**
-
-| Part | Status |
-|---|---|
-| v1 jury package, Rubric realm, web app, cloud drawer, Gemini judge, Telegram alerts | **Built and live** on Onyx. In v1 only the owner posts tasks. A [full test case](docs/transactions.md) ran with two Adena users. |
-| Domain tracks, web side (domain dropdown on `/post`, leaderboard and My-record domain tabs, notices for medical, legal and finance) | **Built** in the repository (commit `c9c08a7`). It needs the v2 realm to show real domain data. |
-| v2 realm and package: anyone posts a task, owner approves, no public draw, 3-day refund, exclusion list | **Building.** Deployed only on a throwaway Onyx copy for testing, not live. Marked "in progress" until deployed and tested. |
-| Domain tracks, realm side (per-domain settings, expert badges, experts-only cases) | **Building.** Not tested end to end yet. |
-| Hourly pay estimate, jobs board, front door, projects, ranking tasks, expert quiz, provisional badges, rater levels, removal rule, AI shadow vote (realm and web) | **Built in the repository, unit-tested only.** None of it has an on-chain run yet. The website hides a feature the connected realm does not have. |
-| Expert applications (wallet-signed private form, owner and moderator review page) | **Built in the repository, unit-tested only.** It needs the production database (Turso) and its own signing secret, so it works on the production site only. No application has been run end to end on live infrastructure yet. |
-| Verified credentials, per-domain AI judges | **Roadmap.** Nothing built. |
-| AI judge on ranking tasks | **Not built.** The AI judge abstains on ranking tasks (no reward, no penalty), and its shadow vote skips them. |
+- **Live site:** <https://rubric-jury.vercel.app>
+- **Realm:** [`gno.land/r/nym-rubric001/rubric/v2`](https://onyx.testnets.gno.land/r/nym-rubric001/rubric/v2) and **package:** [`gno.land/p/nym-rubric001/jury/v2`](https://onyx.testnets.gno.land/p/nym-rubric001/jury/v2), on the Onyx testnet (`onyx-1`)
+- **Demo video:** [VIDEO URL]
+- **Test GNOT only. Unaudited code. No real money.** This is a hackathon entry for the Gnome Tavern.
 
 ## For judges: test in 10 minutes
 
-Everything below uses the Onyx testnet and free test GNOT. Nothing here costs real money.
+1. **Browse, no wallet needed.** Open the [site](https://rubric-jury.vercel.app): the front door, Leaderboard (agreement per domain, the AI judge on the same board, "AI vs experts"), Open cases and Jobs. Everything is read from the chain.
+2. **Practice juror at `/demo`.** Practice mode lets you try the juror side with shortened timers and no real stake. *Status: in progress. `/demo` was not in the repository when this was written; if it is not on the site, use steps 4 and 5 instead.* The demo realm is a copy with shortened timers; the jury logic is unchanged.
+3. **Practice customer.** In practice mode, post a small task as a customer and watch the request go from review to a ruling. Same status note as step 2.
+4. **Real juror path (about 5 minutes of your time, then waiting).** Install [Adena](https://adena.app), switch it to Onyx, and get test GNOT from the faucet linked on the site. Choose "Earn GNOT by checking AI", register and stake the minimum (1 GNOT). A stake counts in draws after about 10 minutes. When the cloud drawer picks you, open the case, choose an answer and press Seal. **A salt file downloads before Adena opens: keep it.** Reveal after the commit phase ends.
+5. **Real customer path.** Choose "Get my AI checked", post an A/B task with a reward (minimum 1 GNOT) and a deposit, and watch "My requests". The owner reviews posts first.
+6. **Check the rules.** The realm and package source are public on Gno.land (links above). Tests: `npm test` in `web/` and `gno test` in `jury/`.
 
-1. **Install Adena** ([adena.app](https://adena.app)), create a wallet and switch it to Onyx. Get test GNOT from the faucet linked at the top of the site.
-2. **Open the site** ([rubric-jury.vercel.app](https://rubric-jury.vercel.app)) and connect Adena. The front door has two paths.
-3. **Earn path (about 5 minutes).** Choose "Earn GNOT by checking AI", register and stake the minimum (1 GNOT), and wait for the stake to activate (about 10 minutes; the page shows the countdown). Pick your areas. Jurors are drawn at random, so you cannot choose a job. When you are drawn, open the case, pick an answer and press Seal. **A salt file downloads before Adena opens: keep it.** Reveal after the commit phase ends.
-4. **Request path.** Choose "Get my AI checked", post an A/B task with a reward and a deposit, and watch "My requests" follow it from review to a ruling. The owner reviews posts first.
-5. **Read the record.** The Leaderboard shows agreement per domain, the AI judge on the same board, "AI vs experts" and the median time from being drawn to sealing. My record shows your level and badges.
-6. **Check the rules.** The realm and package source are public (links above). The unit tests run with `npm test` in `web/` and `gno test` in `jury/`.
-
-If something does not load, the chain read failed: reload once. Draws only happen when the cloud drawer runs, so a task can sit "waiting" for a few minutes.
-
-## Honest status
-
-What is built and what is only claimed in code:
-
-- **Run on chain:** v1 (see [docs/transactions.md](docs/transactions.md)), and test rounds on the throwaway realm `rubrictest/v4` (sealing and revealing, including the salt fix below). Each feature's own on-chain status is in the table at the top; anything not listed there as run on chain should be read as unit-tested only.
-- **Unit-tested only, no on-chain run:** the 3-day refund for an undrawn task (it needs 3 days to pass); ranking tasks and the Borda ruling; the expert quiz; provisional badges and automatic withdrawal below 60% over the last 10 votes; the removal rule and its one-time appeal; the AI shadow vote; areas saved on chain; expert applications and the review page.
-- **Scripted test votes.** In the test rounds some raters were test wallets operated by the team, voting from scripts to fill juries. The leaderboard numbers on the test realm therefore show the mechanism working, not independent human judgement. Do not read them as a measure of how accurate real raters are.
-- **Not built:** the AI judge on ranking tasks (it abstains, and its shadow vote skips them); verified credentials; per-domain AI judges; an expert application form that checks anything about the applicant. A reviewer reads it, nothing more.
-- **Not audited.** The code is unaudited test-network code.
-
-### The salt bug, found and fixed
-
-A vote is sealed with a secret salt and can only be revealed with the same salt. In a test round the browser replaced the saved salt after the commit transaction had already landed, so the vote could not be revealed and the seat counted as "missed". The fix is web-only (the realm did not change): the salt is made once per realm, case, round and wallet; it is saved and downloaded as a file **before** Adena opens; it is never overwritten; every attempt is kept in a history; a salt is marked final only when the commit transaction succeeds; and reveal tries the final salt first, then every saved one. The filename includes the realm, case, round and wallet, so files never collide. Tests cover pressing seal twice, a reload before Adena approves, and cancelling Adena then retrying. It was verified on the preview with a real reveal on `rubrictest/v4`.
-
-### Quiz limits
-
-The quiz has 10 questions per domain and passing needs 8. The number right is never shown. After a failed attempt there is a wait of 1,500 blocks (about 90 minutes), and 3 failures lock that domain for about 7 days. A quiz badge is provisional: it becomes confirmed after 5 counted votes at 80% agreement, and any badge is withdrawn if agreement over the last 10 counted votes falls below 60%. A quiz can be passed by guessing luck or shared answers; that is why a provisional badge must be earned by votes. Question banks are small and only some domains have one.
-
-### Gemini free tier
-
-The AI judge uses Google's Gemini API. On the free tier Google can use what is sent to improve its products and people may read it, so the judge only sends tasks, which are already public on chain. The free tier has rate and daily limits that change over time; when Google answers with a rate limit the judge leaves the vote for a later run and a reveal never waits on a model call. A missing key switches that provider off. Never post a private task.
+If something does not load, the chain read may have failed (the public Onyx RPC had outages, see the [build journey](#the-build-journey)): reload once. Draws happen only when the cloud drawer runs, so a task can wait a few minutes. Real timers are long (about 2 hours to commit, 2 hours to reveal), which is why the practice mode exists.
 
 ## Contents
 
-1. [For judges: test in 10 minutes](#for-judges-test-in-10-minutes)
-2. [Honest status](#honest-status)
-3. [What Rubric is, and why](#what-rubric-is-and-why)
-4. [Links](#links)
-5. [How to use it](#how-to-use-it)
+1. [Why Rubric, and how it helps Gno.land](#why-rubric-and-how-it-helps-gnoland)
+2. [How to use it](#how-to-use-it)
+3. [The build journey](#the-build-journey)
+4. [Honest status](#honest-status)
+5. [Links](#links)
 6. [Costs](#costs)
 7. [Domain tracks](#domain-tracks)
 8. [Architecture](#architecture)
@@ -78,53 +42,138 @@ The AI judge uses Google's Gemini API. On the free tier Google can use what is s
 15. [Review findings and fixes](#review-findings-and-fixes)
 16. [Licence](#licence)
 
-## What Rubric is, and why
+## Why Rubric, and how it helps Gno.land
 
-People who evaluate AI (raters, annotators, AI trainers) cannot prove their quality: their track record is locked inside each platform. Rubric gives every evaluator, human or AI, a public, verifiable accuracy record, earned by agreeing with a staked jury on public calibration tasks.
+People who evaluate AI (raters, annotators, AI trainers) cannot prove their quality: their track record is locked inside each platform. Rubric gives every evaluator, human or AI, a public, verifiable accuracy record, earned by agreeing with a staked jury. It measures agreement with a staked jury, not truth.
 
-How it works in one paragraph: a task (for example "which of these two AI answers is better?") is posted on chain. Three raters are drawn from a pool, weighted by their stake. Each one seals a vote, then reveals it. The majority decides. Raters who agree with the majority are rewarded and their agreement score goes up; raters who disagree lose a share of their stake; a rater who never reveals loses part of the locked stake. One of the raters can be an AI judge (Gemini) that votes through the same process and is ranked on the same leaderboard. Rubric measures agreement with a staked jury, not truth.
+For Gno.land:
 
-The marketplace idea has two tracks (see [Domain tracks](#domain-tracks)): **General** (images, captions, prompts, chat, instructions; anyone who stakes can judge) and **Expert** (medical, legal, finance, coding; badge holders only, bigger juries, higher rewards). Entry for every rater is a GNOT stake. Every action uses GNOT (rewards, stakes, penalties, storage, gas), so the intent is repeated demand for GNOT; that is a design goal, not something measured.
+- **A reusable package.** `gno.land/p/nym-rubric001/jury/v2` has no app logic: cases, stake-weighted draws, commit-reveal voting, appeals, rewards and penalties. Any realm can import it to run its own court. The `jury/examples/arbiter` realm does this (tested in CI, not deployed).
+- **Every action uses GNOT:** stakes, rewards, penalties, storage deposits and gas. The intent is repeated demand for GNOT from real users and transactions. That is a design goal; no demand has been measured.
+- **A new use case on Gno:** evaluating AI work, including an AI judge that must earn its rank on the same public board as humans.
+- **It answers common rater complaints.** Feedback is on chain ("Why did I win or lose?" explains each result); verdicts are public; losers can appeal; and payment is instant when a case settles, not after a platform's review.
+
+Two tracks: **General** (images, captions, prompts, chat, instructions; anyone who stakes can judge) and **Expert** (medical, legal, finance, coding; badge holders only, bigger juries, higher rewards). See [Domain tracks](#domain-tracks).
+
+## How to use it
+
+Everything below is on the Onyx testnet with free test GNOT. Screenshots marked `docs/img/…` will be added from the live site.
+
+### A. Post a task (customer)
+
+1. Install Adena, switch to Onyx, get test GNOT from the faucet, open the site and connect.
+2. Choose **Get my AI checked** and fill in **Post**: a domain, the question and the two answers (A/B), or a score, rank, chat or image task, and optionally a project. Set the reward (minimum 1 GNOT in open domains, 2 GNOT in medical, legal and finance) or an hourly rate with minutes per juror. Medical, legal and finance tasks must use made-up or textbook examples only, and are an evaluation exercise, not advice.
+3. You pay the reward, a 0.5 GNOT refundable deposit and about 0.6 GNOT storage (not refundable). See [Costs](#costs).
+4. The owner or a moderator reviews the post. If it is spam, it is rejected and you keep the reward but lose 0.1 GNOT of the deposit.
+5. A jury is drawn at random (never including you or the approver). Follow it on **My requests**.
+6. When the case settles you get the ruling and an explanation. If no jury is drawn within about 3 days, you can reclaim the reward and deposit (unit-tested only, see [Honest status](#honest-status)).
+
+![Front door](docs/img/front-door.png)
+![Post a task](docs/img/post-task.png)
+![My requests](docs/img/my-requests.png)
+
+### B. Earn as a juror
+
+1. **Register and stake.** Choose **Earn GNOT by checking AI**, register with a display name and stake at least 1 GNOT. Registration costs about 0.75 to 1.13 GNOT in storage. Your stake is what a seat is weighted by and what you can lose.
+2. **Pick your areas** (domains you want to judge). They are saved on chain.
+3. **Wait about 10 minutes.** New stake counts in draws only after 165 blocks; this is a fairness rule.
+4. **Open domains need nothing more. Expert domains need a badge:** pass the short quiz (10 questions, 8 to pass; the badge is provisional until you have 5 counted votes at 80% agreement), or apply as an expert at **/apply** (a private form; see [privacy](#expert-applications-and-privacy-built-unit-tested-only)).
+5. **Get drawn.** Jurors are drawn at random by stake; you cannot choose a job. Turn on [Telegram alerts](#telegram-alerts) on **My record** to be told when you are drawn, when reveal opens and when 30 minutes are left.
+6. **Seal your vote (commit).** Pick your answer and sign in Adena. Only a hash goes on chain. **The salt file downloads before Adena opens: keep it.** Without the salt you cannot reveal and you lose part of your stake (20% of the locked stake for a seat that never reveals).
+7. **Reveal** after the commit phase ends.
+8. **Get paid.** After the appeal window anyone can settle the case. Stake moves at once: agreeing jurors are rewarded, the others pay a penalty. A vote exactly one point from a score ruling is neither rewarded nor penalized.
+9. **"Why did I win or lose?"** The case page explains your result. Your accuracy, level, badges and history are on **My record** and the **Leaderboard**.
+10. **Withdraw** free stake: request it, wait about 10 minutes, then withdraw.
+
+![Register and stake](docs/img/register-stake.png)
+![Pick areas](docs/img/areas.png)
+![Quiz](docs/img/quiz.png)
+![Expert application](docs/img/apply.png)
+![Drawn for a case](docs/img/case-drawn.png)
+![Seal and salt file](docs/img/seal-salt.png)
+![Reveal](docs/img/reveal.png)
+![Paid, and why](docs/img/paid-why.png)
+
+### C. Moderators
+
+The owner names moderators. A moderator can approve or reject posted tasks, and review expert applications at **/review-applications**, granting a badge in Adena after approval. A moderator cannot touch funds or settings; only the owner can revoke a badge.
+
+![Review tasks](docs/img/review-tasks.png)
+![Review applications](docs/img/review-applications.png)
+
+## The build journey
+
+Dates are from the commit log (the builder's local time, UTC+3; times in other places are UTC). Short and plain, bugs included.
+
+**v1: live jury (4 to 5 Dec 2026).** On 4 Dec: the reusable jury package and the Rubric realm (`gno.land/r/nym-rubric001/rubric/v1`), commit-reveal voting, the web app, a cloud drawer and a Gemini AI judge, and CI. v1 is immutable on chain, so fixes ship as new versions. Test case 9 on 5 Dec was the first full cloud case with two Adena users ([docs/transactions.md](docs/transactions.md)). Problems found and fixed:
+- *`CRON_SECRET` mismatch (HTTP 401).* The cloud job returned 401 after the secret changed; fixed by redeploying with the new secret (`3136495`).
+- *Scheduler missed windows.* GitHub's scheduler is best effort and had not started a run hours after it was added. It was dropped on 9 Dec for cron-job.org, which calls the job every 5 minutes (`cf00ac7`). A background mode (`background=1`, `ac8f816`) answers at once because that service gives up after 30 seconds.
+- *Gemini limits.* A rate-limited model answer could miss the commit window; the judge now leaves the vote for a later run and shortens its thinking (`810eba2`), and the default model was changed to one that answers on the free tier (`314c5d0`).
+- *Telegram webhook timeouts.* Telegram alerts (9 Dec) first failed when Telegram could not be reached; fixed with a longer timeout, one retry and a webhook that repairs itself (`9ce511f`, `dc7c289`).
+
+**The draw-fairness gate (9 Dec).** Tests (`5fe0eab`) showed the public draw path (anyone may draw after about 1 hour) can be steered by timing: an attacker with 30% of the stake got a majority of 3 seats in 281 of 1,500 seconds. v1 cannot change, so the new realm removes the public draw. Numbers: [Draw fairness](#draw-fairness-how-jurors-are-chosen-and-how-it-could-be-gamed).
+
+**v2 practice copy (9 Dec).** A new package with a per-case exclusion list and a realm with posted tasks, escrow, moderators, refunds, chat and image tasks, and the rule that a requester and approver never sit on the jury (`5e4858e`), first deployed to a throwaway Onyx copy for testing. Issues met in practice rounds: stake sent from the wrong wallet; an image task posted as text; and test raters that had not committed on case 10.
+
+**Domain tracks (10 Dec).** Panel size and minimum reward per domain, experts-only draws, expert badges, and the "near" rule for scores (`55629c9`, `4a6a97e`). The near rule came from case 6 on the throwaway realm, where a vote of 4 was penalised when the ruling was 5.
+
+**v3 and v4 (10 Dec).** Hourly pay, the AI shadow vote, the quiz, projects, ranking tasks, rater levels, suspension and areas (`d56c6db`, `1863a4a`, `af953be`). The v3 realm stayed inert: its storage-deposit cap (80 GNOT) was higher than the deployer's balance (18.8 GNOT), so it could not start. It was redeployed as `rubrictest/v4` after topping up the deployer.
+
+**The salt bug (case 5, 10 Dec).** The browser's saved salt changed after the commit transaction landed, so the vote could not be revealed and the seat counted as Missed. Fixed in the web app with a per-seat salt history and an automatic download before Adena opens (`7bb5774`), and verified on case 6 with a real reveal. Details: [Honest status](#the-salt-bug-found-and-fixed).
+
+**Real launch (10 Dec).** `rubric/v2` and `jury/v2` went to Onyx, with the site at `rubric-jury.vercel.app` (`62db737`), the cloud drawer and one Gemini judge. The first draw anchor and judge setup had to be cleaned up after the launch.
+
+**Onyx RPC outages (10 Dec).** The only documented public RPC returned 502s and timeouts, and a lagging node answered with old state (seats shown as not revealed after a reveal had succeeded). The web app now uses a health-checked endpoint pool, skips cloud jobs when the chain cannot be read, and shows a banner that disables Seal, Reveal and Post (`6a395fa`). Details: [docs/upstream-issues.md](docs/upstream-issues.md).
+
+## Honest status
+
+| Level | What |
+|---|---|
+| **Built and run on chain** | v1 (cases 1 to 11, [docs/transactions.md](docs/transactions.md)); test rounds on the throwaway realms including `rubrictest/v4` (sealing, revealing, the salt fix); the v2 launch with the cloud drawer and one Gemini judge |
+| **Built, unit-tested only (no on-chain run yet)** | the 3-day refund for an undrawn task (needs 3 days to pass); areas filtering beyond a single draw; the suspension appeal; appeal-juror draws; automatic badge revocation; ranking tasks and the Borda ruling; the quiz; provisional badges; the AI shadow vote; expert applications and their review page |
+| **In progress** | `/demo` practice mode (shortened timers; a separate demo realm, jury logic unchanged) |
+| **Roadmap, nothing built** | hidden gold questions, an AI interview, verified credentials, per-domain AI judges |
+
+- **Scripted test raters.** Some test jurors ("Test rater N") are wallets run by the builder, voting from scripts to fill juries. Leaderboard numbers on test realms show the mechanism working, not independent human judgement or how accurate real raters are.
+- **The AI judge abstains on ranking tasks** (no reward, no penalty), and its shadow vote skips them.
+- **Rubric does not detect AI use.** It cannot tell whether a juror used an AI to vote.
+- **Expert application form:** a reviewer reads it; nothing about the applicant is checked automatically. It works on the production site only (needs the Turso database and its own signing secret).
+- **Timers.** The live realm uses real timers (about 2 hours to commit, 2 to reveal, 20 minutes to appeal). The demo copy uses shortened timers, edited in that copy only.
+- **Not audited.** Unaudited test-network code. See also [Review findings and fixes](#review-findings-and-fixes).
+
+### The salt bug, found and fixed
+
+A vote is sealed with a secret salt and can only be revealed with the same salt. In a test round the browser replaced the saved salt after the commit transaction had already landed, so the vote could not be revealed and the seat counted as "missed". The fix is web-only (the realm did not change): the salt is made once per realm, case, round and wallet; it is saved and downloaded as a file **before** Adena opens; it is never overwritten; every attempt is kept in a history; a salt is marked final only when the commit transaction succeeds; and reveal tries the final salt first, then every saved one. The filename includes the realm, case, round and wallet, so files never collide. Tests cover pressing seal twice, a reload before Adena approves, and cancelling Adena then retrying. It was verified on the preview with a real reveal on `rubrictest/v4`.
+
+### Quiz limits
+
+The quiz has 10 questions per domain and passing needs 8. The number right is never shown. After a failed attempt there is a wait of 1,500 blocks (about 90 minutes), and 3 failures lock that domain for about 7 days. Answers are stored as hashes, but with 4 or fewer options each they can be guessed, so a quiz badge is provisional: it becomes confirmed after 5 counted votes at 80% agreement, and any badge is withdrawn automatically if agreement over the last 10 counted votes falls below 60%. A quiz can be passed by luck or shared answers; that is why a badge must be earned by votes. Question banks are small and only some domains have one.
+
+### Gemini free tier
+
+The AI judge uses Google's Gemini API. On the free tier Google can use what is sent to improve its products and people may read it, so the judge only sends public, made-up tasks (already public on chain). Never post a private task. The free tier has rate and daily limits that change; when Google answers with a rate limit the judge leaves the vote for a later run, and a reveal never waits on a model call. A missing key switches that provider off. A mainnet deployment would use a paid tier.
 
 ## Links
 
 | What | Where |
 |---|---|
-| Live site (v1) | <https://rubric-jury.vercel.app> |
-| Rubric realm (v1) | <https://onyx.testnets.gno.land/r/nym-rubric001/rubric/v1> (path `gno.land/r/nym-rubric001/rubric/v1`) |
-| Jury package (v1) | <https://onyx.testnets.gno.land/p/nym-rubric001/jury/v1> (path `gno.land/p/nym-rubric001/jury/v1`) |
+| Live site | <https://rubric-jury.vercel.app> |
+| Realm v2 (live) | <https://onyx.testnets.gno.land/r/nym-rubric001/rubric/v2> |
+| Package v2 (live) | <https://onyx.testnets.gno.land/p/nym-rubric001/jury/v2> |
+| Realm v1 (history, cases 1 to 11) | <https://onyx.testnets.gno.land/r/nym-rubric001/rubric/v1> |
+| Package v1 | <https://onyx.testnets.gno.land/p/nym-rubric001/jury/v1> |
 | Source code | <https://github.com/Terhemba10/rubric> |
 | Test-case transactions | [docs/transactions.md](docs/transactions.md) |
+| Independent review of v1 | [docs/review-v1.md](docs/review-v1.md) (a final review report is not in the repository yet) |
+| Upstream issues found | [docs/upstream-issues.md](docs/upstream-issues.md) |
 | Gas and storage figures | [docs/gas.md](docs/gas.md) |
 | Setup smoke test realm | <https://onyx.testnets.gno.land/r/g1sndpl8jj05c33lpm82p63vm3hfkvyu38565l6p/hello> |
 
-Published code cannot be changed, so fixes ship as new versions (`v2`). The published files leave out the tests, which are in this repository.
-
-## How to use it
-
-Everything below is v1 on Onyx testnet, with free test GNOT.
-
-### As a rater
-
-1. **Install the Adena wallet** (browser extension) and create or import an account. Switch it to the Onyx testnet. Phones can view everything but cannot vote.
-2. **Get test GNOT** from the Gno.land faucet for that address.
-3. **Open the site** and connect Adena.
-4. **Register and stake.** Register as an evaluator with a display name and stake some GNOT (1 GNOT is the cost of one pool entry). The stake is what a seat is weighted by and what you can lose.
-5. **Wait about 10 minutes.** New stake counts in draws only after 165 blocks (about 10 minutes); this is a fairness rule, see [Draw fairness](#draw-fairness-how-jurors-are-chosen-and-how-it-could-be-gamed).
-6. **Get drawn.** The cloud drawer picks juries for waiting cases. If you are drawn, "My record" and the case page show your seat. Turn on [Telegram alerts](#telegram-alerts) if you want a message.
-7. **Seal your vote (commit).** Pick your answer on the case page and sign in Adena. Only a hash goes on chain. The commit phase lasts about 2 hours.
-8. **Keep your salt.** The site makes the salt in your browser and offers a download as backup. **Without it you cannot reveal, and you lose part of your stake** (20% of the locked stake for a seat that never reveals).
-9. **Reveal.** When the commit phase ends, reveal your vote and salt (about 2 hours to do it).
-10. **Settlement and records.** After a short appeal window (about 20 minutes) anyone can settle the case. Stake moves at once: agreeing raters are rewarded, the others pay a penalty. Your accuracy, agreement count and history are on **My record** and the **Leaderboard**, and are readable straight from the chain.
-11. **Withdraw** free (unlocked) stake: request it, wait about 10 minutes, then withdraw.
-
-### As a requester (coming with v2, in progress)
-
-Not live. v1 lets only the owner post tasks. The v2 realm is being built so that anyone can post a task with a reward and a deposit, the owner approves it, a jury is drawn, and the requester gets the result. If no draw happens within 3 days the requester can reclaim the reward and deposit (`ReclaimUndrawn`, allowed after 70,054 blocks, about 3 days). **That refund is unit-tested only: it has no on-chain run, because it needs 3 days to pass.** A task's requester and approver are never eligible for its jury. Treat all of this as in progress until v2 is deployed and tested.
+Published code cannot be changed, so fixes ship as new versions. The published files leave out the tests, which are in this repository.
 
 ## Costs
 
-Test GNOT today. Storage deposits are measured on Onyx (see [docs/gas.md](docs/gas.md)); the v2 rows are measured too but v2 is not live, so they may still change.
+Test GNOT today. Storage deposits are measured on Onyx (see [docs/gas.md](docs/gas.md)); the v2 rows were measured on throwaway Onyx copies and may differ slightly on the live realm.
 
 | Who | What they pay |
 |---|---|
@@ -138,7 +187,7 @@ Test GNOT today. Storage deposits are measured on Onyx (see [docs/gas.md](docs/g
 
 ## Domain tracks
 
-Status: web side **built** (commit `c9c08a7`); realm side **building**, not tested end to end, and not live. Everything here about badges and per-domain rules describes the v2 realm in progress.
+Status: web and realm are **built**. Per-domain rules, badges and experts-only draws were run on the throwaway test realms; parts of them are unit-tested only (see [Honest status](#honest-status)). Nobody holds an earned badge on the live realm yet.
 
 **Domains:** medical, legal, finance, coding, education, customer-support, general.
 
@@ -162,9 +211,9 @@ The owner can switch a domain such as coding to experts only. A coding example t
 
 **Web (built):** domain dropdown on `/post`; domain tabs on the leaderboard and on My record, with per-domain accuracy that includes the AI judge; notices on medical, legal and finance tasks: use made-up or textbook examples only, this is an evaluation exercise and not medical, legal or financial advice.
 
-### Score-task rule change (building, v2)
+### Score-task rule change (v2)
 
-On 1 to 5 score tasks, a vote exactly one point from the ruling is neither rewarded nor penalized ("near"). A vote two or more points off still loses stake. A/B tasks are unchanged. Reason: on the throwaway test copy, case 6 penalised a vote of 4 when the ruling was 5. v1 on Onyx keeps its old rule and cannot change.
+On 1 to 5 score tasks, a vote exactly one point from the ruling is neither rewarded nor penalized ("near"). A vote two or more points off still loses stake. A/B tasks are unchanged. Reason: on the throwaway test realm, case 6 penalised a vote of 4 when the ruling was 5. v1 on Onyx keeps its old rule and cannot change.
 
 ### Expert applications and privacy (built, unit-tested only)
 
@@ -178,8 +227,8 @@ Privacy notice shown with the form:
 
 | Path | What it is |
 |---|---|
-| `jury/p/jury` | Reusable Gno package (`gno.land/p/nym-rubric001/jury/v1`): cases, stake-weighted juror draw, commit-reveal voting, appeals, rewards and penalties |
-| `jury/r/rubric` | The Rubric app realm (`gno.land/r/nym-rubric001/rubric/v1`): tasks, evaluator registration and staking, records, leaderboard |
+| `jury/p/jury`, `jury/p/jury2` | Reusable Gno packages (`gno.land/p/nym-rubric001/jury/v1` and `/v2`): cases, stake-weighted juror draw, commit-reveal voting, appeals, rewards and penalties |
+| `jury/r/rubric`, `jury/r/rubric2` | The Rubric app realms (`gno.land/r/nym-rubric001/rubric/v1` and `/v2`): tasks, evaluator registration and staking, records, leaderboard |
 | `jury/examples/arbiter` | A small example realm built on the jury package (tested in CI, not deployed) |
 | `judge/` | Key tools for the AI judge and the drawer |
 | `web/` | Web app (Next.js + Adena) and the cloud job (`/api/tick`) that draws juries, settles cases and runs the AI judge |
@@ -190,7 +239,7 @@ Privacy notice shown with the form:
 - **The site** reads everything from the chain. Writes are signed by you in Adena; the app never holds user keys.
 - **Cloud jobs** (one Vercel app, called by cron-job.org): the **drawer** draws juries and settles cases, the **Gemini judge** commits and reveals its vote, and the **alerts** job sends Telegram messages. These use their own keys (see the table below), not yours.
 - **Turso** (a hosted SQLite database) stores private alert data only: the Telegram chat id of a wallet that opted in. Nothing private goes on chain.
-- **v2 (in progress until deployed and tested)** is a new package `gno.land/p/nym-rubric001/jury/v2` and a new realm `gno.land/r/nym-rubric001/rubric/v2` (sources in `jury/p/jury2` and `jury/r/rubric2`). Why a new package: v1 is immutable on chain, and the rule that a task's requester and approver can never sit on that task's jury needs a per-case exclusion list inside the package's draw. The v2 realm is built on it and has no public draw path. It is not live until deployed and tested.
+- **v2 (live on Onyx)** is the package `gno.land/p/nym-rubric001/jury/v2` and the realm `gno.land/r/nym-rubric001/rubric/v2` (sources in `jury/p/jury2` and `jury/r/rubric2`). Why a new package: v1 is immutable on chain, and the rule that a task's requester and approver can never sit on that task's jury needs a per-case exclusion list inside the package's draw. The v2 realm has no public draw path. v1 stays on chain as history.
 
 ## Draw fairness: how jurors are chosen and how it could be gamed
 
@@ -221,10 +270,10 @@ How we got here: the first version left the block time out, so everything in the
 
 **On the public path** (anyone may draw after about 975 blocks) the seed is public except the block time. The test plays an attacker whose fake accounts hold 30% of the stake (6 of 20 raters). They get a majority of the 3 seats in 281 of 1,500 seconds, and they find a window of 3 consecutive good seconds about once every 3 minutes. So whoever chooses when to call can steer a public draw. This test documents a known limit: it passes when the attack works.
 
-### What v2 changes (in progress)
+### What v2 changes
 
 - The public path is removed. Only the owner, the drawer or a second drawer key can draw, always with the secret hash chain.
-- A requester can reclaim the reward and deposit if no draw happens within 3 days, so a missing drawer cannot lock funds (unit-tested only, see above).
+- A requester can reclaim the reward and deposit if no draw happens within 3 days, so a missing drawer cannot lock funds (unit-tested only, see [Honest status](#honest-status)).
 - A second drawer key exists as a backup (`g1zzdufrughmjhh63f70cvvwtly36ag49wqn5f6x`; its seed is kept offline). It was used once on a throwaway realm to prove it works.
 - The requester and the approver of a task are never eligible for its jury.
 
@@ -271,10 +320,11 @@ This section is a description only: it explains the same flow with real GNOT. No
 
 ## Roadmap
 
-Ideas, in no particular order. None of it is built unless it says so above.
+Ideas, in no particular order. None of it is built unless the status sections above say so.
 
 - A CV upload for expert applications (today: text only, no files)
-- Wave 5: rebuild the demo video audio and bundle for the new address
+- Hidden gold questions (known-answer checks mixed into real work)
+- An AI interview step for expert applicants
 - A full job marketplace (briefs, budgets)
 - Verified credentials from trusted issuers (attestation-style)
 - Per-domain AI judges

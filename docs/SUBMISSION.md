@@ -4,11 +4,11 @@ Draft. Fill `[VIDEO URL]` and re-check every claim against the live site before 
 
 ## One-line pitch
 
-Rubric is a live marketplace on Gno.land where anyone can get their AI's work checked by a staked, randomly drawn jury, and get paid in GNOT for checking it. (Goal; today the live part is v1, where only the owner posts tasks. Open posting and expert domains are in progress. Test GNOT only.)
+Rubric is a marketplace on Gno.land where anyone can get their AI's work checked by a staked, randomly drawn jury, and get paid in GNOT for checking it. (Live on the Onyx testnet with test GNOT; unaudited.)
 
 ## Description, 150 words
 
-Rubric is a marketplace idea on Gno.land: anyone gets their AI's work checked by a staked, randomly drawn jury, and gets paid in GNOT for checking it. Each juror seals a hashed vote, then reveals it; the majority decides, agreeing raters earn, others lose stake, and everyone gets a public accuracy record. A Google Gemini judge votes the same way and is ranked on the same leaderboard. The jury engine is a reusable Gno package. Live today on the Onyx testnet (test GNOT only): v1 with a web app, Adena signing, Telegram alerts and a cloud job; only the owner posts tasks. In progress: open task posting and expert domains (medical, legal, finance, coding) with badge-only juries. Roadmap: expert applications, projects, credentials. Unaudited.
+Rubric is a marketplace on Gno.land: anyone gets their AI's work checked by a staked, randomly drawn jury, and gets paid in GNOT for checking it. Each juror seals a hashed vote, then reveals it; the majority decides, agreeing raters earn, others lose stake, and everyone gets a public accuracy record. A Google Gemini judge votes the same way and is ranked on the same leaderboard. The jury engine is a reusable Gno package. Live on the Onyx testnet (test GNOT only): the v2 realm and package, a web app with Adena signing, a cloud drawer, Telegram alerts, open task posting with owner and moderator review, and General and Expert domains. Some features are unit-tested only; v1 history and the build journey are in the README. Unaudited.
 
 ## Description, 300 words
 
@@ -22,31 +22,21 @@ Two tracks are planned: General (images, captions, prompts, chat; anyone who sta
 
 Gno has no built-in randomness, so the draw mixes a public entropy pool, a 10-minute delay before new stake counts, and the drawer's secret hash chain. Our tests show what that protects, and the README states the limits: the drawer is trusted.
 
-Status, honestly. Live (Onyx testnet, test GNOT): v1 jury package, realm, web app, cloud job, Telegram alerts; only the owner posts tasks. Built in the repo: domain screens. In progress: open task posting and domains in the realm. Roadmap: expert applications, projects, credentials. Unaudited; no real money.
+Status, honestly. Live (Onyx testnet, test GNOT): v2 package and realm launched 10 Dec 2026, web app at rubric-jury.vercel.app, cloud drawer, one Gemini judge, Telegram alerts; v1 (cases 1 to 11) stays as history. Unit-tested only, no on-chain run: the 3-day refund, appeal-juror draws, suspension appeal, auto-revoke, ranking tasks, quiz, shadow vote, expert applications. Roadmap: hidden gold questions, AI interview, credentials. Some test jurors are scripted wallets run by the builder. Unaudited; no real money.
 
 ## What is built, and what is deliberately not
 
-**Built and live (v1, Onyx testnet)**
+**Built and run on chain (Onyx testnet)**
 
-- Reusable jury package `gno.land/p/nym-rubric001/jury/v1`: cases, stake-weighted draw, commit-reveal voting, appeals, rewards and penalties.
-- Rubric realm `gno.land/r/nym-rubric001/rubric/v1`: tasks, registration and staking, records, leaderboard.
-- Web app (Next.js, Adena), reading everything from the chain.
-- Cloud job: draws juries, settles cases, runs the Gemini judge, sends alerts.
-- Opt-in Telegram alerts (chat ids stored off chain in Turso, deleted on opt-out).
-- A full test case with two Adena users, and an end-to-end run ([transactions](transactions.md)).
+- Reusable jury package `gno.land/p/nym-rubric001/jury/v2` (v1 is kept as history): cases, stake-weighted draw with a secret hash chain, commit-reveal voting, appeals, rewards and penalties, per-case exclusion list.
+- Rubric realm `gno.land/r/nym-rubric001/rubric/v2`: posted tasks with escrow, owner and moderator review, domains and expert badges, near rule for scores, no public draw. v1 realm: cases 1 to 11 ([transactions](transactions.md)).
+- Web app (Next.js, Adena), cloud drawer, Gemini judge, opt-in Telegram alerts, RPC health pool with an outage banner, and the salt fix verified with a real reveal.
 
-**Built in the repository (web side only)**
+**Built, unit-tested only (no on-chain run yet)**
 
-- Domain tracks in the web app (commit `c9c08a7`): domain dropdown on `/post`, leaderboard and My-record domain tabs with per-domain accuracy including the AI judge, and made-up-examples-only notices for medical, legal and finance. It needs the v2 realm to show real domain data.
+- The 3-day refund for an undrawn task (needs 3 days to pass), appeal-juror draws, suspension appeal, automatic badge revocation, ranking tasks, the quiz with provisional badges, the AI shadow vote, and expert applications (private form in Turso).
 
-**In progress, not live**
-
-- Domain tracks in the realm: domains (medical, legal, finance, coding, education, customer-support, general), per-domain panel size and minimum reward, expert badges (earned or granted), experts-only cases that wait if there are too few experts. Nobody holds an earned badge yet; the owner grants badges for testing.
-- Score-task rule: a vote one point from the ruling is neither rewarded nor penalized; two or more points off still loses stake (v1 keeps its old rule).
-
-- v2 (`gno.land/p/nym-rubric001/jury/v2`, `gno.land/r/nym-rubric001/rubric/v2`; in progress until deployed and tested): anyone posts a task; the owner approves; the public draw path is removed; the requester and approver are never on that task's jury (v1 is immutable, so this needed a new package with a per-case exclusion list); requesters can reclaim reward and deposit after 3 days without a draw (unit-tested only, no on-chain run since it needs 3 days).
-- Costs on testnet (README "Costs"): requester pays reward (min 1 GNOT) + 0.5 GNOT refundable deposit + about 0.6 GNOT storage; rater registration about 0.75 to 1.13 GNOT; a v2 draw at 200 raters costs 120.6 M gas for 3 seats (v1: 119.9 M).
-- A backup second drawer key exists (seed kept offline) and the cloud drawer wallet alerts the owner below 5 GNOT.
+**In progress:** `/demo` practice mode with shortened timers on a separate demo realm.
 
 **Deliberately not built (yet)**
 
@@ -71,8 +61,10 @@ Status, honestly. Live (Onyx testnet, test GNOT): v1 jury package, realm, web ap
 |---|---|
 | Live site | <https://rubric-jury.vercel.app> |
 | Source code | <https://github.com/Terhemba10/rubric> |
-| Realm (v1) | <https://onyx.testnets.gno.land/r/nym-rubric001/rubric/v1> |
-| Package (v1) | <https://onyx.testnets.gno.land/p/nym-rubric001/jury/v1> |
+| Realm (v2, live) | <https://onyx.testnets.gno.land/r/nym-rubric001/rubric/v2> |
+| Realm (v1, history) | <https://onyx.testnets.gno.land/r/nym-rubric001/rubric/v1> |
+| Package (v2, live) | <https://onyx.testnets.gno.land/p/nym-rubric001/jury/v2> |
+| Package (v1, history) | <https://onyx.testnets.gno.land/p/nym-rubric001/jury/v1> |
 | Test-case transactions | [docs/transactions.md](transactions.md) (repo: <https://github.com/Terhemba10/rubric/blob/main/docs/transactions.md>) |
 | Gas and storage | [docs/gas.md](gas.md) |
 | Demo video | [VIDEO URL] |
@@ -101,15 +93,15 @@ Fits the Gnome Tavern hackathon as a Gno-native app plus a reusable library: a j
 - Rubric measures agreement with a staked jury, not truth, and does not stop off-chain collusion.
 - The AI judge asks its model once per case; it may abstain; free-tier Gemini may use what is sent (tasks are public anyway).
 - Losing the commit salt costs part of the stake.
-- v2 is not live.
+- Some test jurors are scripted wallets run by the builder, so test leaderboards show the mechanism, not independent human judgement. Rubric does not detect AI use by jurors.
 
 ## Checklist before submitting on 17 Dec
 
 - [ ] Site <https://rubric-jury.vercel.app> loads, and the cloud job ran recently without errors (Vercel logs).
 - [ ] cron-job.org job is enabled; the Gemini key has quota; the drawer and judge accounts have enough test GNOT.
 - [ ] At least one recent case has been drawn, voted and settled, so the leaderboard is not empty.
-- [ ] Decision made on v2: either deployed and the README, this pack and the demo updated, or clearly still "in progress" everywhere.
-- [ ] README and this pack match what is live (no claims about v2 unless deployed).
+- [ ] Re-check the README status table against what is live (the v2 realm launched 10 Dec; `/demo` was still in progress when this was written).
+- [ ] README and this pack match what is live; unit-tested-only items are still labelled as such.
 - [ ] `[VIDEO URL]` replaced with a public link that plays without login; video length within the hackathon limit.
 - [ ] Repository public; latest commit pushed; GitHub Actions badges green; no secrets in the repo or history.
 - [ ] Links all open: site, repo, realm, package, transactions.
