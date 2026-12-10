@@ -125,6 +125,9 @@ type caseData struct {
 	rounds       []*round
 	ruling       int
 	excluded     []address // never drawn onto this case, in any round
+	size         int       // jurors in the first round (rounds grow 2n+1)
+	tolerance    int       // votes this close to the ruling are "near": no reward, no penalty
+	restricted   bool      // jurors come only from a list the caller passes at each draw
 }
 
 // NewCourt returns an empty Court with the given rules.
@@ -300,11 +303,34 @@ func (c *Court) Withdraw(addr address, amount int64) error {
 // optional reward (already received) paid to the coherent jurors. It
 // returns the case id (ids start at 1).
 func (c *Court) NewCase(options int, reward int64) (uint64, error) {
+	return c.NewCaseWith(CaseOpts{Options: options, Reward: reward})
+}
+
+// CaseOpts are the settings of one case. Zero values mean the court default.
+type CaseOpts struct {
+	Options    int
+	Reward     int64
+	Size       int  // first-round jurors: odd; 0 = Config.InitialJurors
+	Tolerance  int  // 0 = exact match only; 1 = a vote 1 away from the ruling is neither rewarded nor penalized
+	Restricted bool // jurors come only from the list given to DrawAmong / AppealAmong
+}
+
+// NewCaseWith opens a case with its own panel size, tolerance and
+// restriction. See NewCase.
+func (c *Court) NewCaseWith(o CaseOpts) (uint64, error) {
+	options, reward := o.Options, o.Reward
 	if options < 2 || options > c.cfg.MaxOptions {
 		return 0, ErrInvalidOptions
 	}
 	if reward < 0 || reward > MaxAmount {
 		return 0, ErrInvalidAmount
+	}
+	size := o.Size
+	if size == 0 {
+		size = c.cfg.InitialJurors
+	}
+	if size < 1 || size%2 == 0 || roundSizeFrom(size, c.cfg.MaxRounds-1) > maxRoundSize || size > c.cfg.MaxJurors || o.Tolerance < 0 || o.Tolerance >= options {
+		return 0, ErrInvalidCase
 	}
 	now := runtime.ChainHeight()
 	c.nextID++
@@ -315,6 +341,9 @@ func (c *Court) NewCase(options int, reward int64) (uint64, error) {
 		reward:    reward,
 		state:     PhaseOpen,
 		drawAfter: now,
+		size:      size,
+		tolerance: o.Tolerance,
+		restricted: o.Restricted,
 	}
 	c.cases.Set(caseKey(cs.id), cs)
 	c.escrow += reward
@@ -377,7 +406,7 @@ func (c *Court) Cancel(id uint64) (int64, error) {
 // public or predictable, so whoever chooses when to call it has some
 // influence: the realm decides who may. With too few eligible jurors it
 // returns ErrNotEnoughJurors and changes nothing.
-func (c *Court) Draw(id uint64) error { return c.draw(id, "") }
+func (c *Court) Draw(id uint64) error { return c.draw(id, "", nil) }
 
 // DrawWithSecret is Draw with a secret mixed into the seed, so that nobody
 // without the secret can predict the jury. The realm must make sure the
@@ -387,10 +416,46 @@ func (c *Court) DrawWithSecret(id uint64, secret string) error {
 	if secret == "" {
 		return ErrInvalidSecret
 	}
-	return c.draw(id, secret)
+	return c.draw(id, secret, nil)
 }
 
-func (c *Court) draw(id uint64, secret string) error {
+// MaxAllowed bounds the list passed to DrawAmong and AppealAmong.
+const MaxAllowed = 255
+
+// DrawAmong is DrawWithSecret for a restricted case: only jurors in allowed
+// (and otherwise eligible) can be drawn. The list is the caller's to keep
+// honest, for example the holders of an expert badge.
+func (c *Court) DrawAmong(id uint64, secret string, allowed []address) error {
+	if secret == "" {
+		return ErrInvalidSecret
+	}
+	if len(allowed) > MaxAllowed {
+		return ErrTooManyAllowed
+	}
+	return c.draw(id, secret, &allowed)
+}
+
+// EligibleCount returns how many jurors could be drawn for the case's next
+// round, given allowed for a restricted case (ignored otherwise).
+func (c *Court) EligibleCount(id uint64, allowed []address) (int, error) {
+	cs := c.getCase(id)
+	if cs == nil {
+		return 0, ErrUnknownCase
+	}
+	return len(c.eligibleIn(cs, allowedSet(cs, &allowed))), nil
+}
+
+// RoundSizeOf returns the size of the case's next round, or of its first
+// round when none has been drawn.
+func (c *Court) RoundSizeOf(id uint64) (int, error) {
+	cs := c.getCase(id)
+	if cs == nil {
+		return 0, ErrUnknownCase
+	}
+	return roundSizeFrom(cs.size, len(cs.rounds)), nil
+}
+
+func (c *Court) draw(id uint64, secret string, allowed *[]address) error {
 	cs := c.getCase(id)
 	if cs == nil {
 		return ErrUnknownCase
@@ -402,9 +467,12 @@ func (c *Court) draw(id uint64, secret string) error {
 	if now <= cs.drawAfter {
 		return ErrTooEarly
 	}
+	if cs.restricted && allowed == nil {
+		return ErrExpertsRequired
+	}
 	ri := len(cs.rounds)
-	size := c.cfg.RoundSize(ri)
-	cands := c.eligible(cs)
+	size := roundSizeFrom(cs.size, ri)
+	cands := c.eligibleIn(cs, allowedSet(cs, allowed))
 	if len(cands) < size {
 		return ErrNotEnoughJurors
 	}
@@ -504,13 +572,26 @@ func (c *Court) AppealFee(id uint64) (int64, error) {
 	if cs == nil {
 		return 0, ErrUnknownCase
 	}
-	return c.cfg.AppealFeePerJuror * int64(c.cfg.RoundSize(len(cs.rounds))), nil
+	return c.cfg.AppealFeePerJuror * int64(roundSizeFrom(cs.size, len(cs.rounds))), nil
 }
 
 // Appeal starts a new, larger round. paid must equal AppealFee exactly and
 // must already have been received. It fails, changing nothing, if there
 // are not enough eligible jurors right now.
 func (c *Court) Appeal(id uint64, appellant address, paid int64) error {
+	return c.appeal(id, appellant, paid, nil)
+}
+
+// AppealAmong is Appeal for a restricted case; allowed is the list the
+// appeal round's jurors must come from.
+func (c *Court) AppealAmong(id uint64, appellant address, paid int64, allowed []address) error {
+	if len(allowed) > MaxAllowed {
+		return ErrTooManyAllowed
+	}
+	return c.appeal(id, appellant, paid, &allowed)
+}
+
+func (c *Court) appeal(id uint64, appellant address, paid int64, allowed *[]address) error {
 	cs := c.getCase(id)
 	if cs == nil {
 		return ErrUnknownCase
@@ -533,7 +614,10 @@ func (c *Court) Appeal(id uint64, appellant address, paid int64) error {
 	if paid != fee {
 		return ErrWrongFee
 	}
-	if len(c.eligible(cs)) < c.cfg.RoundSize(len(cs.rounds)) {
+	if cs.restricted && allowed == nil {
+		return ErrExpertsRequired
+	}
+	if len(c.eligibleIn(cs, allowedSet(cs, allowed))) < roundSizeFrom(cs.size, len(cs.rounds)) {
 		return ErrNotEnoughJurors
 	}
 	r.appellant = appellant

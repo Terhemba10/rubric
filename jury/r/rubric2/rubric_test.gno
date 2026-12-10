@@ -38,6 +38,7 @@ func resetState() {
 	drawers = avl.NewTree()
 	drawers.Set(initialOwner.String(), drawChain[0])
 	initRequests()
+	initDomains()
 	baseline = balanceOf(realmAddress())
 }
 

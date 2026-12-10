@@ -45,6 +45,7 @@ const (
 	ResultMissed                   // did not commit or reveal: penalized
 	ResultNeutral                  // revealed, but the ruling was "no majority"
 	ResultAbstained                // revealed VoteAbstain: no reward, no penalty
+	ResultNear                     // within the case tolerance of the ruling: no reward, no penalty
 )
 
 func (r Result) String() string {
@@ -61,6 +62,8 @@ func (r Result) String() string {
 		return "neutral"
 	case ResultAbstained:
 		return "abstained"
+	case ResultNear:
+		return "near"
 	}
 	return "unknown"
 }
@@ -73,6 +76,7 @@ type Stats struct {
 	Missed     int   // seats with no reveal
 	Neutral    int   // seats in cases with no majority
 	Abstained  int   // seats where the juror revealed VoteAbstain
+	Near       int   // seats within the case tolerance of the ruling
 	Won        int64 // total rewards
 	Lost       int64 // total penalties
 }

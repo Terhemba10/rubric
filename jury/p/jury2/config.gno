@@ -97,6 +97,15 @@ func (cfg Config) RoundSize(r int) int {
 	return size
 }
 
+// roundSizeFrom is RoundSize for a case whose first round has n jurors.
+func roundSizeFrom(n, r int) int {
+	size := n
+	for i := 0; i < r; i++ {
+		size = 2*size + 1
+	}
+	return size
+}
+
 // Penalty returns the amount a juror loses for one incoherent or missed seat.
 func (cfg Config) Penalty() int64 {
 	return cfg.LockAmount * cfg.PenaltyBps / 10_000

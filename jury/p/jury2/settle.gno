@@ -134,6 +134,9 @@ func (c *Court) finalize(cs *caseData, ref Refund) Settlement {
 				s.result = ResultCoherent
 				coherent++
 				j.stats.Coherent++
+			case cs.tolerance > 0 && absInt(s.vote-ruling) <= cs.tolerance:
+				s.result = ResultNear
+				j.stats.Near++
 			default:
 				s.result = ResultIncoherent
 				loss = penalty
@@ -187,6 +190,13 @@ func (c *Court) finalize(cs *caseData, ref Refund) Settlement {
 	cs.ruling = ruling
 	cs.state = PhaseFinal
 	return set
+}
+
+func absInt(v int) int {
+	if v < 0 {
+		return -v
+	}
+	return v
 }
 
 // counted reports whether a revealed vote is for one of the options.

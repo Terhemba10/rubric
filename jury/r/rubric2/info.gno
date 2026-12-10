@@ -25,6 +25,10 @@ type TaskInfo struct {
 	Approver  address // "" when the owner posted it directly
 	Reasoning string  // the AI judge's note; empty until the count
 	ReasonBy  address
+
+	Panel         int  // first-panel size of this case
+	ExpertsOnly   bool // only badge holders are drawn
+	ExpertsNeeded int  // experts still missing before it can be drawn; 0 if none
 }
 
 // CategoryStats is a rater's settled results in one category.
@@ -36,6 +40,7 @@ type CategoryStats struct {
 	Missed     int
 	Neutral    int
 	Abstained  int
+	Near       int
 	Won        int64
 	Lost       int64
 }
@@ -77,6 +82,7 @@ func Task(id uint64) (TaskInfo, bool) {
 		Case: c, Format: t.format, ImageAURL: t.imgA.url, ImageASha: t.imgA.sha,
 		ImageBURL: t.imgB.url, ImageBSha: t.imgB.sha, Requester: t.requester, Approver: t.approver,
 		Reasoning: revealedReasoning(t, c), ReasonBy: t.reasonBy,
+		Panel: t.panel, ExpertsOnly: t.experts, ExpertsNeeded: ExpertsWaiting(id),
 	}, true
 }
 
@@ -179,7 +185,7 @@ func raterInfo(j jury.JurorInfo) RaterInfo {
 		for _, c := range r.cats {
 			info.Categories = append(info.Categories, CategoryStats{
 				Category: c.category, Seats: c.seats, Coherent: c.coherent,
-				Incoherent: c.incoherent, Missed: c.missed, Neutral: c.neutral, Abstained: c.abstained,
+				Incoherent: c.incoherent, Missed: c.missed, Neutral: c.neutral, Abstained: c.abstained, Near: c.near,
 				Won: c.won, Lost: c.lost,
 			})
 		}

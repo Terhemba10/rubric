@@ -4,6 +4,7 @@ import (
 	"chain"
 	"chain/runtime"
 	"strconv"
+	"strings"
 
 	"gno.land/p/nt/avl/v0"
 	"gno.land/p/nym-rubric001/jury/v2"
@@ -95,8 +96,12 @@ func assertStaff(a address) {
 func Post(cur realm, kind, format, category, question, prompt, answerA, answerB, rubricText, imgAURL, imgASha, imgBURL, imgBSha string) uint64 {
 	caller := cur.Previous().Address()
 	sent := receive(cur)
-	if sent < MinReward+Deposit {
-		panic("send at least " + itoa64(MinReward+Deposit) + " ugnot: reward (min " + itoa64(MinReward) + ") plus deposit " + itoa64(Deposit))
+	if !isDomain(category) {
+		panic("category must be one of the domains: " + strings.Join(Domains, ", "))
+	}
+	minReward := settingFor(category).minReward
+	if sent < minReward+Deposit {
+		panic("send at least " + itoa64(minReward+Deposit) + " ugnot: reward (min " + itoa64(minReward) + " for " + category + ") plus deposit " + itoa64(Deposit))
 	}
 	if pendingCount >= maxPending {
 		panic("the review queue is full")
@@ -130,10 +135,7 @@ func Approve(cur realm, id uint64) uint64 {
 	if r.status != StatusPending {
 		panic("request is not pending")
 	}
-	options := r.t.validate()
-	caseID, err := court.NewCase(options, r.reward)
-	must(err)
-	must(court.Exclude(caseID, r.t.requester, caller))
+	caseID := openCase(r.t, r.reward, r.t.requester, caller)
 	r.t.approver = caller
 	r.status, r.decidedAt, r.decidedBy, r.caseID = StatusApproved, runtime.ChainHeight(), caller, caseID
 	pendingCount--

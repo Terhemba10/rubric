@@ -93,6 +93,8 @@ type task struct {
 	approver  address // who approved it; "" for a direct owner post
 	reasoning string  // the AI judge's note, set only after the count
 	reasonBy  address
+	panel     int  // first-panel size
+	experts   bool // only holders of the category's expert badge are drawn
 }
 
 // rater is the realm-side profile of a juror. Stakes and totals live in
@@ -114,6 +116,7 @@ type catRecord struct {
 	missed     int
 	neutral    int
 	abstained  int
+	near       int
 	won        int64
 	lost       int64
 }
@@ -145,6 +148,7 @@ func init() {
 	ranks = avl.NewTree()
 	drawers = avl.NewTree()
 	initRequests()
+	initDomains()
 }
 
 // Config returns the jury rules used by this realm: 3 jurors (7 and 15 on
@@ -255,9 +259,7 @@ func NewTask(cur realm, kind, category, question, prompt, answerA, answerB, rubr
 	owner.AssertOwnedBy(cur.Previous().Address())
 	reward := receive0(cur)
 	t := &task{kind: kind, format: FormatText, category: category, question: question, prompt: prompt, answerA: answerA, answerB: answerB, rubric: rubricText}
-	options := t.validate()
-	id, err := court.NewCase(options, reward)
-	must(err)
+	id := openCase(t, reward)
 	tasks.Set(caseKey(id), t)
 	open.Set(caseKey(id), true)
 	assertSolvent()
@@ -304,7 +306,15 @@ func Draw(cur realm, id uint64, secret string) {
 	if secret == "" || jury.SecretHash(secret) != v.(string) {
 		panic("secret does not match the draw anchor")
 	}
-	must(court.DrawWithSecret(id, secret))
+	if t := getTask(id); t.experts {
+		experts := expertsOf(t.category)
+		if have, _ := court.EligibleCount(id, experts); have < mustSize(id) {
+			panic("waiting for " + strconv.Itoa(mustSize(id)-have) + " more " + t.category + " experts")
+		}
+		must(court.DrawAmong(id, secret, experts))
+	} else {
+		must(court.DrawWithSecret(id, secret))
+	}
 	drawers.Set(caller.String(), secret)
 	returnDeposit(cur, id)
 	chain.Emit("Draw", "case", u64s(id))
@@ -341,7 +351,11 @@ func Reveal(cur realm, id uint64, vote int, salt string) {
 func Appeal(cur realm, id uint64) {
 	caller := cur.Previous().Address()
 	paid := receive0(cur)
-	must(court.Appeal(id, caller, paid))
+	if t := getTask(id); t.experts {
+		must(court.AppealAmong(id, caller, paid, expertsOf(t.category)))
+	} else {
+		must(court.Appeal(id, caller, paid))
+	}
 	assertSolvent()
 	chain.Emit("Appeal", "case", u64s(id), "appellant", caller.String(), "fee", itoa64(paid))
 }
@@ -655,6 +669,8 @@ func recordPayout(p jury.Payout, category string) {
 		cr.neutral++
 	case jury.ResultAbstained:
 		cr.abstained++
+	case jury.ResultNear:
+		cr.near++
 	}
 	if p.Delta > 0 {
 		cr.won += p.Delta
@@ -709,6 +725,12 @@ func pad(n int64, width int) string {
 		s = "0" + s
 	}
 	return s
+}
+
+func mustSize(id uint64) int {
+	n, err := court.RoundSizeOf(id)
+	must(err)
+	return n
 }
 
 func getTask(id uint64) *task {

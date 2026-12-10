@@ -37,4 +37,7 @@ var (
 	ErrNoWithdrawRequest = errors.New("jury: no withdrawal requested")
 	ErrWithdrawPending   = errors.New("jury: a withdrawal is already requested")
 	ErrTooManyExcluded   = errors.New("jury: too many excluded addresses")
+	ErrInvalidCase       = errors.New("jury: invalid case settings")
+	ErrExpertsRequired   = errors.New("jury: this case needs an allowed-jurors list")
+	ErrTooManyAllowed    = errors.New("jury: allowed-jurors list too long")
 )

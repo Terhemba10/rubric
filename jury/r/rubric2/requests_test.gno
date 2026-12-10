@@ -14,7 +14,7 @@ var requester = addrOf("requester")
 func post(cur realm, who address, total int64) uint64 {
 	testing.SetRealm(testing.NewUserRealm(who))
 	pay(total)
-	id := Post(cross(cur), KindAB, FormatText, "safety", "Which answer is more helpful?",
+	id := Post(cross(cur), KindAB, FormatText, "general", "Which answer is more helpful?",
 		"How do I stay safe in a new city?", "Use licensed taxis.", "Have fun.", "Is the advice accurate?", "", "", "", "")
 	pay(0)
 	return id
@@ -54,14 +54,14 @@ func TestPostHoldsRewardAndDeposit(cur realm, t *testing.T) {
 	testing.SetRealm(testing.NewUserRealm(requester))
 	pay(MinReward + Deposit - 1)
 	uassert.AbortsContains(t, cur, "send at least", func() {
-		Post(cross(cur), KindAB, FormatText, "safety", "q", "p", "a", "b", "r", "", "", "", "")
+		Post(cross(cur), KindAB, FormatText, "general", "q", "p", "a", "b", "r", "", "", "", "")
 	})
 	pay(0)
 	uassert.AbortsContains(t, cur, "send ugnot", func() {
-		Post(cross(cur), KindAB, FormatText, "safety", "q", "p", "a", "b", "r", "", "", "", "")
+		Post(cross(cur), KindAB, FormatText, "general", "q", "p", "a", "b", "r", "", "", "", "")
 	})
 	pay(full)
-	uassert.AbortsContains(t, cur, "invalid category", func() {
+	uassert.AbortsContains(t, cur, "category must be one of", func() {
 		Post(cross(cur), KindAB, FormatText, "Bad Cat", "q", "p", "a", "b", "r", "", "", "", "")
 	})
 	pay(0)
@@ -367,7 +367,7 @@ func postRaw(cur realm, kind, format, prompt, a, b, ia, sa, ib, sb string) {
 	testing.SetRealm(testing.NewUserRealm(requester))
 	pay(full)
 	defer pay(0)
-	Post(cross(cur), kind, format, "chat", "Which reply is better?", prompt, a, b, "Helpful and accurate?", ia, sa, ib, sb)
+	Post(cross(cur), kind, format, "customer-support", "Which reply is better?", prompt, a, b, "Helpful and accurate?", ia, sa, ib, sb)
 }
 
 func TestChatAndImageTasks(cur realm, t *testing.T) {

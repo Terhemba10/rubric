@@ -43,9 +43,25 @@ func drawSeed(pool []byte, id uint64, ri int, blockTime int64) []byte {
 	return hashParts(pool, []byte("draw"), u64(id), u64(uint64(ri)), u64(uint64(blockTime)))
 }
 
+// allowedSet turns the caller's list into a lookup for a restricted case,
+// and is nil (everyone) for any other case.
+func allowedSet(cs *caseData, allowed *[]address) map[string]bool {
+	if !cs.restricted || allowed == nil {
+		return nil
+	}
+	m := map[string]bool{}
+	for _, a := range *allowed {
+		m[a.String()] = true
+	}
+	return m
+}
+
 // eligible lists, in address order, the jurors whose counted free stake (see
 // weight) covers one seat and who have not sat in an earlier round of cs.
-func (c *Court) eligible(cs *caseData) []candidate {
+func (c *Court) eligible(cs *caseData) []candidate { return c.eligibleIn(cs, nil) }
+
+// eligibleIn is eligible limited to the allowed set when it is not nil.
+func (c *Court) eligibleIn(cs *caseData, allowed map[string]bool) []candidate {
 	seated := map[string]bool{}
 	for _, a := range cs.excluded {
 		seated[a.String()] = true
@@ -60,7 +76,7 @@ func (c *Court) eligible(cs *caseData) []candidate {
 	c.staked.Iterate("", "", func(key string, v any) bool {
 		j := v.(*juror)
 		free := weight(j, now)
-		if free >= c.cfg.LockAmount && !seated[key] {
+		if free >= c.cfg.LockAmount && !seated[key] && (allowed == nil || allowed[key]) {
 			out = append(out, candidate{addr: address(key), weight: uint64(free)})
 		}
 		return false
