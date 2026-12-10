@@ -1,6 +1,7 @@
 import { GnoJSONRPCProvider } from "@gnolang/gno-js-client";
 import { CHAIN_ID, DENOM, RPC_URL, RPC_URLS_RAW } from "../config";
 import { currentRealm } from "./realm";
+import { quizOpen, QUIZ_PAUSED_TEXT } from "../quiz-pause";
 import { fetchStatus, parseUrls, RpcPool } from "./rpc";
 import { bool, int, list, str, type Schema } from "./decode";
 import {
@@ -236,7 +237,10 @@ export async function getBadgesFor(addresses: string[]): Promise<Record<string, 
 
 export const getProject = (id: number): Promise<ProjectInfo | null> => found(`ProjectOf(${num(id)})`, projectInfo);
 export const getProjectsOf = (a: string) => one(`ProjectsOf(${addr(a)})`, list(projectInfo));
-export const getQuizFor = (a: string, domain: string) => one(`QuizFor(${addr(a)}, ${text(domain)})`, list(quizQuestion));
+export async function getQuizFor(a: string, domain: string) {
+  if (!quizOpen(domain)) throw new Error(QUIZ_PAUSED_TEXT);
+  return one(`QuizFor(${addr(a)}, ${text(domain)})`, list(quizQuestion));
+}
 export const getQuizStatus = (a: string, domain: string) => one(`QuizStatusOf(${addr(a)}, ${text(domain)})`, quizStatus);
 export const getShadowStats = () => one("ShadowStats()", list(shadowRow));
 export const getShadowJudge = () => one("ShadowJudge()", str);

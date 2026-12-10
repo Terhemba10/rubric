@@ -3,6 +3,7 @@ import type { RaterInfo, TaskInfo } from "./chain/types";
 import { UGNOT_PER_GNOT } from "./config";
 import { DOMAINS, settingOf, type DomainId, type DomainSetting } from "./domains";
 import { voteLabel } from "./format";
+import { QUIZ_PAUSED_DOMAINS, QUIZ_PAUSED_TEXT, quizOpen } from "./quiz-pause";
 
 /** Estimated minutes per juror a requester can pick (jury/r/rubric2/domains.gno allowedMinutes). */
 export const MINUTES = [3, 5, 10, 20, 30, 60] as const;
@@ -147,4 +148,17 @@ export function validateProject(title: string, guidelines: string): { title?: st
   const g = bytes(guidelines);
   if (g > PROJECT_LIMITS.guidelines) errors.guidelines = `The guidelines are at most ${PROJECT_LIMITS.guidelines} bytes (now ${g}).`;
   return errors;
+}
+
+// ---- quiz pause ----
+
+export { QUIZ_PAUSED_DOMAINS, QUIZ_PAUSED_TEXT, quizOpen };
+export const MOBILE_NOTE = "Voting needs desktop Chrome with Adena.";
+
+/** The SubmitQuiz arguments. Refuses a paused domain, so nothing in the site can submit quiz answers for it. */
+export function submitQuizArgs(domain: string, answers: readonly (number | null)[]): string[] {
+  if (!quizOpen(domain)) throw new Error(QUIZ_PAUSED_TEXT);
+  const arg = quizAnswersArg(answers);
+  if (arg === null) throw new Error("Answer every question first.");
+  return [domain, arg];
 }

@@ -7,7 +7,7 @@ import type { QuizQuestion } from "@/lib/chain/types";
 import { useRealmFeatures } from "@/lib/client/features";
 import { useQuery } from "@/lib/client/useQuery";
 import { DOMAINS, domainLabel, type DomainId } from "@/lib/domains";
-import { QUIZ_PASS, QUIZ_SIZE, quizAnswersArg, quizOptions, quizWait } from "@/lib/front-door";
+import { MOBILE_NOTE, QUIZ_PASS, QUIZ_PAUSED_TEXT, QUIZ_SIZE, quizOpen, quizOptions, quizWait, submitQuizArgs } from "@/lib/front-door";
 import { roughly } from "@/lib/format";
 import { Footer, Loadable, PageHeader, WalletButton } from "./ui";
 import { useAction } from "./use-action";
@@ -16,15 +16,15 @@ import { useWallet } from "./wallet";
 /** The expert quiz: ten questions, eight right earns a provisional badge. The number right is never shown. */
 export function QuizPage() {
   const { domainTracks } = useRealmFeatures();
-  const { address, version, call } = useWallet();
-  const [domain, setDomain] = useState<DomainId>("medical");
+  const { address, call, status, version } = useWallet();
+  const [domain, setDomain] = useState<DomainId>("education");
   const [picked, setPicked] = useState<(number | null)[]>(Array(QUIZ_SIZE).fill(null));
   const [started, setStarted] = useState(false);
   const [result, setResult] = useState<"passed" | "failed" | null>(null);
   const { busy, error, run } = useAction();
 
   const info = useQuery(`quiz:${address}:${domain}:${result}`, async () => {
-    if (!address) return null;
+    if (!address || !quizOpen(domain)) return null;
     const [rater, status, height, settings] = await Promise.all([getRater(address), getQuizStatus(address, domain), getHeight(), getDomainSettings().catch(() => [])]);
     const questions = started && status.passed === false ? await getQuizFor(address, domain) : [];
     return { rater, status, height, questions, expertOnly: settings.find((s) => s.name === domain)?.expertOnly ?? false };
@@ -45,12 +45,15 @@ export function QuizPage() {
         The number you got right is never shown. A badge from the quiz is provisional until you have 5 counted votes at 80% agreement, and any badge is withdrawn
         if your last 10 counted votes fall below 60% agreement. After 3 failed attempts the domain is locked for about 7 days, with 1500 blocks between attempts.
       </p>
+      <p className="alert warning" role="note">
+        {QUIZ_PAUSED_TEXT} For medical, legal, finance and coding, <Link href="/apply">apply as an expert</Link> instead: a moderator reads your application.
+      </p>
       {domainTracks === false ? (
         <div className="card blank muted">The quiz is not available on this realm yet.</div>
       ) : !address ? (
         <div className="card blank">
-          <span className="muted">Connect Adena to take the quiz.</span>
-          <WalletButton />
+          <span className="muted">{status === "mobile" ? MOBILE_NOTE : "Connect Adena to take the quiz."}</span>
+          {status !== "mobile" && <WalletButton />}
         </div>
       ) : (
         <>
@@ -58,7 +61,7 @@ export function QuizPage() {
             <span className="small strong">Domain</span>
             <select value={domain} onChange={(e) => reset(e.target.value as DomainId)}>
               {DOMAINS.filter((d) => d.id !== "general").map((d) => (
-                <option key={d.id} value={d.id}>{d.label}</option>
+                <option key={d.id} value={d.id} disabled={!quizOpen(d.id)}>{d.label}{quizOpen(d.id) ? "" : " (paused, apply instead)"}</option>
               ))}
             </select>
           </label>
@@ -91,11 +94,9 @@ export function QuizPage() {
                       <button
                         type="button"
                         className="button primary"
-                        disabled={busy || quizAnswersArg(picked) === null}
+                        disabled={busy || !quizOpen(domain) || picked.some((v) => v === null)}
                         onClick={() => run(async () => {
-                          const arg = quizAnswersArg(picked);
-                          if (arg === null) throw new Error("Answer every question first.");
-                          await call("SubmitQuiz", [domain, arg]);
+                          await call("SubmitQuiz", submitQuizArgs(domain, picked));
                           // The wallet reply carries no return value: the chain says whether the badge is now held.
                           const after = await getQuizStatus(address, domain);
                           setResult(after.passed ? "passed" : "failed");

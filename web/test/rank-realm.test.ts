@@ -161,3 +161,25 @@ describe("time from being drawn to sealing", () => {
     expect(sealRows([sample(100), sample(100), sample(100), sample(100), sample(1000), sample(1000)])).toEqual([]);
   });
 });
+
+import { getQuizFor } from "@/lib/chain/reads";
+import { QUIZ_PAUSED_DOMAINS, QUIZ_PAUSED_TEXT, quizOpen, submitQuizArgs } from "@/lib/front-door";
+
+describe("quiz paused for expert domains", () => {
+  const ADDR = "g1dmmzzhffye0rglfz57npuj5yhf52upawjsl4pm";
+  it("pauses exactly medical, legal, finance and coding", () => {
+    expect([...QUIZ_PAUSED_DOMAINS].sort()).toEqual(["coding", "finance", "legal", "medical"]);
+    for (const d of QUIZ_PAUSED_DOMAINS) expect(quizOpen(d)).toBe(false);
+    expect(quizOpen("education")).toBe(true);
+    expect(quizOpen("customer-support")).toBe(true);
+  });
+  it("cannot build a submission for a paused domain", () => {
+    const all = Array(10).fill(1);
+    for (const d of QUIZ_PAUSED_DOMAINS) expect(() => submitQuizArgs(d, all)).toThrow(QUIZ_PAUSED_TEXT);
+    expect(submitQuizArgs("education", all)).toEqual(["education", "1,1,1,1,1,1,1,1,1,1"]);
+    expect(() => submitQuizArgs("education", [1, null, 1, 1, 1, 1, 1, 1, 1, 1])).toThrow("Answer every question");
+  });
+  it("cannot fetch questions for a paused domain, without touching the chain", async () => {
+    for (const d of QUIZ_PAUSED_DOMAINS) await expect(getQuizFor(ADDR, d)).rejects.toThrow(QUIZ_PAUSED_TEXT);
+  });
+});
