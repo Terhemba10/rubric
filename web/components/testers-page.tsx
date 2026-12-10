@@ -8,10 +8,6 @@ import { Footer, PageHeader } from "./ui";
 export const FEEDBACK_URL = "https://github.com/Terhemba10/rubric/issues/new?template=tester-feedback.yml";
 const GUIDE_URL = "https://github.com/Terhemba10/rubric/blob/main/docs/TESTERS.md";
 
-function Slot({ label }: { label: string }) {
-  return <div className="card panel small muted" role="note">[Screenshot slot: {label}, to be added]</div>;
-}
-
 /** The page a new tester is sent to. Keep it consistent with docs/TESTERS.md. */
 export function TestersPage() {
   const [count, setCount] = useState<number | null>(null);
@@ -46,7 +42,14 @@ export function TestersPage() {
         <ol className="stack">
           <li className="card panel">
             <span className="strong">1. Install Adena and create a wallet</span>
-            <span className="small muted">Desktop Chrome only. Switch the wallet to the Onyx testnet.</span>
+            <span className="small muted">Desktop Chrome only. Rubric runs on the Onyx testnet. If Onyx is not already in Adena&apos;s network list, add it: open Adena, open the network menu (the network name at the top), choose to add a network, and fill in these four things, then save and switch to it.</span>
+            <ul className="small">
+              <li>Network name: <span className="mono">Onyx</span></li>
+              <li>Chain ID: <span className="mono">onyx-1</span></li>
+              <li>RPC URL: <span className="mono">https://rpc.onyx.testnets.gno.land:443</span></li>
+              <li>Gnoweb (explorer) URL: <span className="mono">https://onyx.testnets.gno.land</span></li>
+            </ul>
+            <span className="small muted">Menu names can differ a little between Adena versions. When you connect on this site, Adena may also offer to add or switch to the network for you.</span>
             <div className="actions"><a className="button" href={ADENA_URL} target="_blank" rel="noreferrer">Install Adena ↗</a></div>
           </li>
           <li className="card panel">
@@ -56,7 +59,6 @@ export function TestersPage() {
           <li className="card panel">
             <span className="strong">3. Open Rubric and choose “Earn GNOT by checking AI”</span>
             <div className="actions"><Link className="button" href="/">Open the front door</Link></div>
-            <Slot label="Earn GNOT by checking AI" />
           </li>
           <li className="card panel">
             <span className="strong">4. Register and stake 2 GNOT</span>
@@ -73,7 +75,6 @@ export function TestersPage() {
           <li className="card panel">
             <span className="strong">7. Open the case and pick an answer, then Seal</span>
             <span className="small muted"><strong>A salt file downloads before Adena opens: keep it.</strong> Without it you cannot reveal, and you lose part of your stake.</span>
-            <Slot label="Seal and the salt file" />
           </li>
           <li className="card panel">
             <span className="strong">8. Reveal when the reveal phase opens</span>
@@ -82,7 +83,6 @@ export function TestersPage() {
           <li className="card panel">
             <span className="strong">9. See your result in “Why did I win or lose?”</span>
             <span className="small muted">When the case settles, open it. Your record is on My record and the <Link href="/leaderboard">Leaderboard</Link>.</span>
-            <Slot label="Why did I win or lose?" />
           </li>
         </ol>
       </section>
@@ -103,7 +103,7 @@ export function TestersPage() {
           <a className="button primary" href={FEEDBACK_URL} target="_blank" rel="noreferrer">Open the Tester feedback form ↗</a>
           <a className="button" href={GUIDE_URL} target="_blank" rel="noreferrer">Tester guide on GitHub ↗</a>
         </div>
-        <span className="small muted">The form needs a GitHub account. Please do not include seed phrases or private keys.</span>
+        <span className="small muted">No GitHub account? Just reply to the person who sent you this. Please do not include seed phrases or private keys.</span>
       </section>
       <Footer />
     </>
