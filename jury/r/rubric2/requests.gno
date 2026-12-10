@@ -93,13 +93,16 @@ func assertStaff(a address) {
 // (see the README). For image tasks give an https URL and the lowercase
 // hex sha256 of the image file; the images stay off chain. imageB is only
 // for two-image A/B tasks. Returns the request id.
-func Post(cur realm, kind, format, category, question, prompt, answerA, answerB, rubricText, imgAURL, imgASha, imgBURL, imgBSha string) uint64 {
+func Post(cur realm, kind, format, category, question, prompt, answerA, answerB, rubricText, imgAURL, imgASha, imgBURL, imgBSha string, minutes int, projectID uint64) uint64 {
 	caller := cur.Previous().Address()
 	sent := receive(cur)
 	if !isDomain(category) {
 		panic("category must be one of the domains: " + strings.Join(Domains, ", "))
 	}
-	minReward := settingFor(category).minReward
+	if !validMinutes(minutes) {
+		panic("estimated minutes per juror must be 3, 5, 10, 20, 30 or 60")
+	}
+	minReward := MinRewardFor(category, minutes)
 	if sent < minReward+Deposit {
 		panic("send at least " + itoa64(minReward+Deposit) + " ugnot: reward (min " + itoa64(minReward) + " for " + category + ") plus deposit " + itoa64(Deposit))
 	}
@@ -110,7 +113,7 @@ func Post(cur realm, kind, format, category, question, prompt, answerA, answerB,
 		kind: kind, format: format, category: category, question: question, prompt: prompt,
 		answerA: answerA, answerB: answerB, rubric: rubricText,
 		imgA: media{imgAURL, imgASha}, imgB: media{imgBURL, imgBSha},
-		requester: caller,
+		requester: caller, minutes: minutes,
 	}
 	t.validate()
 	nextRequest++

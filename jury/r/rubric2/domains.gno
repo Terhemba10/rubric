@@ -33,6 +33,7 @@ var Domains = []string{"medical", "legal", "finance", "coding", "education", "cu
 type domainSetting struct {
 	size       int   // jurors in the first panel: 3, 5 or 7
 	minReward  int64 // ugnot
+	minRate    int64 // ugnot per juror-hour: reward / panel / minutes * 60 must reach it
 	expertOnly bool
 }
 
@@ -45,9 +46,9 @@ func initDomains() {
 	domainSettings = map[string]*domainSetting{}
 	badges = map[string]string{}
 	for _, d := range Domains {
-		s := &domainSetting{size: 3, minReward: MinReward}
+		s := &domainSetting{size: 3, minReward: MinReward, minRate: 2 * MinReward}
 		if d == "medical" || d == "legal" || d == "finance" {
-			s.size, s.minReward, s.expertOnly = 5, 2*MinReward, true
+			s.size, s.minReward, s.minRate, s.expertOnly = 5, 2*MinReward, 5*MinReward, true
 		}
 		domainSettings[d] = s
 	}
@@ -64,7 +65,7 @@ func settingFor(category string) domainSetting {
 	if s, ok := domainSettings[category]; ok {
 		return *s
 	}
-	return domainSetting{size: 3, minReward: MinReward}
+	return domainSetting{size: 3, minReward: MinReward, minRate: 2 * MinReward}
 }
 
 // DomainInfo is one domain's current settings.
@@ -72,6 +73,7 @@ type DomainInfo struct {
 	Name       string
 	Panel      int
 	MinReward  int64
+	MinRate    int64 // ugnot per juror-hour
 	ExpertOnly bool
 }
 
@@ -80,15 +82,16 @@ func DomainSettings() []DomainInfo {
 	var out []DomainInfo
 	for _, d := range Domains {
 		s := domainSettings[d]
-		out = append(out, DomainInfo{Name: d, Panel: s.size, MinReward: s.minReward, ExpertOnly: s.expertOnly})
+		out = append(out, DomainInfo{Name: d, Panel: s.size, MinReward: s.minReward, MinRate: s.minRate, ExpertOnly: s.expertOnly})
 	}
 	return out
 }
 
 // SetDomain sets a domain's first-panel size (3, 5 or 7), minimum reward
-// (at least MinReward) and experts-only switch. It applies to requests
+// (at least MinReward), minimum hourly rate per juror (ugnot per hour, see
+// MinRewardFor) and experts-only switch. It applies to requests
 // approved after the change. Owner only.
-func SetDomain(cur realm, domain string, panel int, minReward int64, expertOnly bool) {
+func SetDomain(cur realm, domain string, panel int, minReward, minRate int64, expertOnly bool) {
 	owner.AssertOwnedBy(cur.Previous().Address())
 	noCoins(cur)
 	s, ok := domainSettings[domain]
@@ -101,8 +104,11 @@ func SetDomain(cur realm, domain string, panel int, minReward int64, expertOnly 
 	if minReward < MinReward || minReward > jury.MaxAmount {
 		panic("minimum reward must be at least " + itoa64(MinReward) + " ugnot")
 	}
-	s.size, s.minReward, s.expertOnly = panel, minReward, expertOnly
-	chain.Emit("SetDomain", "domain", domain, "panel", strconv.Itoa(panel), "minReward", itoa64(minReward), "expertOnly", strconv.FormatBool(expertOnly))
+	if minRate < 0 || minRate > jury.MaxAmount {
+		panic("invalid minimum hourly rate")
+	}
+	s.size, s.minReward, s.minRate, s.expertOnly = panel, minReward, minRate, expertOnly
+	chain.Emit("SetDomain", "domain", domain, "panel", strconv.Itoa(panel), "minReward", itoa64(minReward), "minRate", itoa64(minRate), "expertOnly", strconv.FormatBool(expertOnly))
 }
 
 // ---------- badges ----------
@@ -256,3 +262,39 @@ func openCase(t *task, reward int64, kept ...address) uint64 {
 	return id
 }
 
+
+// Estimated minutes per juror a requester can pick. The estimate is the
+// requester's own and is not measured: time cannot be proven on chain, so
+// Rubric pays per task and only shows an hourly figure.
+var allowedMinutes = []int{3, 5, 10, 20, 30, 60}
+
+func validMinutes(m int) bool {
+	for _, a := range allowedMinutes {
+		if a == m {
+			return true
+		}
+	}
+	return false
+}
+
+// MinRewardFor returns the smallest reward (ugnot) the realm accepts for a
+// task in domain with the given estimated minutes per juror: the larger of
+// the domain's minimum reward and the minimum hourly rate times the panel
+// size times the hours (rounded up).
+func MinRewardFor(domain string, minutes int) int64 {
+	s := settingFor(domain)
+	need := (s.minRate*int64(s.size)*int64(minutes) + 59) / 60
+	if need < s.minReward {
+		need = s.minReward
+	}
+	return need
+}
+
+// HourlyRate returns the estimated pay per juror-hour in ugnot for a
+// reward, panel size and estimated minutes (0 when minutes is 0).
+func HourlyRate(reward int64, panel, minutes int) int64 {
+	if panel <= 0 || minutes <= 0 {
+		return 0
+	}
+	return reward * 60 / (int64(panel) * int64(minutes))
+}

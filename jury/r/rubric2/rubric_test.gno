@@ -39,6 +39,7 @@ func resetState() {
 	drawers.Set(initialOwner.String(), drawChain[0])
 	initRequests()
 	initDomains()
+	initShadow()
 	baseline = balanceOf(realmAddress())
 }
 

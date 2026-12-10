@@ -94,6 +94,8 @@ type task struct {
 	reasoning string  // the AI judge's note, set only after the count
 	reasonBy  address
 	panel     int  // first-panel size
+	minutes   int  // the requester's estimate of minutes per juror (0 for owner-posted tasks)
+	project   uint64 // 0 = none
 	experts   bool // only holders of the category's expert badge are drawn
 }
 
@@ -149,6 +151,7 @@ func init() {
 	drawers = avl.NewTree()
 	initRequests()
 	initDomains()
+	initShadow()
 }
 
 // Config returns the jury rules used by this realm: 3 jurors (7 and 15 on

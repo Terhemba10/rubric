@@ -29,6 +29,7 @@ type TaskInfo struct {
 	Panel         int  // first-panel size of this case
 	ExpertsOnly   bool // only badge holders are drawn
 	ExpertsNeeded int  // experts still missing before it can be drawn; 0 if none
+	Minutes       int  // requester's estimate of minutes per juror; 0 if not given
 }
 
 // CategoryStats is a rater's settled results in one category.
@@ -82,7 +83,7 @@ func Task(id uint64) (TaskInfo, bool) {
 		Case: c, Format: t.format, ImageAURL: t.imgA.url, ImageASha: t.imgA.sha,
 		ImageBURL: t.imgB.url, ImageBSha: t.imgB.sha, Requester: t.requester, Approver: t.approver,
 		Reasoning: revealedReasoning(t, c), ReasonBy: t.reasonBy,
-		Panel: t.panel, ExpertsOnly: t.experts, ExpertsNeeded: ExpertsWaiting(id),
+		Panel: t.panel, Minutes: t.minutes, ExpertsOnly: t.experts, ExpertsNeeded: ExpertsWaiting(id),
 	}, true
 }
 

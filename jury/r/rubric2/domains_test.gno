@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	"gno.land/p/nt/uassert/v0"
+	"gno.land/p/nt/urequire/v0"
 	"gno.land/p/nym-rubric001/jury/v2"
 )
 
@@ -42,7 +43,7 @@ func postIn(cur realm, who address, domain, kind string, total int64) uint64 {
 	if kind == KindScore {
 		b = ""
 	}
-	id := Post(cross(cur), kind, FormatText, domain, "Which answer is better?", "A prompt.", "answer A", b, "Accurate and safe?", "", "", "", "")
+	id := Post(cross(cur), kind, FormatText, domain, "Which answer is better?", "A prompt.", "answer A", b, "Accurate and safe?", "", "", "", "", 3, 0)
 	pay(0)
 	return id
 }
@@ -88,11 +89,11 @@ func TestDomainDefaultsAndMinimumReward(cur realm, t *testing.T) {
 	testing.SetRealm(testing.NewUserRealm(requester))
 	pay(gn + Deposit)
 	uassert.AbortsContains(t, cur, "min 2000000 for medical", func() {
-		Post(cross(cur), KindAB, FormatText, "medical", "q", "p", "a", "b", "r", "", "", "", "")
+		Post(cross(cur), KindAB, FormatText, "medical", "q", "p", "a", "b", "r", "", "", "", "", 3, 0)
 	})
 	pay(2*gn + Deposit - 1)
 	uassert.AbortsContains(t, cur, "send at least", func() {
-		Post(cross(cur), KindAB, FormatText, "medical", "q", "p", "a", "b", "r", "", "", "", "")
+		Post(cross(cur), KindAB, FormatText, "medical", "q", "p", "a", "b", "r", "", "", "", "", 3, 0)
 	})
 	pay(0)
 	rebaseline()
@@ -102,7 +103,7 @@ func TestDomainDefaultsAndMinimumReward(cur realm, t *testing.T) {
 	// Only the listed domains can be posted to.
 	pay(full)
 	uassert.AbortsContains(t, cur, "category must be one of", func() {
-		Post(cross(cur), KindAB, FormatText, "astrology", "q", "p", "a", "b", "r", "", "", "", "")
+		Post(cross(cur), KindAB, FormatText, "astrology", "q", "p", "a", "b", "r", "", "", "", "", 3, 0)
 	})
 	pay(0)
 	rebaseline()
@@ -115,14 +116,14 @@ func TestSetDomainIsOwnerOnlyAndChecked(cur realm, t *testing.T) {
 	AddModerator(cross(cur), addrOf("mod"))
 	for _, who := range []address{addrOf("mod"), addrOf("stranger")} {
 		testing.SetRealm(testing.NewUserRealm(who))
-		uassert.AbortsContains(t, cur, "owner", func() { SetDomain(cross(cur), "general", 5, gn, false) })
+		uassert.AbortsContains(t, cur, "owner", func() { SetDomain(cross(cur), "general", 5, gn, 0, false) })
 	}
 	testing.SetRealm(testing.NewUserRealm(initialOwner))
-	uassert.AbortsContains(t, cur, "unknown domain", func() { SetDomain(cross(cur), "astrology", 3, gn, false) })
-	uassert.AbortsContains(t, cur, "panel must be 3, 5 or 7", func() { SetDomain(cross(cur), "general", 4, gn, false) })
-	uassert.AbortsContains(t, cur, "panel must be 3, 5 or 7", func() { SetDomain(cross(cur), "general", 9, gn, false) })
-	uassert.AbortsContains(t, cur, "minimum reward", func() { SetDomain(cross(cur), "general", 3, gn-1, false) })
-	SetDomain(cross(cur), "general", 7, 3*gn, true)
+	uassert.AbortsContains(t, cur, "unknown domain", func() { SetDomain(cross(cur), "astrology", 3, gn, 0, false) })
+	uassert.AbortsContains(t, cur, "panel must be 3, 5 or 7", func() { SetDomain(cross(cur), "general", 4, gn, 0, false) })
+	uassert.AbortsContains(t, cur, "panel must be 3, 5 or 7", func() { SetDomain(cross(cur), "general", 9, gn, 0, false) })
+	uassert.AbortsContains(t, cur, "minimum reward", func() { SetDomain(cross(cur), "general", 3, gn-1, 0, false) })
+	SetDomain(cross(cur), "general", 7, 3*gn, 0, true)
 	for _, d := range DomainSettings() {
 		if d.Name == "general" {
 			uassert.Equal(t, 7, d.Panel)
@@ -160,7 +161,7 @@ func TestBadgeGrantRevokeAndModeratorLimits(cur realm, t *testing.T) {
 	// A moderator cannot revoke, change settings or touch funds; the owner can revoke.
 	testing.SetRealm(testing.NewUserRealm(addrOf("mod")))
 	uassert.AbortsContains(t, cur, "owner", func() { RevokeBadge(cross(cur), who, "medical") })
-	uassert.AbortsContains(t, cur, "owner", func() { SetDomain(cross(cur), "medical", 3, gn, false) })
+	uassert.AbortsContains(t, cur, "owner", func() { SetDomain(cross(cur), "medical", 3, gn, 0, false) })
 	uassert.AbortsContains(t, cur, "owner", func() { TakeTreasury(cross(cur), 1) })
 	testing.SetRealm(testing.NewUserRealm(initialOwner))
 	RevokeBadge(cross(cur), who, "medical")
@@ -391,8 +392,8 @@ func TestPanelSizeFollowsTheDomain(cur realm, t *testing.T) {
 	uassert.Equal(t, 3, seatsIn("general"))
 	testing.SetRealm(testing.NewUserRealm(initialOwner))
 	pay(0)
-	SetDomain(cross(cur), "coding", 5, gn, false)
-	SetDomain(cross(cur), "education", 7, gn, false)
+	SetDomain(cross(cur), "coding", 5, gn, 0, false)
+	SetDomain(cross(cur), "education", 7, gn, 0, false)
 	uassert.Equal(t, 5, seatsIn("coding"))
 	uassert.Equal(t, 7, seatsIn("education"))
 	uassert.Equal(t, 3, seatsIn("general"), "other domains unchanged")
@@ -403,11 +404,11 @@ func TestMinimumRewardFollowsSetDomain(cur realm, t *testing.T) {
 	resetState()
 	testing.SetRealm(testing.NewUserRealm(initialOwner))
 	pay(0)
-	SetDomain(cross(cur), "general", 3, 4*gn, false)
+	SetDomain(cross(cur), "general", 3, 4*gn, 0, false)
 	testing.SetRealm(testing.NewUserRealm(requester))
 	pay(3*gn + Deposit)
 	uassert.AbortsContains(t, cur, "min 4000000 for general", func() {
-		Post(cross(cur), KindAB, FormatText, "general", "q", "p", "a", "b", "r", "", "", "", "")
+		Post(cross(cur), KindAB, FormatText, "general", "q", "p", "a", "b", "r", "", "", "", "", 3, 0)
 	})
 	pay(0)
 	rebaseline()
@@ -469,5 +470,59 @@ func TestScoreVotesOnePointOffAreNotPenalized(cur realm, t *testing.T) {
 		}
 	}
 	uassert.Equal(t, 1, lost)
+	checkSolvent(t)
+}
+
+// ---------- hourly pay ----------
+
+func TestHourlyMinimumIsEnforcedOnChain(cur realm, t *testing.T) {
+	resetState()
+	// Defaults: 2 GNOT per juror-hour (5 for medical, legal, finance).
+	// general, panel 3, 20 minutes: 2 * 3 * 20 / 60 = 2 GNOT.
+	uassert.Equal(t, 2*gn, MinRewardFor("general", 20))
+	uassert.Equal(t, gn, MinRewardFor("general", 3), "never below the domain minimum reward")
+	// medical, panel 5, 30 minutes: 5 * 5 * 30 / 60 = 12.5 GNOT.
+	uassert.Equal(t, 12_500_000, int(MinRewardFor("medical", 30)))
+	uassert.Equal(t, 25*gn, MinRewardFor("medical", 60))
+	uassert.Equal(t, 2*gn, MinRewardFor("medical", 3), "the 2 GNOT floor applies")
+
+	testing.SetRealm(testing.NewUserRealm(requester))
+	pay(2*gn + Deposit - 1) // one ugnot short for 20 minutes of general work
+	uassert.AbortsContains(t, cur, "send at least", func() {
+		Post(cross(cur), KindAB, FormatText, "general", "q", "p", "a", "b", "r", "", "", "", "", 20, 0)
+	})
+	pay(2*gn + Deposit)
+	id := Post(cross(cur), KindAB, FormatText, "general", "q", "p", "a", "b", "r", "", "", "", "", 20, 0)
+	pay(0)
+	r, _ := Request(id)
+	urequire.Equal(t, 2*gn, r.Reward)
+	// 2 GNOT / 3 jurors / 20 minutes * 60 = 2 GNOT per hour: exactly the minimum.
+	uassert.Equal(t, 2*gn, HourlyRate(r.Reward, 3, 20))
+	uassert.Equal(t, int64(0), HourlyRate(r.Reward, 3, 0))
+	// Only the listed estimates are valid.
+	for _, m := range []int{0, 1, 4, 15, 90} {
+		pay(full)
+		uassert.AbortsContains(t, cur, "estimated minutes", func() {
+			Post(cross(cur), KindAB, FormatText, "general", "q", "p", "a", "b", "r", "", "", "", "", m, 0)
+		})
+	}
+	pay(0)
+	rebaseline()
+	// The estimate is stored with the case.
+	testing.SetRealm(testing.NewUserRealm(initialOwner))
+	registerGroup(cur, "h", 3, 2*gn)
+	activate()
+	caseID := approve(cur, initialOwner, id)
+	ti, _ := Task(caseID)
+	uassert.Equal(t, 20, ti.Minutes)
+	// The owner can change the hourly rate per domain.
+	testing.SetRealm(testing.NewUserRealm(initialOwner))
+	SetDomain(cross(cur), "general", 3, gn, 6*gn, false)
+	uassert.Equal(t, 6*gn, MinRewardFor("general", 20))
+	for _, d := range DomainSettings() {
+		if d.Name == "general" {
+			uassert.Equal(t, 6*gn, d.MinRate)
+		}
+	}
 	checkSolvent(t)
 }
