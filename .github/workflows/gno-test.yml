@@ -50,15 +50,44 @@ jobs:
           ln -sf ~/gno-bin/gno_linux_amd64 /usr/local/bin/gno
           gno version || true
 
-      - name: Fetch on-chain dependencies from Onyx
+      # On-chain dependencies are cached, so a testnet outage cannot fail CI when they
+      # were fetched before. The cache key follows the gnomod files; an older cache is
+      # used as a fallback. Tests and lint always run against the real dependency code.
+      - name: Cache on-chain dependencies
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: ~/.config/gno/pkg/mod
+          key: gno-deps-${{ hashFiles('**/gnomod.toml') }}-v1
+          restore-keys: |
+            gno-deps-
+
+      - name: Fetch on-chain dependencies from Onyx (retry, then cache)
         run: |
-          set -euo pipefail
+          set -uo pipefail
+          cache="$HOME/.config/gno/pkg/mod"
+          have_cache=false
+          if [ -d "$cache/gno.land" ] && [ -n "$(ls -A "$cache/gno.land" 2>/dev/null)" ]; then have_cache=true; fi
+          failed=false
           for mod in $(git ls-files '*gnomod.toml'); do
             dir=$(dirname "$mod")
             echo "::group::deps $dir"
-            (cd "$dir" && gno mod download -remote-overrides "gno.land=${ONYX_RPC}")
+            ok=false
+            for try in 1 2 3 4; do
+              if (cd "$dir" && timeout 120 gno mod download -remote-overrides "gno.land=${ONYX_RPC}"); then ok=true; break; fi
+              echo "attempt $try failed (the Onyx RPC may be down or re-syncing); waiting $((try * 20))s"
+              sleep $((try * 20))
+            done
             echo "::endgroup::"
+            if [ "$ok" != true ]; then failed=true; fi
           done
+          if [ "$failed" = true ]; then
+            if [ "$have_cache" = true ]; then
+              echo "::warning::Onyx RPC unreachable after retries; continuing with the cached on-chain dependencies. Lint and tests still run in full."
+            else
+              echo "::error::Onyx RPC unreachable and no cached dependencies are available"
+              exit 1
+            fi
+          fi
 
       - name: Lint
         run: gno lint ./...
