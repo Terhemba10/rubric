@@ -23,30 +23,36 @@ export function same(a: string, b: string): boolean {
   return x.length === y.length && timingSafeEqual(x, y);
 }
 
-const challengeText = (address: string, nonce: string, expires: number, origin: string) =>
+/** What a challenge is for. `content` (a digest of what is being sent) is signed along with it. */
+export type Scope = { title?: string; content?: string };
+const scopeKey = (s: Scope) => (s.title || s.content ? `:${s.title ?? ""}:${s.content ?? ""}` : "");
+const ALERTS_TITLE = "Rubric: set up Telegram alerts for this wallet.";
+
+const challengeText = (address: string, nonce: string, expires: number, origin: string, scope: Scope = {}) =>
   [
-    "Rubric: set up Telegram alerts for this wallet.",
+    scope.title ?? ALERTS_TITLE,
     "Signing is free. It is not a transaction and moves nothing.",
     `Site: ${origin}`,
     `Wallet: ${address}`,
     `Code: ${nonce}`,
+    ...(scope.content ? [`Content: ${scope.content}`] : []),
     `Valid until: ${new Date(expires).toISOString()}`,
   ].join("\n");
 
 /** What the wallet is asked to sign, and the ticket that lets the server recognise it later. */
-export function newChallenge(token: string, address: string, now: number, origin = "") {
+export function newChallenge(token: string, address: string, now: number, origin = "", scope: Scope = {}) {
   const nonce = randomBytes(12).toString("hex");
   const expires = now + CHALLENGE_MS;
   const ticket = `${nonce}.${expires}`;
-  return { message: challengeText(address, nonce, expires, origin), ticket: `${ticket}.${derive(token, `challenge:${address}:${origin}:${ticket}`)}` };
+  return { message: challengeText(address, nonce, expires, origin, scope), ticket: `${ticket}.${derive(token, `challenge:${address}:${origin}:${ticket}${scopeKey(scope)}`)}` };
 }
 
 /** The message behind a ticket this server issued for this address and site and that is still valid. */
-export function openChallenge(token: string, address: string, ticket: string, now: number, origin = "") {
+export function openChallenge(token: string, address: string, ticket: string, now: number, origin = "", scope: Scope = {}) {
   const [nonce, expires, mac] = ticket.split(".");
-  if (!mac || !same(mac, derive(token, `challenge:${address}:${origin}:${nonce}.${expires}`))) return null;
+  if (!mac || !same(mac, derive(token, `challenge:${address}:${origin}:${nonce}.${expires}${scopeKey(scope)}`))) return null;
   if (Number(expires) < now) return null;
-  return { nonce, expires: Number(expires), message: challengeText(address, nonce, Number(expires), origin) };
+  return { nonce, expires: Number(expires), message: challengeText(address, nonce, Number(expires), origin, scope) };
 }
 
 export const signature = z.object({

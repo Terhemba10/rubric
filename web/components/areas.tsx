@@ -43,7 +43,7 @@ function Rows({ areas, toggle, settings, held, rater }: Props & { areas: DomainI
                 <span className="success-text">You hold the expert badge.</span>
               ) : (
                 <span className="muted">
-                  Badge needed: <Link href="/quiz">pass the quiz</Link>, apply with a CV and a few questions, or earn it.{" "}
+                  Badge needed: <Link href="/quiz">pass the quiz</Link>, <Link href="/apply">apply with your experience and a few questions</Link>, or earn it.{" "}
                   {rater ? badgeHint(rater, d.id) : "Earn it with 5 counted votes at 80% agreement."}
                 </span>
               )}
