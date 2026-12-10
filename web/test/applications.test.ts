@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { form } from "@/lib/applications";
 import { newSession, openChallenge } from "@/lib/server/alerts/proof";
 import { answer, formDigest } from "@/lib/server/applications/account";
-import { AppStore } from "@/lib/server/applications/store";
+import { AppStore, MAX_PENDING } from "@/lib/server/applications/store";
 
 const TOKEN = "test-secret";
 const ME = "g1dmmzzhffye0rglfz57npuj5yhf52upawjsl4pm";
@@ -71,3 +71,18 @@ describe("expert applications", () => {
   });
 });
 
+
+describe("the application queue cap", () => {
+  const f = { domain: "medical", years: 3, link: "", summary: "s", answers: ["a"] };
+  it("refuses a new applicant when full, still lets an existing one replace theirs, and holds under parallel submits", async () => {
+    const store = await open();
+    const results = await Promise.all(Array.from({ length: MAX_PENDING + 20 }, (_, i) => store.submit(`g1w${i}`, f as never, 1)));
+    expect(results.filter(Boolean)).toHaveLength(MAX_PENDING);
+    expect((await store.pending()).length).toBe(MAX_PENDING);
+    expect(await store.submit("g1new", f as never, 2)).toBe(false);
+    const first = results.findIndex(Boolean);
+    expect(await store.submit(`g1w${first}`, { ...f, summary: "changed" } as never, 3)).toBe(true);
+    expect((await store.pending()).find((a) => a.address === `g1w${first}`)?.summary).toBe("changed");
+    expect((await store.pending()).length).toBe(MAX_PENDING);
+  });
+});

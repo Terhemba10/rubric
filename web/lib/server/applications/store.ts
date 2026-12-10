@@ -41,14 +41,14 @@ export class AppStore {
 
   /** False when the queue is full. One application per wallet and domain: a new one replaces the old. */
   async submit(address: string, f: Form, now: number): Promise<boolean> {
-    const { rows } = await this.run("SELECT COUNT(*) AS n FROM applications");
-    const replacing = (await this.run("SELECT 1 FROM applications WHERE address = ? AND domain = ?", address, f.domain)).rows.length > 0;
-    if (!replacing && Number(rows[0].n) >= MAX_PENDING) return false;
-    await this.run(
-      "INSERT INTO applications VALUES (?, ?, ?, ?, ?, ?, ?) ON CONFLICT(address, domain) DO UPDATE SET years = excluded.years, link = excluded.link, summary = excluded.summary, answers = excluded.answers, at = excluded.at",
-      address, f.domain, f.years, f.link, f.summary, JSON.stringify(f.answers), now,
+    // One statement, so two applications arriving together cannot both pass the count and go over the cap.
+    const done = await this.run(
+      `INSERT INTO applications SELECT ?, ?, ?, ?, ?, ?, ?
+       WHERE (SELECT COUNT(*) FROM applications) < ? OR EXISTS (SELECT 1 FROM applications WHERE address = ? AND domain = ?)
+       ON CONFLICT(address, domain) DO UPDATE SET years = excluded.years, link = excluded.link, summary = excluded.summary, answers = excluded.answers, at = excluded.at`,
+      address, f.domain, f.years, f.link, f.summary, JSON.stringify(f.answers), now, MAX_PENDING, address, f.domain,
     );
-    return true;
+    return done.rowsAffected === 1;
   }
 
   async pending(): Promise<Application[]> {
