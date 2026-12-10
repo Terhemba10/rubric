@@ -30,6 +30,17 @@ describe("the drawer wallet alert", () => {
     expect(sent[0].message.text).toBe("Rubric drawer wallet is low: 3.50 GNOT. Fund address g1drawer (testnet faucet).");
   });
 
+  it("alerts separately for a low judge wallet, which needs gas to reveal", async () => {
+    const { store, bot, sent, log } = await setup();
+    const funds = { address: DRAWER, balance: 1_000_000, owner: OWNER, now: NOW };
+    await alertLowDrawer(store, bot, funds, log);
+    await alertLowDrawer(store, bot, { ...funds, address: "g1judge", who: "judge" }, log);
+    expect(sent).toHaveLength(2);
+    expect(sent[1].message.text).toBe("Rubric judge wallet is low: 1.00 GNOT. Fund address g1judge (testnet faucet).");
+    await alertLowDrawer(store, bot, { ...funds, address: "g1judge", who: "judge", now: NOW + 60_000 }, log);
+    expect(sent).toHaveLength(2);
+  });
+
   it("sends once in 24 hours, then again the next day", async () => {
     const { store, bot, sent, log } = await setup();
     const funds = { address: DRAWER, balance: 1_000_000, owner: OWNER, now: NOW };

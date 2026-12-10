@@ -54,14 +54,14 @@ async function alerts(log: Log) {
 }
 
 /** Logs the drawer wallet's balance, and tells the realm owner on Telegram when it is low. */
-async function drawerFunds(mnemonic: string, log: Log) {
+async function drawerFunds(mnemonic: string, log: Log, who: "drawer" | "judge" = "drawer") {
   const address = await (await GnoWallet.fromMnemonic(mnemonic.trim())).getAddress();
   const balance = await getBalance(address);
-  log("drawer", `wallet ${address} holds ${balance} ugnot`);
+  log(who, `wallet ${address} holds ${balance} ugnot`);
   const token = process.env.TELEGRAM_BOT_TOKEN?.trim();
   const store = openStore();
-  if (!token || !store) return alertLowDrawer(null, null, { address, balance, owner: "", now: Date.now() }, log);
-  await alertLowDrawer(await store, telegram(token), { address, balance, owner: await getOwner(), now: Date.now() }, log);
+  if (!token || !store) return alertLowDrawer(null, null, { address, balance, owner: "", now: Date.now(), who }, log);
+  await alertLowDrawer(await store, telegram(token), { address, balance, owner: await getOwner(), now: Date.now(), who }, log);
 }
 
 async function pass(request: Request): Promise<Response> {
@@ -113,6 +113,7 @@ async function pass(request: Request): Promise<Response> {
   await seeded("drawer", "DRAWER_MNEMONIC", DRAWER_MNEMONIC, (seed) => runDrawer(seed, deadline, log));
   if (DRAWER_MNEMONIC && !seedShapeProblem(DRAWER_MNEMONIC)) await drawerFunds(DRAWER_MNEMONIC, log).catch((e) => log("drawer", `balance check: ${errorText(e)}`));
   await seeded("judge", "JUDGE_MNEMONIC", JUDGE_MNEMONIC, (seed) => runJudge(seed, models, deadline, log));
+  if (JUDGE_MNEMONIC && !seedShapeProblem(JUDGE_MNEMONIC)) await drawerFunds(JUDGE_MNEMONIC, log, "judge").catch((e) => log("judge", `balance check: ${errorText(e)}`));
   if (IS_V2 && JUDGE_MNEMONIC && !seedShapeProblem(JUDGE_MNEMONIC)) await runShadow(JUDGE_MNEMONIC, models, deadline, log).catch((e) => log("shadow", errorText(e)));
   // The practice realm (shortened timers), when one is configured.
   await runDemo(process.env, models, deadline, log).catch((e) => log("demo", errorText(e)));

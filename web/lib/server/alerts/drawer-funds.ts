@@ -8,23 +8,25 @@ import type { Telegram } from "./telegram";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-export type DrawerFunds = { address: string; balance: number; owner: string; now: number };
+/** `who` is the wallet's job: the judge needs gas to reveal, or its stake is penalized. */
+export type DrawerFunds = { address: string; balance: number; owner: string; now: number; who?: "drawer" | "judge" };
 
 export async function alertLowDrawer(store: Store | null, bot: Pick<Telegram, "send"> | null, funds: DrawerFunds, log: Log): Promise<void> {
   if (funds.balance >= DRAWER_LOW_UGNOT) return;
-  const text = `Rubric drawer wallet is low: ${gnot(funds.balance)}. Fund address ${funds.address} (testnet faucet).`;
-  log("drawer", text);
+  const who = funds.who ?? "drawer";
+  const text = `Rubric ${who} wallet is low: ${gnot(funds.balance)}. Fund address ${funds.address} (testnet faucet).`;
+  log(who, text);
   if (!store || !bot) return; // no alerts configured: the log line is all there is
   // Only the owner's own linked wallet is told. One bucket per 24 hours, kept as the "round".
   const bucket = Math.floor(funds.now / DAY_MS);
   for (const to of await store.subscribers()) {
     if (to.address !== funds.owner) continue;
-    if (!(await store.claim(to.address, 0, bucket, "drawer-low"))) continue;
+    if (!(await store.claim(to.address, who === "judge" ? 1 : 0, bucket, "drawer-low"))) continue;
     try {
       await bot.send(to.chat, { text, buttons: [{ text: "Open the faucet", url: FAUCET_URL }] });
-      log("alerts", "drawer wallet alert sent");
+      log("alerts", `${who} wallet alert sent`);
     } catch (err) {
-      await store.release(to.address, 0, bucket, "drawer-low");
+      await store.release(to.address, who === "judge" ? 1 : 0, bucket, "drawer-low");
       throw err;
     }
   }
