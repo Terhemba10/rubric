@@ -127,7 +127,7 @@ export function TelegramAlerts({ address }: { address: string }) {
   if (available === false) {
     return (
       <section aria-label="Telegram alerts" className="section">
-        <h2>Telegram alerts</h2>
+        <h2>Get alerts on your phone — optional</h2>
         <div className="card panel">
           <span className="small muted">Telegram alerts work on the live site. On this test copy, check Open cases instead.</span>
         </div>
@@ -137,11 +137,11 @@ export function TelegramAlerts({ address }: { address: string }) {
 
   return (
     <section aria-label="Telegram alerts" className="section">
-      <h2>Telegram alerts</h2>
+      <h2>Get alerts on your phone — optional</h2>
       <div className="card panel">
         <span className="small muted">
           Get a message when you are drawn, when reveal opens, 30 minutes before the reveal ends (a juror who never reveals
-          loses 20% of the locked stake), and when a case settles. Optional. Your Telegram chat is kept off chain, linked to
+          loses 20% of the locked stake), and when a case settles. Rubric works fully without it: open cases and My record show when you have been drawn. Your Telegram chat is kept off chain, linked to
           this wallet, and deleted when you disconnect or send /stop to the bot.
         </span>
         {linked ? (

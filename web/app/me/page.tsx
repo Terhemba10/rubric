@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { Record } from "@/components/record";
 import { TelegramAlerts } from "@/components/telegram-alerts";
+import { DrawnBanner } from "@/components/drawn-banner";
 import { Footer, Loadable, PageHeader, WalletButton } from "@/components/ui";
 import { useWallet } from "@/components/wallet";
 import { getBalance, getConfig, getHeight, getRater } from "@/lib/chain/reads";
@@ -29,6 +30,7 @@ export default function MyRecord() {
   return (
     <>
       <PageHeader walletBar title="My record" intro="Your stake and your results, read from the chain." />
+      <DrawnBanner />
       {!address ? (
         <div className="card blank">
           <span className="muted">

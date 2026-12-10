@@ -1,5 +1,6 @@
 "use client";
 
+import { DrawnBanner } from "./drawn-banner";
 import Link from "next/link";
 import { getBadgeView, getDomainSettings } from "@/lib/chain/reads";
 import { loadOpenCases, isUpcoming } from "@/lib/cases";
@@ -25,6 +26,7 @@ export function JobsBoard() {
   return (
     <>
       <PageHeader title="Jobs board" intro="Every open and upcoming job, with what it pays and whether a badge is needed." />
+      <DrawnBanner />
       <p className="note" style={{ maxWidth: "none" }}>{DRAW_NOTE}</p>
       <section aria-label="Jobs" className="section">
         <Loadable query={jobs} isEmpty={(d) => d.list.length === 0} empty={<span className="muted">No open jobs right now. <Link href="/post">Post one</Link>.</span>}>

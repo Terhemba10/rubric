@@ -7,6 +7,7 @@ import { useWallet } from "@/components/wallet";
 import { isUpcoming, loadOpenCases } from "@/lib/cases";
 import { getConfig, getHeight } from "@/lib/chain/reads";
 import { useQuery } from "@/lib/client/useQuery";
+import { DrawnBanner } from "@/components/drawn-banner";
 import { gnot, roughly } from "@/lib/format";
 import { IS_V2 } from "@/lib/config";
 
@@ -16,6 +17,7 @@ export default function OpenCases() {
   return (
     <>
       <PageHeader title="Open cases" intro="Every case that is not settled yet. Times are estimates from the block height." />
+      <DrawnBanner />
       <Loadable query={cases} isEmpty={(d) => d.list.length === 0} empty={<span className="muted">No open cases yet.</span>}>
         {(data) => {
           const running = data.list.filter((c) => !isUpcoming(c));
