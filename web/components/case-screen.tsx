@@ -16,6 +16,7 @@ import { timeLeft } from "./cases";
 import { Answers, Guidelines, PromptCard, Rubric } from "./task-view";
 import { Footer, Loadable, Pill, WalletButton, WalletError } from "./ui";
 import { useAction } from "./use-action";
+import { WalletBar } from "./wallet-bar";
 import { useWallet } from "./wallet";
 
 type Data = {
@@ -113,6 +114,7 @@ function Case({ data }: { data: Data }) {
 
   return (
     <>
+      <WalletBar seated={round && (phase === "commit" || phase === "reveal") ? round.seats.map((s) => s.juror) : undefined} />
       <header className="page-header end">
         <div className="stack tight">
           <span className="mono small muted">

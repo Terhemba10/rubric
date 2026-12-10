@@ -5,6 +5,7 @@ import { type ReactNode } from "react";
 import { FAUCET_URL } from "@/lib/config";
 import { shortAddress } from "@/lib/format";
 import { useWallet } from "./wallet";
+import { WalletBar } from "./wallet-bar";
 
 export type Tone = "accent" | "warning" | "success" | "neutral" | "loss";
 
@@ -43,7 +44,7 @@ export function WalletError() {
   return error ? <p className="alert loss" role="alert">{error}</p> : null;
 }
 
-export function PageHeader({ title, intro, eyebrow }: { title: string; intro?: ReactNode; eyebrow?: ReactNode }) {
+export function PageHeader({ title, intro, eyebrow, walletBar }: { title: string; intro?: ReactNode; eyebrow?: ReactNode; walletBar?: boolean }) {
   const { error } = useWallet();
   return (
     <>
@@ -61,6 +62,7 @@ export function PageHeader({ title, intro, eyebrow }: { title: string; intro?: R
         </div>
       </header>
       {error && <p className="alert loss" role="alert">{error}</p>}
+      {walletBar && <WalletBar />}
     </>
   );
 }

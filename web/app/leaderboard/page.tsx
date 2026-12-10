@@ -7,6 +7,7 @@ import { useWallet } from "@/components/wallet";
 import { getAllRaters, getBadgesFor } from "@/lib/chain/reads";
 import { useQuery } from "@/lib/client/useQuery";
 import { splitTestAccounts } from "@/lib/test-accounts";
+import { SealTimes } from "@/components/seal-times";
 import { AIvsExperts } from "@/components/ai-vs-experts";
 import { DomainTabs } from "@/components/domain-tabs";
 import { domainCounts, domainLabel, rankInDomain, type DomainFilter } from "@/lib/domains";
@@ -66,6 +67,7 @@ export default function Leaderboard() {
         </Loadable>
       </section>
       <AIvsExperts />
+      <SealTimes />
       <Footer />
     </>
   );

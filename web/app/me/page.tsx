@@ -28,7 +28,7 @@ export default function MyRecord() {
   });
   return (
     <>
-      <PageHeader title="My record" intro="Your stake and your results, read from the chain." />
+      <PageHeader walletBar title="My record" intro="Your stake and your results, read from the chain." />
       {!address ? (
         <div className="card blank">
           <span className="muted">

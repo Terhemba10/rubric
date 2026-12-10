@@ -137,3 +137,27 @@ describe("shadow job helpers", () => {
     expect(shadowable({ expertsOnly: false, kind: "ab" })).toBe(false);
   });
 });
+
+import { median, minutesText, sealRows } from "@/lib/seal-time";
+
+describe("time from being drawn to sealing", () => {
+  const sample = (blocks: number, estimateMinutes = 10, group = "Coding · A/B") => ({ group, blocks, estimateMinutes });
+  it("takes the median", () => {
+    expect(median([3, 1, 2])).toBe(2);
+    expect(median([1, 2, 3, 4])).toBe(2.5);
+  });
+  it("hides a group with fewer than 5 votes", () => {
+    expect(sealRows([sample(10), sample(10), sample(10), sample(10)])).toEqual([]);
+  });
+  it("leaves out votes over 4x the estimate and reports them", () => {
+    // 3.65 s per block: 100 blocks is about 6 min; 1000 blocks is about 61 min, over 40 min
+    const rows = sealRows([sample(100), sample(100), sample(100), sample(100), sample(100), sample(1000)]);
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({ votes: 5, slow: 1, slowAfter: 40 });
+    expect(Math.round(rows[0].medianMinutes)).toBe(6);
+    expect(minutesText(rows[0].medianMinutes)).toBe("6 min");
+  });
+  it("counts only the votes that stay within the limit toward the minimum", () => {
+    expect(sealRows([sample(100), sample(100), sample(100), sample(100), sample(1000), sample(1000)])).toEqual([]);
+  });
+});
