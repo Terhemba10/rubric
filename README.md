@@ -155,6 +155,15 @@ What this means today:
 - **Rank tasks (R9).** Until R9 is fixed, the site offers only "Rank 3 answers".
 - A realm fix would ship as a new version, because the published realm cannot change.
 
+### Handling Onyx outages
+
+The only documented public Onyx RPC had real outages on 10 and 11 Dec 2026 (502s, timeouts, and a lagging node answering with old state). What Rubric does, with no realm change:
+
+- **Site banner.** When no healthy node answers, the site shows a banner and turns off Seal, Reveal and Post. Votes already sent are safe on chain; reload when the banner clears.
+- **RPC pool** (`6a395fa`): every read and job goes through a health-checked pool that refuses nodes that are behind or catching up. Details: [docs/upstream-issues.md](docs/upstream-issues.md).
+- **Telegram alert sweep.** Each run re-checks the newest cases for every subscriber, so a case that was drawn and settled during an outage still gets its alert (see F2 in [docs/review-final.md](docs/review-final.md)).
+- **CI** retries and caches the on-chain dependency fetch, so a testnet outage cannot fail the `gno test` run (`d055520`).
+
 ### The salt bug, found and fixed
 
 A vote is sealed with a secret salt and can only be revealed with the same salt. In a test round the browser replaced the saved salt after the commit transaction had already landed, so the vote could not be revealed and the seat counted as "missed". The fix is web-only (the realm did not change): the salt is made once per realm, case, round and wallet; it is saved and downloaded as a file **before** Adena opens; it is never overwritten; every attempt is kept in a history; a salt is marked final only when the commit transaction succeeds; and reveal tries the final salt first, then every saved one. The filename includes the realm, case, round and wallet, so files never collide. Tests cover pressing seal twice, a reload before Adena approves, and cancelling Adena then retrying. It was verified on the preview with a real reveal on `rubrictest/v4`.

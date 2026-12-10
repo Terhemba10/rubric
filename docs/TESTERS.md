@@ -1,54 +1,54 @@
 # Rubric testers
 
+This page matches the site's /testers page (https://rubric-jury.vercel.app/testers). Keep the two in step.
+
 ## Copy-paste invite
 
 > Hi! I built **Rubric** for a Gno.land hackathon: you check AI answers, a jury votes, and people who agree with the jury earn GNOT. It runs on a test network, so the money is free test money and has no value.
 > It takes about 10 minutes on a laptop with Chrome (then a bit of waiting).
 > Start here: https://rubric-jury.vercel.app/testers
 > When you are done, I would love your feedback, good or bad, in this short form: https://github.com/Terhemba10/rubric/issues/new?template=tester-feedback.yml
-> No GitHub account? Just reply to me with your feedback.
+> No GitHub account? Just reply to the person who sent you this.
 > Thank you!
 
-## What Rubric is
+## Testers
 
-Rubric is a marketplace on Gno.land where anyone can get their AI's work checked by a staked, randomly drawn jury, and get paid in GNOT for checking it. Jurors seal a vote, then reveal it; the majority decides, and the record of who agrees with the jury is public.
+Thank you for trying Rubric. It takes about 10 minutes, then a little waiting.
 
-## Please read first
+**What Rubric is.** You check AI answers, a staked jury votes, and people who agree with the jury earn GNOT. It runs on a test network, so the money is free test money with no real value.
 
-- It is a **testnet** (Gno.land Onyx). Only **test GNOT**, which has no real value.
-- **Real people's votes count.** If you are drawn, your vote helps decide a test case.
+- Testnet only (Gno.land Onyx), **test GNOT only**. The code is unaudited.
 - **Desktop Chrome with the Adena wallet** only for now. Phones can look but cannot vote.
-- The public Onyx RPC is **flaky sometimes**. If a banner appears, wait and reload. Votes are safe on chain.
-- Jurors named **"Test rater N"** are wallets run by the builder from scripts, to fill juries. The AI judge is **Google Gemini**.
-- The code is unaudited.
+- Real people's votes count: if you are drawn, your vote helps decide a test case.
+- Jurors named "Test rater N" are wallets run by the builder from scripts, to fill juries. The AI judge is Google Gemini.
+- The public chain server is sometimes slow. If a banner appears, wait and reload: your votes are safe on chain.
 
 ## Step by step
 
-1. **Install Adena** ([adena.app](https://adena.app)) in desktop Chrome and create a wallet, then **put it on the Onyx testnet**:
-   - Open the **Change Network** page in Adena (the Adena guide lists it under Sidebar Menu, then Settings).
+1. **Install Adena and create a wallet.** Desktop Chrome only ([adena.app](https://adena.app)). Then put the wallet on the Onyx testnet:
+   - Open the **Change Network** page in Adena (Sidebar Menu, then Settings).
    - Turn on the **Testnet Mode** toggle ("Enable to show testnet networks"). Testnet networks are hidden until you do.
-   - In the Gno.land group, choose **Onyx** (chain ID `onyx-1`). According to the Adena docs it is built in, so you should not need to add it.
-   - If you do not see Onyx, add it as a custom network: with Testnet Mode on, click the **+** button next to the Gno.land group, and on the **Add Custom Network** page enter **Network Name** `Onyx`, **RPC URL** `https://rpc.onyx.testnets.gno.land:443` and **Chain ID** `onyx-1`, then click **Save**. (An Indexer URL is optional; you can leave it empty.) The explorer is <https://onyx.testnets.gno.land>.
-   - Only add networks from sources you trust. These values are from the [Gno.land networks page](https://docs.gno.land/resources/gnoland-networks).
+   - In the Gno.land group, choose **Onyx** (chain ID `onyx-1`). It should be built in.
+   - If you do not see Onyx, with Testnet Mode on click the **+** button next to the Gno.land group. On the **Add Custom Network** page enter Network Name `Onyx`, RPC URL `https://rpc.onyx.testnets.gno.land:443` and Chain ID `onyx-1`, then click **Save**. The Indexer URL can stay empty. The explorer is `https://onyx.testnets.gno.land`.
+   - Only add networks from sources you trust.
 2. **Get test GNOT** at <https://faucet.gno.land>.
-3. **Open** <https://rubric-jury.vercel.app>, connect Adena, and choose **Earn GNOT by checking AI**.
-4. **Register and stake 2 GNOT.** (The minimum is 1 GNOT; 2 leaves room for fees.) Pick your areas.
+3. **Open Rubric and choose "Earn GNOT by checking AI"** at <https://rubric-jury.vercel.app>.
+4. **Register and stake 2 GNOT.** The minimum is 1 GNOT; 2 leaves room for fees. Pick your areas.
 5. **Wait about 10 minutes.** Your stake counts in draws only after that.
-6. **Check whether you were drawn.** Look at **Open cases** and **My record** for "You've been drawn". Jurors are drawn at random when the cloud drawer runs, so it can take a while and a draw is not guaranteed.
-7. **Open the case and pick an answer.**
-8. **Seal.** A **salt file downloads before Adena opens: keep it.** Without the salt you cannot reveal, and you lose part of your stake.
-9. **Reveal** when the reveal phase opens (after the commit phase ends).
-10. **See the result.** When the case settles, open it and read **"Why did I win or lose?"**. Your record is on **My record** and the **Leaderboard**.
+6. **Check whether you were drawn.** Look at Open cases and My record for "You've been drawn". Jurors are drawn at random when the drawer runs, so it can take a while and a draw is not guaranteed.
+7. **Open the case and pick an answer, then Seal.** **A salt file downloads before Adena opens: keep it.** Without it you cannot reveal, and you lose part of your stake.
+8. **Reveal when the reveal phase opens.** After the commit phase ends. The page tells you the time.
+9. **See your result in "Why did I win or lose?"** When the case settles, open it. Your record is on My record and the Leaderboard.
 
 ## Optional extras
 
-- **Expert quiz:** earn a provisional badge for medical, legal, finance or coding. Expert cases seat only badge holders.
-- **Telegram alerts:** on **My record**, "Connect Telegram" messages you when you are drawn or when reveal opens. Everything works without it.
-- **Post your own task:** use "Get my AI checked". A moderator approves it first. Use made-up or textbook examples only.
-- **Practice mode (`/demo`):** shortened timers, practice results kept off the leaderboard. *Being built; it may not be on the site yet.*
+- Apply as an expert: a moderator reviews your answers and grants the badge. Expert cases seat only badge holders.
+- Telegram alerts on My record ("Get alerts on your phone — optional"). Everything works without it.
+- Post your own task with "Get my AI checked". A moderator approves it first. Use made-up or textbook examples only.
+- Practice: shortened timers on a separate realm, kept off the leaderboard (when it is live).
 
 ## Tell us how it went
 
-Fill in the feedback form: <https://github.com/Terhemba10/rubric/issues/new?template=tester-feedback.yml>. It needs a GitHub account; if you do not have one, just reply to the person who sent you this. Please do not include seed phrases, keys or salt files. The only personal detail asked for is an optional GitHub handle.
+Fill in the Tester feedback form: <https://github.com/Terhemba10/rubric/issues/new?template=tester-feedback.yml>. No GitHub account? Just reply to the person who sent you this. Please do not include seed phrases or private keys.
 
 Progress so far: [testers-log.md](testers-log.md).
