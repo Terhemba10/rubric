@@ -42,14 +42,14 @@ export function TestersPage() {
         <ol className="stack">
           <li className="card panel">
             <span className="strong">1. Install Adena and create a wallet</span>
-            <span className="small muted">Desktop Chrome only. Rubric runs on the Onyx testnet. If Onyx is not already in Adena&apos;s network list, add it: open Adena, open the network menu (the network name at the top), choose to add a network, and fill in these four things, then save and switch to it.</span>
+            <span className="small muted">Desktop Chrome only. Then put the wallet on the Onyx testnet:</span>
             <ul className="small">
-              <li>Network name: <span className="mono">Onyx</span></li>
-              <li>Chain ID: <span className="mono">onyx-1</span></li>
-              <li>RPC URL: <span className="mono">https://rpc.onyx.testnets.gno.land:443</span></li>
-              <li>Gnoweb (explorer) URL: <span className="mono">https://onyx.testnets.gno.land</span></li>
+              <li>Open the <strong>Change Network</strong> page in Adena (Sidebar Menu, then Settings).</li>
+              <li>Turn on the <strong>Testnet Mode</strong> toggle (&ldquo;Enable to show testnet networks&rdquo;). Testnet networks are hidden until you do.</li>
+              <li>In the Gno.land group, choose <strong>Onyx</strong> (chain ID <span className="mono">onyx-1</span>). It should be built in.</li>
+              <li>If you do not see Onyx, with Testnet Mode on click the <strong>+</strong> button next to the Gno.land group. On the <strong>Add Custom Network</strong> page enter Network Name <span className="mono">Onyx</span>, RPC URL <span className="mono">https://rpc.onyx.testnets.gno.land:443</span> and Chain ID <span className="mono">onyx-1</span>, then click <strong>Save</strong>. The Indexer URL can stay empty. The explorer is <span className="mono">https://onyx.testnets.gno.land</span>.</li>
+              <li>Only add networks from sources you trust.</li>
             </ul>
-            <span className="small muted">Menu names can differ a little between Adena versions. When you connect on this site, Adena may also offer to add or switch to the network for you.</span>
             <div className="actions"><a className="button" href={ADENA_URL} target="_blank" rel="noreferrer">Install Adena ↗</a></div>
           </li>
           <li className="card panel">
