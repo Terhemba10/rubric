@@ -4,6 +4,18 @@ import { useCallback, useEffect, useState } from "react";
 
 export type Query<T> = { data: T | undefined; error: string | null; reload: () => void };
 
+/** Runs `load`, retrying twice after a short pause: one dropped request to the public RPC should not show an error. */
+export async function withRetry<T>(load: () => Promise<T>, pausesMs: number[] = [600, 1500]): Promise<T> {
+  for (let i = 0; ; i++) {
+    try {
+      return await load();
+    } catch (err) {
+      if (i >= pausesMs.length) throw err;
+      await new Promise((resolve) => setTimeout(resolve, pausesMs[i]));
+    }
+  }
+}
+
 /** Reads from the chain, and again every few seconds while the page is visible. */
 export function useQuery<T>(key: string, load: () => Promise<T>, everyMs = 12_000): Query<T> {
   const [state, setState] = useState<{ key: string; data?: T; error: string | null }>({ key, error: null });
@@ -11,7 +23,7 @@ export function useQuery<T>(key: string, load: () => Promise<T>, everyMs = 12_00
 
   useEffect(() => {
     let live = true;
-    load().then(
+    withRetry(load).then(
       (data) => live && setState({ key, data, error: null }),
       (err: unknown) =>
         live &&
