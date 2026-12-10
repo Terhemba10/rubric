@@ -24,6 +24,18 @@ export function TelegramAlerts({ address }: { address: string }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [note, setNote] = useState<string | null>(null);
+  // false when this copy of the site has no alert settings (a test copy): the button is hidden.
+  const [available, setAvailable] = useState<boolean | null>(null);
+
+  useEffect(() => {
+    let live = true;
+    fetch("/api/alerts", { cache: "no-store" })
+      .then((r) => live && setAvailable(r.status !== 503))
+      .catch(() => live && setAvailable(true));
+    return () => {
+      live = false;
+    };
+  }, []);
 
   const remember = (value: string | null) => {
     setSession(value);
@@ -111,6 +123,17 @@ export function TelegramAlerts({ address }: { address: string }) {
       setLinked(false);
       setLink(null);
     });
+
+  if (available === false) {
+    return (
+      <section aria-label="Telegram alerts" className="section">
+        <h2>Telegram alerts</h2>
+        <div className="card panel">
+          <span className="small muted">Telegram alerts work on the live site. On this test copy, check Open cases instead.</span>
+        </div>
+      </section>
+    );
+  }
 
   return (
     <section aria-label="Telegram alerts" className="section">
