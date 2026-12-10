@@ -2,6 +2,7 @@ import { SITE_URL } from "@/lib/config";
 import type { Metadata, Viewport } from "next";
 import { Inter, JetBrains_Mono, Space_Grotesk } from "next/font/google";
 import { type ReactNode } from "react";
+import { ChainBanner } from "@/components/chain-banner";
 import { Sidebar } from "@/components/sidebar";
 import { WalletProvider } from "@/components/wallet";
 import "./globals.css";
@@ -29,7 +30,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <WalletProvider>
           <div className="shell">
             <Sidebar />
-            <main className="main" id="main" tabIndex={-1}>{children}</main>
+            <main className="main" id="main" tabIndex={-1}><ChainBanner />{children}</main>
           </div>
         </WalletProvider>
       </body>

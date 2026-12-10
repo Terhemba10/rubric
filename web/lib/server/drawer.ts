@@ -1,5 +1,7 @@
 // The drawer job: draws juries promptly with the next draw secret, and moves
 // cases on when a phase is over (anyone may do that; this job pays for it).
+import { isChainUnavailable } from "../chain/rpc";
+import { requireFreshChain } from "../chain/reads";
 import { getDrawAnchor, getDrawAnchorOf, getDrawer, getOpenCaseIds, getTask } from "../chain/reads";
 import { IS_V2 } from "../config";
 import { openWallet, send } from "../chain/tx";
@@ -23,6 +25,7 @@ export function expertWait(message: string): string | null {
 }
 
 export async function runDrawer(mnemonic: string, deadline: number, log: Log): Promise<void> {
+  await requireFreshChain(); // an unreadable or stale chain: skip the whole run
   const wallet = await openWallet(mnemonic);
   const me = await wallet.getAddress();
   const chain = drawChain(mnemonic.trim());
@@ -41,6 +44,8 @@ export async function runDrawer(mnemonic: string, deadline: number, log: Log): P
     if (!task) continue;
     const c = task.case;
     try {
+      // Never act on a stale read: check again right before each transaction.
+      await requireFreshChain();
       if (c.needsAdvance) {
         const sent = await send(wallet, { func: "Advance", args: [String(id)], maxDeposit: SETTLE_MAX_DEPOSIT });
         log("drawer", `case ${id}: advanced (${sent.hash})`);
@@ -58,6 +63,10 @@ export async function runDrawer(mnemonic: string, deadline: number, log: Log): P
         log("drawer", `case ${id}: jury drawn (${sent.hash})`);
       }
     } catch (err) {
+      if (isChainUnavailable(err)) {
+        log("drawer", `chain not readable or stale (${err.reason}); stopping this run, nothing was sent for case ${id}`);
+        return;
+      }
       const text = errorText(err);
       const wait = expertWait(text);
       log("drawer", wait ? `info: case ${id}: ${wait}, will retry (the draw secret is not used up)` : `case ${id}: ${text}`);

@@ -2,10 +2,11 @@
 // cases the realm drew it for, and stores nothing between runs: the salt is
 // derived from its seed phrase, and the sealed vote is found again by asking
 // the chain which reveal would succeed.
+import { isChainUnavailable } from "../chain/rpc";
 import { createHmac } from "node:crypto";
 import type { GnoWallet } from "@gnolang/gno-js-client";
 import { IS_V2, VOTE_ABSTAIN } from "../config";
-import { getBalance, getConfig, getRater, getRound, getTask } from "../chain/reads";
+import { getBalance, getConfig, getRater, getRound, getTask, requireFreshChain } from "../chain/reads";
 import { openWallet, send, sha256hex, simulate } from "../chain/tx";
 import type { RaterInfo, TaskInfo } from "../chain/types";
 import { isRank } from "../rank";
@@ -158,6 +159,7 @@ async function waitingSeats(me: RaterInfo, log: Log): Promise<{ step: "reveal" |
 }
 
 export async function runJudge(mnemonic: string, available: Provider[], deadline: number, log: Log): Promise<void> {
+  await requireFreshChain(); // never act on a stale or unreadable chain
   const seed = mnemonic.trim();
   const wallet = await openWallet(seed);
   const me = await getRater(await wallet.getAddress());
@@ -168,10 +170,12 @@ export async function runJudge(mnemonic: string, available: Provider[], deadline
   for (const { step, task } of await waitingSeats(me, log)) {
     if (outOfTime(deadline)) return;
     try {
+      await requireFreshChain();
       if (step === "reveal") await reveal(wallet, seed, me, task, log);
       else if (!provider) log("judge", `case ${task.id}: drawn, but no model key is set for the label "${me.model}"`);
       else if (!limited) await commit(wallet, seed, me, task, provider, log);
     } catch (err) {
+      if (isChainUnavailable(err)) return log("judge", `chain not readable or stale (${err.reason}); stopping, nothing was sent for case ${task.id}`);
       limited ||= err instanceof RateLimited;
       log("judge", `case ${task.id}: ${errorText(err)}${err instanceof RateLimited ? "; will try again on a later run" : ""}`);
     }

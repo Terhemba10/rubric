@@ -5,7 +5,8 @@ import { timingSafeEqual } from "node:crypto";
 import { after } from "next/server";
 import { GnoWallet } from "@gnolang/gno-js-client";
 import { IS_V2 } from "@/lib/config";
-import { getBalance, getHeight, getOwner, getRater, getRound, getTask } from "@/lib/chain/reads";
+import { getBalance, getHeight, getOwner, getRater, getRound, getTask, requireFreshChain } from "@/lib/chain/reads";
+import { isChainUnavailable } from "@/lib/chain/rpc";
 import { alertLowDrawer } from "@/lib/server/alerts/drawer-funds";
 import { runAlerts } from "@/lib/server/alerts/send";
 import { openStore } from "@/lib/server/alerts/store";
@@ -91,6 +92,14 @@ async function pass(request: Request): Promise<Response> {
       log("probe", errorText(err));
     }
     return Response.json({ ran: new Date().toISOString(), log: lines });
+  }
+
+  // The chain must be readable and current. Otherwise every job would work from old or missing state: skip the run.
+  try {
+    await requireFreshChain();
+  } catch (err) {
+    log("tick", `skipped: the chain cannot be read reliably right now (${isChainUnavailable(err) ? err.reason : errorText(err)})`);
+    return Response.json({ ran: new Date().toISOString(), skipped: true, log: lines });
   }
 
   // One after the other: a draw made now can be judged in the same pass.

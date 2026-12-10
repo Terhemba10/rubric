@@ -2,6 +2,8 @@
 export const CHAIN_ID = "onyx-1";
 export const CHAIN_NAME = "Onyx testnet";
 export const RPC_URL = "https://rpc.onyx.testnets.gno.land:443";
+/** Ordered list of RPC endpoints (comma-separated env). Only add endpoints verified to serve onyx-1 and to stay in sync. */
+export const RPC_URLS_RAW = process.env.NEXT_PUBLIC_RPC_URLS ?? process.env.RPC_URLS;
 export const GNOWEB_URL = "https://onyx.testnets.gno.land";
 
 // Which realm the app talks to. The defaults are the live v1 realm; a preview

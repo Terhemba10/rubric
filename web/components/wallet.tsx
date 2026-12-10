@@ -2,6 +2,7 @@
 
 // The Adena browser extension signs every write. The app never sees a key.
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { pool } from "@/lib/chain/reads";
 import { CHAIN_ID, CHAIN_NAME, REALM_PATH, RPC_URL } from "@/lib/config";
 
 type AdenaReply = { status: "success" | "failure"; type: string; message: string; data?: Record<string, unknown> };
@@ -126,6 +127,7 @@ export function WalletProvider({ children }: { children: ReactNode }) {
   const call = useCallback(async (func: string, args: string[], sendUgnot = 0) => {
     const adena = window.adena;
     if (!adena) throw new Error("Adena is not installed.");
+    if (pool.down) throw new Error("The Gno.land testnet server is down or re-syncing. Your votes are safe on chain. Try again in a few minutes.");
     const caller = await account(adena);
     const reply = await adena.DoContract({
       messages: [

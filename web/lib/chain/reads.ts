@@ -1,5 +1,6 @@
 import { GnoJSONRPCProvider } from "@gnolang/gno-js-client";
-import { DENOM, REALM_PATH, RPC_URL } from "../config";
+import { CHAIN_ID, DENOM, REALM_PATH, RPC_URL, RPC_URLS_RAW } from "../config";
+import { fetchStatus, parseUrls, RpcPool } from "./rpc";
 import { bool, int, list, str, type Schema } from "./decode";
 import {
   badgeInfo,
@@ -30,14 +31,48 @@ import {
   type TaskInfo,
 } from "./types";
 
-let provider: Promise<GnoJSONRPCProvider> | undefined;
+const providers = new Map<string, Promise<GnoJSONRPCProvider>>();
 
+/** The one pool every read and every server job goes through (see rpc.ts). */
+export const pool = new RpcPool<GnoJSONRPCProvider>({
+  urls: parseUrls(RPC_URLS_RAW, RPC_URL),
+  chainId: CHAIN_ID,
+  status: fetchStatus,
+  provider: (url) => {
+    let p = providers.get(url);
+    if (!p) {
+      p = GnoJSONRPCProvider.create(url);
+      providers.set(url, p);
+      p.catch(() => providers.delete(url));
+    }
+    return p;
+  },
+});
+
+/** Throws ChainUnavailable unless the chain can be read right now at the newest height seen. For anything that acts. */
+export const requireFreshChain = () => pool.requireFresh();
+
+let guarded: GnoJSONRPCProvider | undefined;
+
+/**
+ * A provider whose every call is health-checked and retried by the pool. Sending a transaction is checked but never
+ * repeated.
+ */
 export function getProvider(): Promise<GnoJSONRPCProvider> {
-  provider ??= GnoJSONRPCProvider.create(RPC_URL).catch((err) => {
-    provider = undefined; // try again next time
-    throw err;
+  guarded ??= new Proxy({} as GnoJSONRPCProvider, {
+    get(_target, prop) {
+      // Not a thenable, and nothing but methods is passed on.
+      if (typeof prop !== "string" || prop === "then" || prop === "constructor") return undefined;
+      const retry = !/^(send|broadcast)/i.test(prop);
+      return (...args: unknown[]) =>
+        pool.run((p) => {
+          const method = (p as unknown as Record<string, unknown>)[prop];
+          if (typeof method !== "function") throw new Error(`provider has no ${prop}`);
+          return (method as (...a: unknown[]) => Promise<unknown>).apply(p, args);
+        }, retry);
+    },
   });
-  return provider;
+  return Promise.resolve(guarded);
 }
 
 /** Runs a read-only expression in the Rubric realm and returns its raw results. */

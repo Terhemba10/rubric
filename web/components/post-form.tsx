@@ -1,5 +1,6 @@
 "use client";
 
+import { useChainDown } from "./chain-banner";
 import Link from "next/link";
 import { useEffect, useState, type ReactNode } from "react";
 import { getDomainSettings, getProjectsOf, getRequestCount, getRequests } from "@/lib/chain/reads";
@@ -137,6 +138,7 @@ function TurnEditor({ turns, onChange }: { turns: Turn[]; onChange: (t: Turn[]) 
 }
 
 export function PostTask() {
+  const chainDown = useChainDown();
   const { status, address, call } = useWallet();
   const { busy, error, run } = useAction();
   const [form, setForm] = useState<Form>(EMPTY_FORM);
@@ -395,7 +397,7 @@ export function PostTask() {
         {error && <p className="alert loss" role="alert">{error}</p>}
         {tried && Object.keys(errors).length > 0 && !error && <p className="alert loss" role="alert">Fix the fields marked in red.</p>}
         <div className="actions">
-          <button type="submit" className="button primary" disabled={busy}>
+          <button type="submit" className="button primary" disabled={busy || chainDown}>
             {busy ? "Waiting for Adena…" : `Post task${total === null ? "" : ` · about ${gnot(total + POST_STORAGE_UGNOT)} in total`}`}
           </button>
         </div>

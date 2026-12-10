@@ -16,6 +16,7 @@ import { timeLeft } from "./cases";
 import { Answers, Guidelines, PromptCard, Rubric } from "./task-view";
 import { Footer, Loadable, Pill, WalletButton, WalletError } from "./ui";
 import { useAction } from "./use-action";
+import { useChainDown } from "./chain-banner";
 import { WalletBar } from "./wallet-bar";
 import { useWallet } from "./wallet";
 
@@ -212,6 +213,7 @@ function Action({
   const { task, round } = view;
   const { status, address, call } = useWallet();
   const { busy, error, run } = useAction();
+  const chainDown = useChainDown();
   const phase = task.case.phase;
   const id = String(task.id);
 
@@ -290,7 +292,7 @@ function Action({
           title="Seal your vote"
           text="Your choice is locked with a secret. Adena asks you to sign once. The secret is saved in this browser so you can reveal later."
         >
-          <button type="button" className="button primary" disabled={picked === null || busy} onClick={seal}>
+          <button type="button" className="button primary" disabled={picked === null || busy || chainDown} onClick={seal}>
             {busy ? "Waiting for Adena…" : picked === null ? (task.kind === "ab" ? "Pick an answer first" : isRank(task.kind) ? "Rank every answer first" : "Pick a score first") : `Seal vote for ${voteLabel(task.kind, picked)}`}
           </button>
         </Box>
@@ -470,6 +472,7 @@ function Reveal({
   advance: ReactNode;
 }) {
   const { call } = useWallet();
+  const chainDown = useChainDown();
   const [restored, setRestored] = useState<SealedVote | null>(null);
   const votes = restored ? revealCandidates([restored, ...loadVotes(task.id, round, address)]) : revealCandidates(loadVotes(task.id, round, address));
   const vote = votes[0];
@@ -520,7 +523,7 @@ function Reveal({
       <button type="button" className="button" onClick={() => downloadVote(vote)}>
         Download my salt
       </button>
-      <button type="button" className="button primary" disabled={busy} onClick={reveal}>
+      <button type="button" className="button primary" disabled={busy || chainDown} onClick={reveal}>
         {busy ? "Waiting for Adena…" : "Reveal"}
       </button>
     </Box>

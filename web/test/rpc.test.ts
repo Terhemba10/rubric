@@ -1,0 +1,130 @@
+import { describe, expect, it } from "vitest";
+import { ChainUnavailable, parseUrls, RpcPool, type NodeStatus } from "@/lib/chain/rpc";
+
+const T0 = 1_000_000_000_000;
+type Script = Record<string, (NodeStatus | Error)[]>;
+
+/** A pool over fake endpoints. `script` gives each endpoint's successive status answers (the last repeats). */
+function make(script: Script, calls: (url: string) => Promise<string> = async (u) => `answer from ${u}`) {
+  let clock = T0;
+  const counts: Record<string, number> = {};
+  const pool = new RpcPool<{ url: string }>({
+    urls: Object.keys(script),
+    chainId: "onyx-1",
+    now: () => clock,
+    pause: async (ms) => void (clock += ms),
+    status: async (url) => {
+      const list = script[url];
+      const i = Math.min(counts[url] ?? 0, list.length - 1);
+      counts[url] = (counts[url] ?? 0) + 1;
+      const v = list[i];
+      if (v instanceof Error) throw v;
+      return { ...v, blockTime: clock - 2_000 };
+    },
+    provider: (url) => ({ url }),
+  });
+  const read = () => pool.run((p) => calls(p.url));
+  return { pool, read, advance: (ms: number) => void (clock += ms) };
+}
+const ok = (height: number): NodeStatus => ({ network: "onyx-1", catchingUp: false, height, blockTime: 0 });
+
+describe("rpc pool", () => {
+  it("reads from a healthy node", async () => {
+    const { read, pool } = make({ a: [ok(100)] });
+    expect(await read()).toBe("answer from a");
+    expect(pool.down).toBe(false);
+  });
+
+  it("moves to the next endpoint after a 502 on status", async () => {
+    const { read } = make({ a: [new Error("HTTP 502")], b: [ok(100)] });
+    expect(await read()).toBe("answer from b");
+  });
+
+  it("skips a node that is catching up and one on the wrong chain", async () => {
+    const { read } = make({ a: [{ ...ok(100), catchingUp: true }], b: [{ ...ok(100), network: "other-1" }], c: [ok(100)] });
+    expect(await read()).toBe("answer from c");
+  });
+
+  it("does not trust a node whose latest block is old", async () => {
+    const clock = T0;
+    const pool = new RpcPool<{ url: string }>({
+      urls: ["a", "b"],
+      chainId: "onyx-1",
+      now: () => clock,
+      pause: async () => undefined,
+      status: async (u) => ({ network: "onyx-1", catchingUp: false, height: 100, blockTime: u === "a" ? clock - 5 * 60_000 : clock - 1_000 }),
+      provider: (url) => ({ url }),
+    });
+    expect(await pool.run(async (p) => p.url)).toBe("b");
+  });
+
+  it("retries a stale (lagging) answer and takes the next one", async () => {
+    // The first status says 100; the load balancer then alternates to a node at 40, then back.
+    const { pool, read } = make({ a: [ok(100), ok(40), ok(40), ok(101)] });
+    await pool.pick(); // seen: 100
+    expect(await read()).toBe("answer from a");
+  });
+
+  it("never goes backwards: a lower height than seen a minute ago is refused", async () => {
+    const { pool, advance } = make({ a: [ok(1000), ok(500)] });
+    await pool.pick();
+    advance(60_000);
+    expect((await pool.pick()).behind).toBe(true);
+  });
+
+  it("forgets old heights after the window", async () => {
+    const { pool, advance } = make({ a: [ok(1000), ok(500)] });
+    await pool.pick();
+    advance(10 * 60_000);
+    expect((await pool.pick()).behind).toBe(false);
+  });
+
+  it("fails with ChainUnavailable during an outage and reports down, then recovers", async () => {
+    const down = new Error("HTTP 502");
+    const { pool, read } = make({ a: [down, down, down, down, ok(200)] });
+    await expect(read()).rejects.toBeInstanceOf(ChainUnavailable);
+    expect(pool.down).toBe(true);
+    expect(await read()).toBe("answer from a");
+    expect(pool.down).toBe(false);
+  });
+
+  it("retries a timed-out read and a lagging node's InvalidPkgPathError", async () => {
+    let n = 0;
+    const { read } = make({ a: [ok(100)] }, async () => {
+      n++;
+      if (n === 1) throw new Error("unable to send request: context deadline exceeded");
+      if (n === 2) throw new Error("vm.InvalidPkgPathError: package not found");
+      return "fresh";
+    });
+    expect(await read()).toBe("fresh");
+    expect(n).toBe(3);
+  });
+
+  it("passes a real realm error straight through without retrying", async () => {
+    let n = 0;
+    const { read } = make({ a: [ok(100)] }, async () => {
+      n++;
+      throw new Error("Task(9): no such task");
+    });
+    await expect(read()).rejects.toThrow("no such task");
+    expect(n).toBe(1);
+  });
+
+  it("never repeats a transaction send", async () => {
+    let n = 0;
+    const { pool } = make({ a: [ok(100)] });
+    await expect(pool.run(async () => { n++; throw new Error("request timed out"); }, false)).rejects.toBeInstanceOf(ChainUnavailable);
+    expect(n).toBe(1);
+  });
+
+  it("requireFresh refuses a stale node, so a job skips instead of acting", async () => {
+    const { pool } = make({ a: [ok(1000), ok(1000), ok(400), ok(400)] });
+    await pool.requireFresh();
+    await expect(pool.requireFresh()).rejects.toBeInstanceOf(ChainUnavailable);
+  });
+
+  it("accepts a configured list and ignores bad entries", () => {
+    expect(parseUrls("https://a.example/, ftp://x, https://b.example", "https://d")).toEqual(["https://a.example", "https://b.example"]);
+    expect(parseUrls(undefined, "https://d")).toEqual(["https://d"]);
+  });
+});

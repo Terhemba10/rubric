@@ -2,9 +2,10 @@
 // case is settled, so the leaderboard can show how often the AI matches the experts. It decides nothing and is not
 // paid. Like the judge's own votes it stores nothing between runs: the salt comes from the seed phrase and the sealed
 // vote is found again by asking the chain which reveal would succeed.
+import { isChainUnavailable } from "../chain/rpc";
 import { createHmac } from "node:crypto";
 import type { GnoWallet } from "@gnolang/gno-js-client";
-import { getCaseCount, getOpenCaseIds, getRater, getShadowJudge, getShadowOf, getTask } from "../chain/reads";
+import { getCaseCount, getOpenCaseIds, getRater, getShadowJudge, getShadowOf, getTask, requireFreshChain } from "../chain/reads";
 import { openWallet, send, simulate } from "../chain/tx";
 import type { TaskInfo } from "../chain/types";
 import { isRank } from "../rank";
@@ -43,6 +44,7 @@ async function sealed(wallet: GnoWallet, task: TaskInfo, salt: string): Promise<
 }
 
 export async function runShadow(mnemonic: string, available: Provider[], deadline: number, log: Log): Promise<void> {
+  await requireFreshChain(); // never act on a stale or unreadable chain
   const seed = mnemonic.trim();
   const wallet = await openWallet(seed);
   const me = await wallet.getAddress();
@@ -72,6 +74,7 @@ export async function runShadow(mnemonic: string, available: Provider[], deadlin
       const sent = await send(wallet, { func: "ShadowReveal", args: [String(id), String(vote), salt], maxDeposit: MAX_DEPOSIT });
       log("shadow", `case ${id}: shadow vote opened (${sent.hash})`);
     } catch (err) {
+      if (isChainUnavailable(err)) return log("shadow", `chain not readable or stale (${err.reason}); stopping`);
       log("shadow", `case ${id}: reveal: ${errorText(err)}`);
     }
   }
@@ -100,6 +103,7 @@ export async function runShadow(mnemonic: string, available: Provider[], deadlin
       // The vote stays out of the logs until it is opened.
       log("shadow", `case ${id}: shadow vote sealed (${sent.hash})`);
     } catch (err) {
+      if (isChainUnavailable(err)) return log("shadow", `chain not readable or stale (${err.reason}); stopping`);
       limited ||= err instanceof RateLimited;
       log("shadow", `case ${id}: ${errorText(err)}${err instanceof RateLimited ? "; will try again on a later run" : ""}`);
     }
