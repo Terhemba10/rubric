@@ -317,7 +317,7 @@ export function PostTask() {
         ) : (
           <>
             <Field
-              label={shape.kind === "ab" ? (shape.format === "image" ? "Caption A" : shape.format === "chat" ? "Reply A" : "Answer A") : shape.format === "image" ? "What raters score (say what to look at)" : shape.format === "chat" ? "The reply to score" : "Answer"}
+              label={shape.kind === "ab" ? (shape.format === "image" ? "Caption A" : shape.format === "chat" ? "Reply A" : "Answer A") : shape.format === "image" ? "What raters score (say what to look at)" : shape.format === "chat" ? "The reply to score" : shape.kind === "rank" ? "Answer A" : "Answer"}
               counter={<Counter value={form.answerA} max={LIMITS.answer} />}
               error={shown("answerA")}
             >
