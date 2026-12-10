@@ -136,7 +136,7 @@ Two raters signing in the real Adena extension through the live site, plus the G
 
 Question: "What is 20% of 60?" (A = 12, B = 14). Jury: the AI judge and the two test wallets. Verdict A, 3 to 0.
 Payouts: +0.333334, +0.333333 and +0.333333 GNOT (the 1 GNOT reward split three ways), no penalties.
-Times are UTC (Riyadh is UTC+3). Telegram result: the owner confirmed on a phone that the "drawn" alert arrived (about 09:40 Riyadh) and that the "settled" alert arrived after the settle transaction (10:25 Riyadh). The whole v1 flow ran without manual steps from our side: automatic draw, drawn alert, commit, reveal, AI judge, count, settle, settled alert. Afterwards the live Leaderboard showed the two test wallets at 5 cases, 40% coherent, +0.20 GNOT each (as read by the owner).
+Times are UTC (Riyadh is UTC+3). Telegram result: the owner confirmed on a phone that the "drawn" alert arrived (about 09:40 Riyadh) and that the "settled" alert arrived after the settle transaction (10:25 Riyadh). The owner posted the case manually; everything after that (draw, AI judge vote, count, settle and both Telegram alerts) ran automatically with no manual steps. Leaderboard check at 10:25 Riyadh: both test wallets 5 cases, 40% coherent, +0.20 GNOT each; Gemini judge 5 cases, 100%, +2.60 GNOT.
 
 | Step | UTC | Block | Transaction |
 |---|---|---|---|
