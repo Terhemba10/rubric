@@ -235,6 +235,25 @@ describe("alerts for a juror", () => {
     expect(w.sent).toHaveLength(0);
   });
 
+  it("sends a settled alert missed during an outage once the chain is readable, without a duplicate", async () => {
+    const store = await memory();
+    await subscribe(store);
+    const w = world();
+    // The case was drawn and settled while every read failed: it was never watched and is no longer active.
+    w.state.task = task("final", 2);
+    w.state.rounds = [round({ tallied: true, winner: 2, seats: [seat({ committed: true, revealed: true, vote: 2, result: "coherent", delta: 166667 })] })];
+    w.state.active = [];
+    const down: Chain = { ...w.chain, getHeight: async () => { throw new Error("chain unavailable"); } };
+    await runAlerts(store, w.bot, down, () => {}).catch(() => {});
+    expect(w.sent).toHaveLength(0);
+    const up: Chain = { ...w.chain, getCaseCount: async () => 10, getTask: async (id) => (id === 10 ? w.state.task : null) };
+    await runAlerts(store, w.bot, up, () => {});
+    await runAlerts(store, w.bot, up, () => {});
+    expect(w.sent).toHaveLength(1);
+    expect(w.sent[0].message.text).toContain("Verdict: B");
+    expect(await store.settledCases(ME)).toEqual(new Set([10]));
+  });
+
   it("tells a juror who missed the vote what it cost", () => {
     const missed = task("final", 2);
     const r = [round({ tallied: true, winner: 2, seats: [seat({ result: "missed", delta: -100000 })] })];

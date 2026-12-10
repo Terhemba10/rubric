@@ -14,13 +14,32 @@ export type Chain = {
   getTask(id: number): Promise<TaskInfo | null>;
   getRound(id: number, round: number): Promise<RoundInfo | null>;
   getHeight(): Promise<number>;
+  /** How many cases exist; optional so a chain without it still works. */
+  getCaseCount?(): Promise<number>;
 };
+
+/** How many of the newest cases are checked for every wallet, so a result is found even if its case was never watched. */
+export const RECENT_CASES = 10;
 
 export async function runAlerts(store: Store, bot: Pick<Telegram, "send">, chain: Chain, log: Log): Promise<void> {
   const subscribers = await store.subscribers();
   if (subscribers.length === 0) return;
   const height = await chain.getHeight();
   let count = 0;
+  // One read per case and run, shared by every subscriber.
+  const taskReads = new Map<number, Promise<TaskInfo | null>>();
+  const roundReads = new Map<string, Promise<RoundInfo | null>>();
+  const getTask = (id: number) => {
+    if (!taskReads.has(id)) taskReads.set(id, chain.getTask(id));
+    return taskReads.get(id)!;
+  };
+  const getRound = (id: number, i: number) => {
+    const key = `${id}:${i}`;
+    if (!roundReads.has(key)) roundReads.set(key, chain.getRound(id, i));
+    return roundReads.get(key)!;
+  };
+  // A failed count only skips the recent-case sweep this run; the next run catches up.
+  const total = chain.getCaseCount ? await chain.getCaseCount().catch(() => 0) : 0;
 
   const once = async (to: Subscriber, caseId: number, round: number, kind: Kind, message: () => Message) => {
     if (!(await store.claim(to.address, caseId, round, kind))) return;
@@ -34,7 +53,7 @@ export async function runAlerts(store: Store, bot: Pick<Telegram, "send">, chain
   };
 
   const check = async (to: Subscriber, id: number) => {
-    const task = await chain.getTask(id);
+    const task = await getTask(id);
     if (!task) return;
     const { phase, rounds } = task.case;
     if (phase === "cancelled") return store.unwatch(to.address, id);
@@ -42,7 +61,7 @@ export async function runAlerts(store: Store, bot: Pick<Telegram, "send">, chain
     if (phase === "final") {
       const all: RoundInfo[] = [];
       for (let i = 0; i < rounds; i++) {
-        const r = await chain.getRound(id, i);
+        const r = await getRound(id, i);
         if (r) all.push(r);
       }
       if (all.some((r) => r.seats.some((s) => s.juror === to.address))) {
@@ -50,7 +69,7 @@ export async function runAlerts(store: Store, bot: Pick<Telegram, "send">, chain
       }
       return store.unwatch(to.address, id);
     }
-    const round = await chain.getRound(id, rounds - 1);
+    const round = await getRound(id, rounds - 1);
     const seat = round?.seats.find((s) => s.juror === to.address);
     if (!round || !seat) return;
     await store.watch(to.address, id);
@@ -71,6 +90,10 @@ export async function runAlerts(store: Store, bot: Pick<Telegram, "send">, chain
     try {
       const rater = await chain.getRater(to.address);
       const cases = new Set([...(rater?.juror.activeCases ?? []), ...(await store.watching(to.address))]);
+      // Alerts follow the case state, not the moment a run happened to see it: the newest cases whose result
+      // was not sent yet are checked too, so an alert missed while the chain was unreadable goes out later.
+      const done = await store.settledCases(to.address);
+      for (let id = total; id > 0 && id > total - RECENT_CASES; id--) if (!done.has(id)) cases.add(id);
       for (const id of cases) await check(to, id);
     } catch (err) {
       // The bot was blocked or the chat is gone: stop keeping it.

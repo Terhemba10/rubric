@@ -5,7 +5,7 @@ import { timingSafeEqual } from "node:crypto";
 import { after } from "next/server";
 import { GnoWallet } from "@gnolang/gno-js-client";
 import { IS_V2 } from "@/lib/config";
-import { getBalance, getHeight, getOwner, getRater, getRound, getTask, requireFreshChain } from "@/lib/chain/reads";
+import { getBalance, getCaseCount, getHeight, getOwner, getRater, getRound, getTask, requireFreshChain } from "@/lib/chain/reads";
 import { isChainUnavailable } from "@/lib/chain/rpc";
 import { alertLowDrawer } from "@/lib/server/alerts/drawer-funds";
 import { runAlerts } from "@/lib/server/alerts/send";
@@ -50,7 +50,7 @@ async function alerts(log: Log) {
   if (!token || !store) return log("alerts", "TELEGRAM_BOT_TOKEN, TURSO_DATABASE_URL or TURSO_AUTH_TOKEN is not set");
   const bot = telegram(token);
   await bot.setWebhook().catch((e) => log("alerts", `setWebhook: ${errorText(e)}`)); // not worth skipping the alerts for
-  await runAlerts(await store, bot, { getRater, getTask, getRound, getHeight }, log);
+  await runAlerts(await store, bot, { getRater, getTask, getRound, getHeight, getCaseCount }, log);
 }
 
 /** Logs the drawer wallet's balance, and tells the realm owner on Telegram when it is low. */

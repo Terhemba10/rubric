@@ -117,6 +117,12 @@ export class Store {
     return (await this.run("INSERT OR IGNORE INTO sent VALUES (?, ?, ?, ?)", address, caseId, round, kind)).rowsAffected === 1;
   }
 
+  /** Cases whose settled alert was already sent to this wallet. */
+  async settledCases(address: string): Promise<Set<number>> {
+    const { rows } = await this.run("SELECT case_id FROM sent WHERE address = ? AND kind = 'settled'", address);
+    return new Set(rows.map((r) => Number(r.case_id)));
+  }
+
   async release(address: string, caseId: number, round: number, kind: Kind) {
     await this.run("DELETE FROM sent WHERE address = ? AND case_id = ? AND round = ? AND kind = ?", address, caseId, round, kind);
   }
