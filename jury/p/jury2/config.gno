@@ -11,7 +11,7 @@ const MaxAmount int64 = 1_000_000_000_000_000 // 1e15 = 1e9 GNOT
 // Bounds enforced by Config.Validate.
 const (
 	maxRoundsLimit  = 5
-	maxOptionsLimit = 16
+	maxOptionsLimit = 24
 	maxJurorsLimit  = 10_000
 	maxActivation   = 100_000
 	maxRoundSize    = 255
@@ -82,7 +82,7 @@ func DefaultConfig() Config {
 		LockAmount:        500_000,
 		PenaltyBps:        2_000,
 		AppealFeePerJuror: 100_000,
-		MaxOptions:        5,
+		MaxOptions:        24,
 		MaxJurors:         200,
 		ActivationBlocks:  165,
 	}

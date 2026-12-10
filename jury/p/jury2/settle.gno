@@ -49,7 +49,7 @@ func (c *Court) Advance(id uint64) (Settlement, bool, error) {
 		if !revealOver(r, now) {
 			return Settlement{}, false, ErrNothingToAdvance
 		}
-		tally(r)
+		tally(r, cs.rank)
 		if len(cs.rounds) >= c.cfg.MaxRounds {
 			return c.finalize(cs, Refund{}), true, nil
 		}
@@ -78,7 +78,11 @@ func (c *Court) Advance(id uint64) (Settlement, bool, error) {
 
 // tally counts the revealed votes of r. The winner is the option with
 // strictly the most votes; a tie or no votes gives 0.
-func tally(r *round) {
+func tally(r *round, rank int) {
+	if rank > 0 {
+		tallyRank(r, rank)
+		return
+	}
 	counts := map[int]int{}
 	for _, s := range r.seats {
 		if counted(s.vote) {
@@ -134,7 +138,7 @@ func (c *Court) finalize(cs *caseData, ref Refund) Settlement {
 				s.result = ResultCoherent
 				coherent++
 				j.stats.Coherent++
-			case cs.tolerance > 0 && absInt(s.vote-ruling) <= cs.tolerance:
+			case isNear(cs, s.vote, ruling):
 				s.result = ResultNear
 				j.stats.Near++
 			default:
@@ -209,4 +213,14 @@ func removeID(ids []uint64, id uint64) []uint64 {
 		}
 	}
 	return ids
+}
+
+// isNear reports whether a vote that is not the ruling is close enough to be
+// neither rewarded nor penalized: within tolerance on a score case, one
+// adjacent swap away on a ranking case.
+func isNear(cs *caseData, vote, ruling int) bool {
+	if cs.rank > 0 {
+		return RankDistance(cs.rank, vote, ruling) == 1
+	}
+	return cs.tolerance > 0 && absInt(vote-ruling) <= cs.tolerance
 }

@@ -265,6 +265,9 @@ func openCase(t *task, reward int64, kept ...address) uint64 {
 	if t.kind == KindScore {
 		o.Tolerance = scoreTolerance
 	}
+	if t.kind == KindRank {
+		o.Rank = t.rankCount()
+	}
 	id, err := court.NewCaseWith(o)
 	must(err)
 	var ex []address

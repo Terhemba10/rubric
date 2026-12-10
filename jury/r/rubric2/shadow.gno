@@ -117,15 +117,20 @@ func ShadowReveal(cur realm, id uint64, vote int, salt string) {
 		panic("does not match the committed vote")
 	}
 	sv.revealed, sv.vote = true, vote
-	tol := 0
-	if t.kind == KindScore {
-		tol = scoreTolerance
+	if t.kind == KindRank {
+		d := jury.RankDistance(t.rankCount(), vote, ci.Ruling)
+		sv.agreed = d >= 0 && d <= 1 // the same order, or one adjacent swap away
+	} else {
+		tol := 0
+		if t.kind == KindScore {
+			tol = scoreTolerance
+		}
+		d := vote - ci.Ruling
+		if d < 0 {
+			d = -d
+		}
+		sv.agreed = d <= tol
 	}
-	d := vote - ci.Ruling
-	if d < 0 {
-		d = -d
-	}
-	sv.agreed = d <= tol
 	st := shadowStatFor(t.category)
 	st.revealed++
 	if sv.agreed {

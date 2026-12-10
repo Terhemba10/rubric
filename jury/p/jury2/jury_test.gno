@@ -37,7 +37,7 @@ func TestConfigValidate(t *testing.T) {
 		"negative penalty":   func(c *Config) { c.PenaltyBps = -1 },
 		"negative fee":       func(c *Config) { c.AppealFeePerJuror = -1 },
 		"one option":         func(c *Config) { c.MaxOptions = 1 },
-		"17 options":         func(c *Config) { c.MaxOptions = 17 },
+		"25 options":         func(c *Config) { c.MaxOptions = 25 },
 		"pool < round":       func(c *Config) { c.MaxJurors = 2 },
 		"pool too big":       func(c *Config) { c.MaxJurors = 10_001 },
 	}

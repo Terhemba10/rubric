@@ -13,6 +13,8 @@ type TaskInfo struct {
 	Prompt   string
 	AnswerA  string
 	AnswerB  string
+	AnswerC  string // rank tasks only
+	AnswerD  string // rank tasks only; empty for a 3-answer ranking
 	Rubric   string
 	Case     jury.CaseInfo
 
@@ -84,7 +86,7 @@ func Task(id uint64) (TaskInfo, bool) {
 	c, _ := court.Case(id)
 	return TaskInfo{
 		ID: id, Kind: t.kind, Category: t.category, Question: t.question,
-		Prompt: t.prompt, AnswerA: t.answerA, AnswerB: t.answerB, Rubric: t.rubric,
+		Prompt: t.prompt, AnswerA: t.answerA, AnswerB: t.answerB, AnswerC: t.answerC, AnswerD: t.answerD, Rubric: t.rubric,
 		Case: c, Format: t.format, ImageAURL: t.imgA.url, ImageASha: t.imgA.sha,
 		ImageBURL: t.imgB.url, ImageBSha: t.imgB.sha, Requester: t.requester, Approver: t.approver,
 		Reasoning: revealedReasoning(t, c), ReasonBy: t.reasonBy,

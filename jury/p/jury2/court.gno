@@ -130,6 +130,7 @@ type caseData struct {
 	size         int       // jurors in the first round (rounds grow 2n+1)
 	tolerance    int       // votes this close to the ruling are "near": no reward, no penalty
 	restricted   bool      // jurors come only from a list the caller passes at each draw
+	rank         int       // 0, or the number of answers being ranked (3 or 4): votes are orderings
 }
 
 // NewCourt returns an empty Court with the given rules.
@@ -315,6 +316,7 @@ type CaseOpts struct {
 	Size       int  // first-round jurors: odd; 0 = Config.InitialJurors
 	Tolerance  int  // 0 = exact match only; 1 = a vote 1 away from the ruling is neither rewarded nor penalized
 	Restricted bool // jurors come only from the list given to DrawAmong / AppealAmong
+	Rank       int  // 0, or 3 or 4 answers to put in order; Options must then be Factorial(Rank), Tolerance 0
 }
 
 // NewCaseWith opens a case with its own panel size, tolerance and
@@ -334,6 +336,9 @@ func (c *Court) NewCaseWith(o CaseOpts) (uint64, error) {
 	if size < 1 || size%2 == 0 || roundSizeFrom(size, c.cfg.MaxRounds-1) > maxRoundSize || size > c.cfg.MaxJurors || o.Tolerance < 0 || o.Tolerance >= options {
 		return 0, ErrInvalidCase
 	}
+	if o.Rank != 0 && ((o.Rank != 3 && o.Rank != 4) || options != Factorial(o.Rank) || o.Tolerance != 0) {
+		return 0, ErrInvalidCase
+	}
 	now := runtime.ChainHeight()
 	c.nextID++
 	cs := &caseData{
@@ -346,6 +351,7 @@ func (c *Court) NewCaseWith(o CaseOpts) (uint64, error) {
 		size:      size,
 		tolerance: o.Tolerance,
 		restricted: o.Restricted,
+		rank:       o.Rank,
 	}
 	c.cases.Set(caseKey(cs.id), cs)
 	c.escrow += reward

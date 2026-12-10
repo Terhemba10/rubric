@@ -245,7 +245,14 @@ func renderCase(s string) string {
 	b.WriteString(nextStep(id, c) + "\n\n")
 
 	b.WriteString("### Prompt\n\n" + block(ti.Prompt) + "\n\n")
-	if ti.Kind == KindAB {
+	if ti.Kind == KindRank {
+		b.WriteString("### Answers to put in order, best first\n\n")
+		b.WriteString("**A** " + block(ti.AnswerA) + "\n\n**B** " + block(ti.AnswerB) + "\n\n**C** " + block(ti.AnswerC) + "\n\n")
+		if ti.AnswerD != "" {
+			b.WriteString("**D** " + block(ti.AnswerD) + "\n\n")
+		}
+		b.WriteString("_Vote with the number of your ordering: see jury.PermutationOf._\n\n")
+	} else if ti.Kind == KindAB {
 		b.WriteString("### Answer A (vote 1)\n\n" + block(ti.AnswerA) + "\n\n")
 		b.WriteString("### Answer B (vote 2)\n\n" + block(ti.AnswerB) + "\n\n")
 	} else {

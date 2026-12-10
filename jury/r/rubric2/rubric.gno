@@ -35,6 +35,7 @@ const denom = "ugnot"
 const (
 	KindAB    = "ab"    // which answer is better: vote 1 = A, 2 = B
 	KindScore = "score" // score one answer: vote 1..5
+	KindRank  = "rank"  // put 3 or 4 answers in order: the vote is an ordering number, see jury.PermutationOf
 )
 
 // Text limits, in bytes. Stored text costs a storage deposit (100 ugnot
@@ -85,6 +86,8 @@ type task struct {
 	prompt   string
 	answerA  string
 	answerB  string // empty for KindScore
+	answerC  string // KindRank only
+	answerD  string // KindRank only, optional (3 or 4 answers)
 	rubric   string
 	imgA     media
 	imgB     media
@@ -556,8 +559,14 @@ func (t *task) validate() int {
 	if len(t.rubric) == 0 || len(t.rubric) > maxRubric {
 		panic("rubric must be 1-" + strconv.Itoa(maxRubric) + " bytes")
 	}
-	if t.kind != KindAB && t.kind != KindScore {
-		panic("kind must be \"ab\" or \"score\"")
+	if t.kind != KindAB && t.kind != KindScore && t.kind != KindRank {
+		panic("kind must be \"ab\", \"score\" or \"rank\"")
+	}
+	if t.kind != KindRank && (t.answerC != "" || t.answerD != "") {
+		panic("only a rank task has more than two answers")
+	}
+	if t.kind == KindRank {
+		return t.validateRank()
 	}
 	if t.kind == KindScore && t.answerB != "" {
 		panic("a score task has no answerB")
@@ -781,3 +790,34 @@ func must(err error) {
 
 func itoa64(n int64) string { return strconv.FormatInt(n, 10) }
 func u64s(n uint64) string  { return strconv.FormatUint(n, 10) }
+
+// rankCount is the number of answers of a rank task: 3 or 4.
+func (t *task) rankCount() int {
+	if t.answerD != "" {
+		return 4
+	}
+	return 3
+}
+
+// validateRank checks a rank task (text only, 3 or 4 answers) and returns
+// its number of options: the number of orderings.
+func (t *task) validateRank() int {
+	if t.format != FormatText {
+		panic("a rank task is text only")
+	}
+	if t.imgA.url != "" || t.imgB.url != "" {
+		panic("a text task has no images")
+	}
+	if len(t.prompt) == 0 || len(t.prompt) > maxPrompt {
+		panic("prompt must be 1-" + strconv.Itoa(maxPrompt) + " bytes")
+	}
+	for i, a := range []string{t.answerA, t.answerB, t.answerC} {
+		if len(a) == 0 || len(a) > maxAnswer {
+			panic("answer " + string(rune('A'+i)) + " must be 1-" + strconv.Itoa(maxAnswer) + " bytes")
+		}
+	}
+	if len(t.answerD) > maxAnswer {
+		panic("answer D must be at most " + strconv.Itoa(maxAnswer) + " bytes")
+	}
+	return jury.Factorial(t.rankCount())
+}

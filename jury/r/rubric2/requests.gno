@@ -96,6 +96,34 @@ func assertStaff(a address) {
 func Post(cur realm, kind, format, category, question, prompt, answerA, answerB, rubricText, imgAURL, imgASha, imgBURL, imgBSha string, minutes int, projectID uint64) uint64 {
 	caller := cur.Previous().Address()
 	sent := receive(cur)
+	if kind == KindRank {
+		panic("use PostRank for a ranking task")
+	}
+	t := &task{
+		kind: kind, format: format, category: category, question: question, prompt: prompt,
+		answerA: answerA, answerB: answerB, rubric: rubricText,
+		imgA: media{imgAURL, imgASha}, imgB: media{imgBURL, imgBSha},
+	}
+	return submit(caller, sent, t, minutes, projectID)
+}
+
+// PostRank submits a ranking task: jurors put 3 answers (leave answerD
+// empty) or 4 answers in order, best first. Text only. See Post for the
+// money, the estimate and the project; the ruling and payouts are described
+// in the README and in the jury package (rank.gno).
+func PostRank(cur realm, category, question, prompt, answerA, answerB, answerC, answerD, rubricText string, minutes int, projectID uint64) uint64 {
+	caller := cur.Previous().Address()
+	sent := receive(cur)
+	t := &task{
+		kind: KindRank, format: FormatText, category: category, question: question, prompt: prompt,
+		answerA: answerA, answerB: answerB, answerC: answerC, answerD: answerD, rubric: rubricText,
+	}
+	return submit(caller, sent, t, minutes, projectID)
+}
+
+// submit is the shared part of Post and PostRank.
+func submit(caller address, sent int64, t *task, minutes int, projectID uint64) uint64 {
+	category := t.category
 	if !isDomain(category) {
 		panic("category must be one of the domains: " + strings.Join(Domains, ", "))
 	}
@@ -115,12 +143,7 @@ func Post(cur realm, kind, format, category, question, prompt, answerA, answerB,
 	if pendingCount >= maxPending {
 		panic("the review queue is full")
 	}
-	t := &task{
-		kind: kind, format: format, category: category, question: question, prompt: prompt,
-		answerA: answerA, answerB: answerB, rubric: rubricText,
-		imgA: media{imgAURL, imgASha}, imgB: media{imgBURL, imgBSha},
-		requester: caller, minutes: minutes, project: projectID,
-	}
+	t.requester, t.minutes, t.project = caller, minutes, projectID
 	t.validate()
 	nextRequest++
 	r := &request{id: nextRequest, t: t, reward: sent - Deposit, deposit: Deposit, status: StatusPending,
@@ -388,7 +411,7 @@ func Request(id uint64) (RequestInfo, bool) {
 func requestInfo(r *request) RequestInfo {
 	t := r.t
 	ti := TaskInfo{Kind: t.kind, Format: t.format, Category: t.category, Question: t.question, Prompt: t.prompt,
-		AnswerA: t.answerA, AnswerB: t.answerB, Rubric: t.rubric, ImageAURL: t.imgA.url, ImageASha: t.imgA.sha,
+		AnswerA: t.answerA, AnswerB: t.answerB, AnswerC: t.answerC, AnswerD: t.answerD, Rubric: t.rubric, ImageAURL: t.imgA.url, ImageASha: t.imgA.sha,
 		ImageBURL: t.imgB.url, ImageBSha: t.imgB.sha, Requester: t.requester, Approver: t.approver}
 	return RequestInfo{ID: r.id, Status: r.status, Hidden: r.hidden, Reports: len(r.reports), Reward: r.reward,
 		Deposit: r.deposit, PostedAt: r.postedAt, DecidedAt: r.decidedAt, DecidedBy: r.decidedBy, Spam: r.spam,
