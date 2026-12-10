@@ -1,5 +1,6 @@
 import { GnoJSONRPCProvider } from "@gnolang/gno-js-client";
-import { CHAIN_ID, DENOM, REALM_PATH, RPC_URL, RPC_URLS_RAW } from "../config";
+import { CHAIN_ID, DENOM, RPC_URL, RPC_URLS_RAW } from "../config";
+import { currentRealm } from "./realm";
 import { fetchStatus, parseUrls, RpcPool } from "./rpc";
 import { bool, int, list, str, type Schema } from "./decode";
 import {
@@ -78,7 +79,7 @@ export function getProvider(): Promise<GnoJSONRPCProvider> {
 /** Runs a read-only expression in the Rubric realm and returns its raw results. */
 export async function evaluate(expression: string): Promise<unknown[]> {
   const p = await getProvider();
-  const res = await p.evaluateExpressionJSON(REALM_PATH, expression);
+  const res = await p.evaluateExpressionJSON(currentRealm(), expression);
   if (res["@error"] !== undefined) throw new Error(`${expression}: ${res["@error"]}`);
   return res.results;
 }

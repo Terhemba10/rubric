@@ -3,7 +3,8 @@
 import { createHash } from "node:crypto";
 import { decodeTxMessages, fundsToCoins, GnoWallet, MsgCall } from "@gnolang/gno-js-client";
 import { TransactionEndpoint, type Tx } from "@gnolang/tm2-js-client";
-import { CHAIN_ID, DENOM, REALM_PATH } from "../config";
+import { CHAIN_ID, DENOM } from "../config";
+import { currentRealm } from "./realm";
 import { getProvider } from "./reads";
 
 export type Call = {
@@ -36,7 +37,7 @@ async function build(wallet: GnoWallet, call: Call, gas: number, fee: number): P
     caller: await wallet.getAddress(),
     send: fundsToCoins(call.send ? new Map([[DENOM, call.send]]) : undefined),
     max_deposit: fundsToCoins(new Map([[DENOM, call.maxDeposit]])),
-    pkg_path: REALM_PATH,
+    pkg_path: currentRealm(),
     func: call.func,
     args: call.args ?? [],
   };

@@ -3,7 +3,8 @@
 // The Adena browser extension signs every write. The app never sees a key.
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { pool } from "@/lib/chain/reads";
-import { CHAIN_ID, CHAIN_NAME, REALM_PATH, RPC_URL } from "@/lib/config";
+import { currentRealm } from "@/lib/chain/realm";
+import { CHAIN_ID, CHAIN_NAME, RPC_URL } from "@/lib/config";
 
 type AdenaReply = { status: "success" | "failure"; type: string; message: string; data?: Record<string, unknown> };
 type Adena = {
@@ -133,7 +134,7 @@ export function WalletProvider({ children }: { children: ReactNode }) {
       messages: [
         {
           type: "/vm.m_call",
-          value: { caller, send: sendUgnot ? `${sendUgnot}ugnot` : "", pkg_path: REALM_PATH, func, args },
+          value: { caller, send: sendUgnot ? `${sendUgnot}ugnot` : "", pkg_path: currentRealm(), func, args },
         },
       ],
       memo: "Rubric",

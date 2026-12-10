@@ -9,6 +9,7 @@
 
 - **Live site:** <https://rubric-jury.vercel.app>
 - **Realm:** [`gno.land/r/nym-rubric001/rubric/v2`](https://onyx.testnets.gno.land/r/nym-rubric001/rubric/v2) and **package:** [`gno.land/p/nym-rubric001/jury/v2`](https://onyx.testnets.gno.land/p/nym-rubric001/jury/v2), on the Onyx testnet (`onyx-1`)
+- **Testing it? Read the [Tester guide](docs/TESTER-GUIDE.md)** and send feedback with the [feedback form](https://github.com/Terhemba10/rubric/issues/new?template=tester-feedback.yml).
 - **Demo video:** coming (link added before submission)
 - **Test GNOT only. Unaudited code. No real money.** This is a hackathon entry for the Gnome Tavern.
 
@@ -392,6 +393,8 @@ Users need nothing but a browser and the Adena wallet. For contributors, tests r
 - **Web tests, lint, typecheck, build** (in `web/`, Node 24 or newer): `npm ci`, then `npm test`, `npm run lint`, `npm run typecheck`, `npm run build`.
 - **Gno tests** (Docker needed on Windows): `scripts/gno.sh test -v ./jury/p/jury2 ./jury/r/rubric2` (also `./jury/p/jury ./jury/r/rubric` for v1).
 - **Demo realm:** `scripts/make-demo-realm.sh <output-dir>` writes the shortened-timer copy of the v2 realm.
+- **Practice page (`/demo`) environment, set in Vercel (never committed):** `DEMO_REALM_PATH` and `DEMO_PACKAGE_PATH` (the practice realm and its package), `DEMO_POSTER_MNEMONIC`, `DEMO_APPROVER_MNEMONIC`, `DEMO_RATER1_MNEMONIC`, `DEMO_RATER2_MNEMONIC`, `DEMO_DRAWER_MNEMONIC` (the five bot seed phrases), and `DEMO_SIGNING_SECRET` (a random value that signs the one-time challenges; it is not the bot token). It also needs the Turso variables and `JUDGE_MNEMONIC`. Each bot refuses to run if its seed phrase does not derive its published address (`web/lib/demo.ts`). The AI judge registers itself on the practice realm the first time the job runs; the owner must then label it with `MarkAI`. The page works only on the production site, and the bots run on the same `/api/tick` as the main jobs. `node web/scripts/verify-demo-keys.mjs` checks the seed files against the addresses and prints only OK or MISMATCH.
+- **Chain RPC:** `NEXT_PUBLIC_RPC_URLS` (or `RPC_URLS` on the server) is an ordered, comma-separated list of endpoints that serve `onyx-1`; it defaults to the one public endpoint.
 
 Optional local runner on Windows: the native Windows `gno` CLI cannot resolve imports, so `scripts/gno.sh` runs the official Linux build in Docker:
 

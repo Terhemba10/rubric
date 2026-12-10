@@ -1,0 +1,52 @@
+name: Tester feedback
+description: Tell us how testing Rubric went (testnet, test GNOT only)
+title: "Tester feedback: "
+labels: ["tester-feedback"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for testing Rubric. This is a testnet with test GNOT only. Please do not paste seed phrases, private keys, salt files or anything private.
+  - type: textarea
+    id: stuck
+    attributes:
+      label: Where did you get stuck?
+      description: The page or step, and what you saw (an error message or a screenshot helps).
+    validations:
+      required: false
+  - type: textarea
+    id: confusing
+    attributes:
+      label: What was confusing?
+    validations:
+      required: false
+  - type: textarea
+    id: worked
+    attributes:
+      label: Did it work for you?
+      description: Which wallet and browser (for example Adena on desktop Chrome), and how far you got (registered, staked, drawn, sealed, revealed, paid).
+    validations:
+      required: true
+  - type: dropdown
+    id: use
+    attributes:
+      label: Would you use it?
+      options:
+        - Yes
+        - Maybe
+        - No
+    validations:
+      required: false
+  - type: textarea
+    id: other
+    attributes:
+      label: Anything else?
+    validations:
+      required: false
+  - type: input
+    id: handle
+    attributes:
+      label: GitHub handle (optional)
+      description: Only if you are happy to be contacted about your feedback.
+    validations:
+      required: false

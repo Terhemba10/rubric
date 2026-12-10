@@ -1,6 +1,7 @@
 // A sealed vote can only be opened with the same vote and salt. Both are kept
 // in this browser before the commit is signed, and can be saved to a file.
-import { REALM_PATH, VOTE_ABSTAIN } from "../config";
+import { currentRealm } from "../chain/realm";
+import { VOTE_ABSTAIN } from "../config";
 
 /**
  * status: "pending" = prepared and saved before Adena opened; "final" = the commit transaction succeeded with this
@@ -8,7 +9,7 @@ import { REALM_PATH, VOTE_ABSTAIN } from "../config";
  */
 export type SealedVote = { realm: string; caseId: number; round: number; address: string; vote: number; salt: string; status?: "pending" | "final" };
 
-const key = (caseId: number, round: number, address: string) => `rubric:vote:${REALM_PATH}:${caseId}:${round}:${address}`;
+const key = (caseId: number, round: number, address: string) => `rubric:vote:${currentRealm()}:${caseId}:${round}:${address}`;
 
 export function newSalt(): string {
   return hex(crypto.getRandomValues(new Uint8Array(32)));
@@ -74,7 +75,7 @@ export const saltFileName = (v: Pick<SealedVote, "realm" | "caseId" | "round" | 
 export function prepareSeal(caseId: number, round: number, address: string, vote: number): { entry: SealedVote; kept: boolean } {
   const existing = loadVotes(caseId, round, address);
   const salt = existing[0]?.salt ?? newSalt();
-  const entry: SealedVote = existing.find((v) => v.salt === salt && v.vote === vote) ?? { realm: REALM_PATH, caseId, round, address, vote, salt, status: "pending" };
+  const entry: SealedVote = existing.find((v) => v.salt === salt && v.vote === vote) ?? { realm: currentRealm(), caseId, round, address, vote, salt, status: "pending" };
   return { entry, kept: saveVote(entry) };
 }
 
@@ -107,7 +108,7 @@ export function downloadVote(vote: SealedVote): void {
 export function parseBackup(text: string, caseId: number, round: number, address: string): SealedVote {
   const v: unknown = JSON.parse(text);
   if (!isSealed(v)) throw new Error("That file is not a Rubric salt backup.");
-  if (v.realm !== REALM_PATH || v.caseId !== caseId || v.round !== round || v.address !== address) {
+  if (v.realm !== currentRealm() || v.caseId !== caseId || v.round !== round || v.address !== address) {
     throw new Error("That backup is for a different case, round or account.");
   }
   return v;
