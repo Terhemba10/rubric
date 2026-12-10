@@ -9,7 +9,7 @@ import { formatChat, parseChat } from "../lib/post/chat";
 import { byteLength, EMPTY_FORM, imageURLProblem, parseGnot, postArgs, totalUgnot, validatePost, type PostForm } from "../lib/post/validate";
 import { DRAW_DOMAIN, DRAW_DOMAIN_V1, DRAW_DOMAIN_V2, drawChain, nextSecret } from "../lib/server/draw-chain";
 import { GEMINI_DEFAULT_MODEL, geminiJudge } from "../lib/server/gemini";
-import { blockedHost, guarded, ImageRefused, loadImages } from "../lib/server/images";
+import { blockedHost, guarded, ImageRefused, loadImages, privateAddress } from "../lib/server/images";
 import { askParts, clampBytes, explainParts, question } from "../lib/server/verdict";
 import fixtures from "./fixtures/rubrictest.json";
 import v1 from "./fixtures/onyx.json";
@@ -49,6 +49,23 @@ describe("configuration", () => {
   it("is v1 when the flag pins it, as the test environment does", () => {
     expect(IS_V2).toBe(false);
     expect(DRAW_DOMAIN).toBe(DRAW_DOMAIN_V1);
+  });
+});
+
+describe("the image fetch and private networks", () => {
+  it("knows private, loopback and link-local addresses, IPv6 and mapped ones included", () => {
+    for (const ip of ["127.0.0.1", "10.1.2.3", "192.168.0.9", "169.254.169.254", "172.20.0.1", "::1", "fd00::1", "fe80::1", "::ffff:127.0.0.1", "::"]) expect(privateAddress(ip)).toBe(true);
+    for (const ip of ["93.184.216.34", "2606:4700::1111", "::ffff:8.8.8.8"]) expect(privateAddress(ip)).toBe(false);
+  });
+  it("refuses a name that resolves to a private address, and lets a public one through", async () => {
+    let reached = 0;
+    const request = (async () => (reached++, new Response("ok"))) as typeof fetch;
+    const nip = guarded(request, async () => ["127.0.0.1"]);
+    await expect(nip("https://127.0.0.1.nip.io/a.png")).rejects.toBeInstanceOf(ImageRefused);
+    await expect(guarded(request, async () => ["93.184.216.34", "10.0.0.5"])("https://cdn.example.com/a.png")).rejects.toBeInstanceOf(ImageRefused);
+    expect(reached).toBe(0);
+    await guarded(request, async () => ["93.184.216.34"])("https://cdn.example.com/a.png");
+    expect(reached).toBe(1);
   });
 });
 
