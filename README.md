@@ -7,30 +7,44 @@
 
 **Kleros-style juries meet Sapien-style evaluator records, as a reusable Gno package, with an AI judge that has to earn its rank like every human.**
 
-> **Status: hackathon entry for the Gnome Tavern, on the Onyx testnet (test GNOT only).**
-> v1 is live: the jury package, the Rubric realm and the web app. A cloud job draws juries, settles cases and runs the AI judge (Google Gemini) unattended; the [full test case](docs/transactions.md) ran with two Adena users.
-> **v2 is in progress and not live.** Everything marked "v2" below describes work that is being built, not what is deployed.
-> Unaudited code. No real money.
+**Vision.** Rubric is a live marketplace on Gno.land where anyone can get their AI's work checked by a staked, randomly drawn jury, and get paid in GNOT for checking it.
+
+That is the goal. What exists today is in this table; read it before the rest.
+
+> **Hackathon entry for the Gnome Tavern, on the Onyx testnet. Test GNOT only, unaudited code, no real money.**
+
+| Part | Status |
+|---|---|
+| v1 jury package, Rubric realm, web app, cloud drawer, Gemini judge, Telegram alerts | **Built and live** on Onyx. In v1 only the owner posts tasks. A [full test case](docs/transactions.md) ran with two Adena users. |
+| Domain tracks, web side (domain dropdown on `/post`, leaderboard and My-record domain tabs, notices for medical, legal and finance) | **Built** in the repository (commit `c9c08a7`). It needs the v2 realm to show real domain data. |
+| v2 realm and package: anyone posts a task, owner approves, no public draw, 3-day refund, exclusion list | **Building.** Deployed only on a throwaway Onyx copy for testing, not live. Marked "in progress" until deployed and tested. |
+| Domain tracks, realm side (per-domain settings, expert badges, experts-only cases) | **Building.** Not tested end to end yet. |
+| Expert applications (private CV form), projects, job marketplace, verified credentials, per-domain AI judges | **Roadmap.** Nothing built. |
 
 ## Contents
 
 1. [What Rubric is, and why](#what-rubric-is-and-why)
 2. [Links](#links)
 3. [How to use it](#how-to-use-it)
-4. [Architecture](#architecture)
-5. [Draw fairness](#draw-fairness-how-jurors-are-chosen-and-how-it-could-be-gamed)
-6. [Quantum readiness](#quantum-readiness)
-7. [Mainnet plan](#mainnet-plan)
-8. [Roadmap](#roadmap)
-9. [Tests](#tests)
-10. [The web app, the cloud job and alerts](#the-web-app)
-11. [Licence](#licence)
+4. [Costs](#costs)
+5. [Domain tracks](#domain-tracks)
+6. [Architecture](#architecture)
+7. [Draw fairness](#draw-fairness-how-jurors-are-chosen-and-how-it-could-be-gamed)
+8. [Quantum readiness](#quantum-readiness)
+9. [Mainnet plan](#mainnet-plan)
+10. [Roadmap](#roadmap)
+11. [Tests](#tests)
+12. [The web app, the cloud job and alerts](#the-web-app)
+13. [Review findings and fixes](#review-findings-and-fixes)
+14. [Licence](#licence)
 
 ## What Rubric is, and why
 
 People who evaluate AI (raters, annotators, AI trainers) cannot prove their quality: their track record is locked inside each platform. Rubric gives every evaluator, human or AI, a public, verifiable accuracy record, earned by agreeing with a staked jury on public calibration tasks.
 
 How it works in one paragraph: a task (for example "which of these two AI answers is better?") is posted on chain. Three raters are drawn from a pool, weighted by their stake. Each one seals a vote, then reveals it. The majority decides. Raters who agree with the majority are rewarded and their agreement score goes up; raters who disagree lose a share of their stake; a rater who never reveals loses part of the locked stake. One of the raters can be an AI judge (Gemini) that votes through the same process and is ranked on the same leaderboard. Rubric measures agreement with a staked jury, not truth.
+
+The marketplace idea has two tracks (see [Domain tracks](#domain-tracks)): **General** (images, captions, prompts, chat, instructions; anyone who stakes can judge) and **Expert** (medical, legal, finance, coding; badge holders only, bigger juries, higher rewards). Entry for every rater is a GNOT stake. Every action uses GNOT (rewards, stakes, penalties, storage, gas), so the intent is repeated demand for GNOT; that is a design goal, not something measured.
 
 ## Links
 
@@ -81,6 +95,44 @@ Test GNOT today. Storage deposits are measured on Onyx (see [docs/gas.md](docs/g
 | Spam task rejected (v2) | The requester keeps the reward and loses 0.1 GNOT of the 0.5 GNOT deposit |
 
 **Gas.** A v2 draw at 200 raters with an 8-address exclusion list costs 120.6 M gas for 3 seats, 128.7 M for 7 and 143.9 M for 15. The v1 draw measured 119.9 M, 128.6 M and 144.5 M (see [docs/gas.md](docs/gas.md)), so the exclusion list adds little.
+
+## Domain tracks
+
+Status: web side **built** (commit `c9c08a7`); realm side **building**, not tested end to end, and not live. Everything here about badges and per-domain rules describes the v2 realm in progress.
+
+**Domains:** medical, legal, finance, coding, education, customer-support, general.
+
+The owner sets, per domain: the first panel size (3, 5 or 7 jurors; an appeal follows 2n+1), the minimum reward, and whether the domain is experts only. Defaults:
+
+| Domains | First panel | Minimum reward | Who can judge |
+|---|---|---|---|
+| medical, legal, finance | 5 jurors | 2 GNOT | Badge holders only |
+| coding, education, customer-support, general | 3 jurors | 1 GNOT | Open to anyone with stake |
+
+The owner can switch a domain such as coding to experts only. A coding example task: "Which code answer is correct and safe?"
+
+**Expert badges.**
+
+- **Earned:** at least 5 counted votes in that domain with at least 80% agreement. The realm computes this from settled cases; a vote within the score tolerance counts as agreeing.
+- **Granted:** by the owner or a moderator. Only the owner can revoke. Moderators cannot touch funds or settings.
+- A badge stores only the address, the domain and how it was earned. CVs never go on chain.
+- **Cold start, honestly:** nobody has an earned badge yet, so the owner grants badges for testing.
+
+**Experts-only cases** seat only badge holders (the requester and approver are still excluded). If there are not enough experts the case waits; there is no fallback to non-experts. The 3-day reclaim still applies, and the case page says "Waiting for N medical experts".
+
+**Web (built):** domain dropdown on `/post`; domain tabs on the leaderboard and on My record, with per-domain accuracy that includes the AI judge; notices on medical, legal and finance tasks: use made-up or textbook examples only, this is an evaluation exercise and not medical, legal or financial advice.
+
+### Score-task rule change (building, v2)
+
+On 1 to 5 score tasks, a vote exactly one point from the ruling is neither rewarded nor penalized ("near"). A vote two or more points off still loses stake. A/B tasks are unchanged. Reason: on the throwaway test copy, case 6 penalised a vote of 4 when the ruling was 5. v1 on Onyx keeps its old rule and cannot change.
+
+### Expert applications and privacy (roadmap, "Stage B2", only if time allows)
+
+Not built. The plan: a wallet-signed private application form, stored off chain in Turso, visible only to the owner and moderators; approval grants the badge on chain.
+
+Draft privacy notice for that form (applies only once the form exists):
+
+> **What we store:** the answers you type in the form (for example your field, experience and CV text) and your wallet address. **Who sees it:** only the Rubric owner and moderators. It is never put on chain and never shown publicly. **When it is deleted:** the application and any CV text are deleted once a decision is made. We keep only the result (approved or rejected) and its date. Granting a badge puts only your address, the domain and how it was earned on chain. Do not send documents you are not willing to share with the owner.
 
 ## Architecture
 
@@ -169,7 +221,7 @@ Test GNOT only. Unaudited code; a full security review is planned before 16 Dece
 
 ## Mainnet plan
 
-This is a plan, not a promise. Today Rubric runs on the Onyx testnet with test GNOT only. After the hackathon we would consider deploying to `gnoland-1` (mainnet) in this order:
+This section is a description only: it explains the same flow with real GNOT. Nothing here is done, and everything stays on the Onyx testnet with test GNOT until the owner decides otherwise. After the hackathon we would consider deploying to `gnoland-1` (mainnet) in this order:
 
 1. **Audit first.** An independent security review of the package and realm, and fixes, before any real value is held.
 2. **Real-money rules.** Settlement, penalties, treasury and refund rules reviewed for real stakes, including what happens when a drawer is missing.
@@ -181,14 +233,24 @@ This is a plan, not a promise. Today Rubric runs on the Onyx testnet with test G
 
 Ideas, in no particular order. None of it is built unless it says so above.
 
-- Moderators
+- Expert applications (private form, off chain; see Domain tracks)
+- Projects (group several tasks under a project name)
+- A full job marketplace (briefs, budgets)
+- Verified credentials from trusted issuers (attestation-style)
+- Per-domain AI judges
+- Moderators beyond the owner-named role in the v2 design
 - Practice mode (calibration without stake)
-- Code tasks
 - A Claude judge, and an AI judge arena where models are ranked against each other
 - Order-swapped judging (ask the model in both orders; today it is asked once)
 - Cohen's kappa as an agreement measure
 - A shareable evaluator card (the realm already has a `card.gno`; sharing is not done)
 - Email alerts (Telegram alerts exist today)
+
+### How Rubric differs
+
+- **Kleros** has self-selected courts: jurors pick which courts to join. Rubric draws jurors at random by stake and, in expert domains, only from badge holders.
+- **Sapien** builds earned reputation inside its own platform. Rubric's record is public on chain and readable by anyone, and an AI judge sits on the same board.
+- **EAS** (Ethereum Attestation Service) is about attestations someone signs about someone. Rubric's badges are computed from settled cases, or granted by the owner; verified credentials from trusted issuers, attestation-style, are roadmap only.
 
 ## Tests
 
