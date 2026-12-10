@@ -569,7 +569,9 @@ function Jury({ data }: { data: Data }) {
       </div>
       <span className="small muted">
         {ai
-          ? "The AI judge sits on this jury like any other juror, and its vote stays sealed until it reveals, like everyone else's."
+          ? task.case.phase === "commit"
+            ? "The AI judge sits on this jury like any other juror, and its vote stays sealed until it reveals, like everyone else's."
+            : "The AI judge sat on this jury like any other juror and revealed its vote like everyone else."
           : "Jurors are drawn at random from staked raters."}
       </span>
     </section>
