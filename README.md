@@ -9,7 +9,7 @@
 
 - **Live site:** <https://rubric-jury.vercel.app>
 - **Realm:** [`gno.land/r/nym-rubric001/rubric/v2`](https://onyx.testnets.gno.land/r/nym-rubric001/rubric/v2) and **package:** [`gno.land/p/nym-rubric001/jury/v2`](https://onyx.testnets.gno.land/p/nym-rubric001/jury/v2), on the Onyx testnet (`onyx-1`)
-- **Testing it? Read the [Tester guide](docs/TESTER-GUIDE.md)** and send feedback with the [feedback form](https://github.com/Terhemba10/rubric/issues/new?template=tester-feedback.yml).
+- **Testing it? Read the [Testers page](docs/TESTERS.md)** and send feedback with the [feedback form](https://github.com/Terhemba10/rubric/issues/new?template=tester-feedback.yml).
 - **Demo video:** coming (link added before submission)
 - **Test GNOT only. Unaudited code. No real money.** This is a hackathon entry for the Gnome Tavern.
 
@@ -122,6 +122,7 @@ Dates are from the commit log (the builder's local time, UTC+3; times in other p
 | **In progress** | `/demo` practice mode on the demo realm `rubricdemo/v1` (shortened timers: commit about 8 minutes, reveal about 6, appeal about 1, draw about 8, stake activation about 1 minute) |
 | **Roadmap, nothing built** | hidden gold questions, an AI interview, verified credentials, per-domain AI judges |
 
+- **Testers (as of 2026-12-11):** 0 real testers so far. This counts wallets that registered on `rubric/v2`, excluding the two Terhemba wallets, the "Test rater N" wallets, the Gemini judge, the owner and the drawers. It will be quoted from the site's stats once that endpoint exists. Log: [docs/testers-log.md](docs/testers-log.md).
 - **Scripted test raters.** Some test jurors ("Test rater N") are wallets run by the builder, voting from scripts to fill juries. Leaderboard numbers on test realms show the mechanism working, not independent human judgement or how accurate real raters are.
 - **The AI judge abstains on ranking tasks** (no reward, no penalty), and its shadow vote skips them.
 - **Rubric does not detect AI use.** It cannot tell whether a juror used an AI to vote.
