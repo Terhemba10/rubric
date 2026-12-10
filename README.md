@@ -19,7 +19,10 @@ That is the goal. What exists today is in this table; read it before the rest.
 | Domain tracks, web side (domain dropdown on `/post`, leaderboard and My-record domain tabs, notices for medical, legal and finance) | **Built** in the repository (commit `c9c08a7`). It needs the v2 realm to show real domain data. |
 | v2 realm and package: anyone posts a task, owner approves, no public draw, 3-day refund, exclusion list | **Building.** Deployed only on a throwaway Onyx copy for testing, not live. Marked "in progress" until deployed and tested. |
 | Domain tracks, realm side (per-domain settings, expert badges, experts-only cases) | **Building.** Not tested end to end yet. |
-| Expert applications (private CV form), projects, job marketplace, verified credentials, per-domain AI judges | **Roadmap.** Nothing built. |
+| Hourly pay estimate, jobs board, front door, projects, ranking tasks, expert quiz, provisional badges, rater levels, removal rule, AI shadow vote (realm and web) | **Built in the repository, unit-tested only.** None of it has an on-chain run yet. The website hides a feature the connected realm does not have. |
+| Expert applications (private CV form) | **Wave 4, after launch.** The areas picker says "applications open soon". Experts can earn a badge through the quiz or by record in the meantime. |
+| Verified credentials, per-domain AI judges | **Roadmap.** Nothing built. |
+| AI judge on ranking tasks | **Not built.** The AI judge abstains on ranking tasks (no reward, no penalty), and its shadow vote skips them. |
 
 ## Contents
 

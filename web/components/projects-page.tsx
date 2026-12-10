@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { getProjectsOf } from "@/lib/chain/reads";
+import { useRealmFeatures } from "@/lib/client/features";
 import { useQuery } from "@/lib/client/useQuery";
 import { PROJECT_LIMITS, validateProject } from "@/lib/front-door";
 import { Footer, Loadable, PageHeader, WalletButton } from "./ui";
@@ -11,6 +12,7 @@ import { useWallet } from "./wallet";
 
 /** Projects group a requester's tasks under a title and guidelines that raters see above every rubric. */
 export function ProjectsPage() {
+  const { domainTracks } = useRealmFeatures();
   const { address, version, call } = useWallet();
   const [title, setTitle] = useState("");
   const [guidelines, setGuidelines] = useState("");
@@ -23,7 +25,9 @@ export function ProjectsPage() {
   return (
     <>
       <PageHeader title="Projects" intro="A project gives your tasks shared guidelines. Raters see them above the rubric on every case in it." />
-      {!address ? (
+      {domainTracks === false ? (
+        <div className="card blank muted">Projects are not available on this realm yet.</div>
+      ) : !address ? (
         <div className="card blank">
           <span className="muted">Connect Adena to see or create your projects.</span>
           <WalletButton />

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRealmFeatures } from "@/lib/client/features";
 import { usePathname } from "next/navigation";
 import { CHAIN_NAME, IS_V2, REALM_URL } from "@/lib/config";
 import { Logo } from "./logo";
@@ -31,6 +32,8 @@ const LEARN: Item[] = [
 
 export function Sidebar() {
   const path = usePathname();
+  const { domainTracks } = useRealmFeatures();
+  const NEWER = ["/projects", "/quiz"];
   const item = (i: Item) => {
     const on = i.match(path);
     return (
@@ -49,7 +52,7 @@ export function Sidebar() {
       <nav aria-label="Main">
         <span className="label nav-label">Workspace</span>
         {WORKSPACE.map(item)}
-        {IS_V2 && POSTING.map(item)}
+        {IS_V2 && POSTING.filter((i) => domainTracks !== false || !NEWER.includes(i.href)).map(item)}
         <span className="label nav-label spaced">Learn</span>
         {LEARN.map(item)}
         <a href={REALM_URL} className="nav-item" target="_blank" rel="noreferrer">

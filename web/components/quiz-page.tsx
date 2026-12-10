@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { getDomainSettings, getHeight, getQuizFor, getQuizStatus, getRater } from "@/lib/chain/reads";
 import type { QuizQuestion } from "@/lib/chain/types";
+import { useRealmFeatures } from "@/lib/client/features";
 import { useQuery } from "@/lib/client/useQuery";
 import { DOMAINS, domainLabel, type DomainId } from "@/lib/domains";
 import { QUIZ_PASS, QUIZ_SIZE, quizAnswersArg, quizOptions, quizWait } from "@/lib/front-door";
@@ -14,6 +15,7 @@ import { useWallet } from "./wallet";
 
 /** The expert quiz: ten questions, eight right earns a provisional badge. The number right is never shown. */
 export function QuizPage() {
+  const { domainTracks } = useRealmFeatures();
   const { address, version, call } = useWallet();
   const [domain, setDomain] = useState<DomainId>("medical");
   const [picked, setPicked] = useState<(number | null)[]>(Array(QUIZ_SIZE).fill(null));
@@ -43,7 +45,9 @@ export function QuizPage() {
         The number you got right is never shown. A badge from the quiz is provisional until you have 5 counted votes at 80% agreement, and any badge is withdrawn
         if your last 10 counted votes fall below 60% agreement. After 3 failed attempts the domain is locked for about 7 days, with 1500 blocks between attempts.
       </p>
-      {!address ? (
+      {domainTracks === false ? (
+        <div className="card blank muted">The quiz is not available on this realm yet.</div>
+      ) : !address ? (
         <div className="card blank">
           <span className="muted">Connect Adena to take the quiz.</span>
           <WalletButton />
