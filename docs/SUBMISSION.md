@@ -1,6 +1,6 @@
 # Rubric: submission pack (draft for DoraHacks)
 
-Draft. Fill `[VIDEO URL]` and re-check every claim against the live site before submitting on 17 Dec 2026 (deadline 18 Dec 2026, 01:00 UTC).
+Draft. Fill `coming (link added before submission)` and re-check every claim against the live site before submitting on 17 Dec 2026 (deadline 18 Dec 2026, 01:00 UTC).
 
 ## One-line pitch
 
@@ -44,7 +44,7 @@ Status, honestly. Live (Onyx testnet, test GNOT): v2 package and realm launched 
 - No post-quantum signatures, and no claim to be post-quantum.
 - No decentralized drawer: the owner and drawer are trusted for draw fairness.
 - Roadmap only, nothing built: expert applications (private CV form, off chain), projects, a full job marketplace, verified credentials from trusted issuers, per-domain AI judges.
-- No practice mode,  Claude judge arena, order-swapped judging, Cohen's kappa, shareable card or email alerts (roadmap).
+- No second AI judge or judge arena, order-swapped judging, Cohen's kappa, shareable card or email alerts (roadmap).
 - No mobile voting: phones can view but not vote.
 
 ## Try it in 5 minutes
@@ -67,7 +67,7 @@ Status, honestly. Live (Onyx testnet, test GNOT): v2 package and realm launched 
 | Package (v1, history) | <https://onyx.testnets.gno.land/p/nym-rubric001/jury/v1> |
 | Test-case transactions | [docs/transactions.md](transactions.md) (repo: <https://github.com/Terhemba10/rubric/blob/main/docs/transactions.md>) |
 | Gas and storage | [docs/gas.md](gas.md) |
-| Demo video | [VIDEO URL] |
+| Demo video | coming (link added before submission) |
 
 ## Team
 
@@ -77,7 +77,7 @@ Solo builder: Terhemba10 (GitHub). Add the name, handle and contact you want sho
 
 - **Gno.land** (Onyx testnet, gno v1.8.1): package and realm, with tests in CI.
 - **Next.js and React**, TypeScript, signing through the **Adena** wallet; `@gnolang/gno-js-client` for chain reads.
-- **Google Gemini** for the AI judge (optional Anthropic Claude judge supported in code).
+- **Google Gemini** for the AI judge (Gemini only; no Claude judge is used).
 - **Vercel** for hosting, **cron-job.org** as the clock for the cloud job, **Turso** for private alert data, a **Telegram** bot for alerts.
 - **GitHub Actions** for `gno test`, `gno lint`, typecheck, lint, web tests and build.
 
@@ -102,7 +102,7 @@ Fits the Gnome Tavern hackathon as a Gno-native app plus a reusable library: a j
 - [ ] At least one recent case has been drawn, voted and settled, so the leaderboard is not empty.
 - [ ] Re-check the README status table against what is live (the v2 realm launched 10 Dec; `/demo` was still in progress when this was written).
 - [ ] README and this pack match what is live; unit-tested-only items are still labelled as such.
-- [ ] `[VIDEO URL]` replaced with a public link that plays without login; video length within the hackathon limit.
+- [ ] The demo video line ("coming") replaced with a public link that plays without login; video length within the hackathon limit.
 - [ ] Repository public; latest commit pushed; GitHub Actions badges green; no secrets in the repo or history.
 - [ ] Links all open: site, repo, realm, package, transactions.
 - [ ] Security review done or the "unaudited" wording kept.
