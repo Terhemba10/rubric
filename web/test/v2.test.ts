@@ -94,6 +94,15 @@ describe("which cases a shadow reveal pass looks at", () => {
   });
 });
 
+describe("sharing the tick's time", () => {
+  it("gives the drawer a part of what is left, never more, never before now", async () => {
+    const { share } = await import("../lib/server/job");
+    expect(share(25_000, 0.4, 0)).toBe(10_000);
+    expect(share(25_000, 0.4, 5_000)).toBe(13_000);
+    expect(share(1_000, 0.4, 5_000)).toBe(5_000);
+  });
+});
+
 describe("decoding v2 answers", () => {
   const request = (key: string) => requestInfo((fixtures as Record<string, unknown[]>)[key][0]);
 

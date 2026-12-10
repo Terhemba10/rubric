@@ -12,7 +12,7 @@ import { runAlerts } from "@/lib/server/alerts/send";
 import { openStore } from "@/lib/server/alerts/store";
 import { telegram } from "@/lib/server/alerts/telegram";
 import { runDrawer } from "@/lib/server/drawer";
-import { errorText, type Log, seedShapeProblem } from "@/lib/server/job";
+import { errorText, type Log, seedShapeProblem, share } from "@/lib/server/job";
 import { ImageRefused, loadImages } from "@/lib/server/images";
 import { runJudge } from "@/lib/server/judge";
 import { runDemo } from "@/lib/server/demo/bots";
@@ -110,7 +110,7 @@ async function pass(request: Request): Promise<Response> {
     if (problem) return log(job, `${name} ${problem}`);
     await run(seed).catch((e) => log(job, errorText(e)));
   };
-  await seeded("drawer", "DRAWER_MNEMONIC", DRAWER_MNEMONIC, (seed) => runDrawer(seed, deadline, log));
+  await seeded("drawer", "DRAWER_MNEMONIC", DRAWER_MNEMONIC, (seed) => runDrawer(seed, share(deadline, 0.4), log));
   if (DRAWER_MNEMONIC && !seedShapeProblem(DRAWER_MNEMONIC)) await drawerFunds(DRAWER_MNEMONIC, log).catch((e) => log("drawer", `balance check: ${errorText(e)}`));
   await seeded("judge", "JUDGE_MNEMONIC", JUDGE_MNEMONIC, (seed) => runJudge(seed, models, deadline, log));
   if (JUDGE_MNEMONIC && !seedShapeProblem(JUDGE_MNEMONIC)) await drawerFunds(JUDGE_MNEMONIC, log, "judge").catch((e) => log("judge", `balance check: ${errorText(e)}`));

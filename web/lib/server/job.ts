@@ -4,6 +4,12 @@ export type Log = (job: string, message: string) => void;
 export const outOfTime = (deadline: number) => Date.now() > deadline;
 
 /**
+ * A share of the time left before `deadline`, for a job that must not use it all: the drawer takes a share so a run of
+ * settlements cannot leave the judge, which has to reveal in time, with none.
+ */
+export const share = (deadline: number, fraction: number, now = Date.now()) => now + Math.max(0, deadline - now) * fraction;
+
+/**
  * Why a value cannot be a seed phrase, or null if it has the right shape. Says
  * only how many words there are, never any of them.
  */
