@@ -1,6 +1,7 @@
 // The checks of validate() in jury/r/rubric2/requests.gno and rubric.gno, run in the
 // browser first so a mistake costs nothing. Every limit counts BYTES, as the realm does.
 import { DEPOSIT_UGNOT, MIN_REWARD_UGNOT, UGNOT_PER_GNOT } from "../config";
+import { isDomain } from "../domains";
 
 export const LIMITS = {
   category: 24,
@@ -87,7 +88,6 @@ export const EMPTY_FORM: PostForm = {
 const encoder = new TextEncoder();
 export const byteLength = (s: string) => encoder.encode(s).length;
 
-const CATEGORY = /^[a-z0-9-]{1,24}$/;
 const SHA = /^[0-9a-f]{64}$/;
 
 /** The realm's media.check for a URL: https, 12 to 200 bytes, no space, quote, bracket, backslash or non-ASCII. */
@@ -117,11 +117,12 @@ export function parseGnot(text: string): number | null {
 export const totalUgnot = (rewardUgnot: number) => rewardUgnot + DEPOSIT_UGNOT;
 
 /** Problems keyed by field; an empty object means the realm should accept it. */
-export function validatePost(form: PostForm): Partial<Record<keyof PostForm, string>> {
+export function validatePost(form: PostForm, minReward: number = MIN_REWARD_UGNOT): Partial<Record<keyof PostForm, string>> {
   const errors: Partial<Record<keyof PostForm, string>> = {};
   const { kind, format, images } = shapeOf(form.type);
 
-  if (!CATEGORY.test(form.category)) errors.category = "Use 1–24 characters: a–z, 0–9 and '-'.";
+  // The realm accepts only the fixed domains as a category.
+  if (!isDomain(form.category)) errors.category = "Choose one of the domains.";
   const q = byteLength(form.question);
   if (q === 0 || q > LIMITS.question) errors.question = `The question must be 1–${LIMITS.question} bytes (now ${q}).`;
   const r = byteLength(form.rubric);
@@ -164,7 +165,7 @@ export function validatePost(form: PostForm): Partial<Record<keyof PostForm, str
 
   const reward = parseGnot(form.reward);
   if (reward === null) errors.reward = "Enter the reward in GNOT, for example 1 or 2.5.";
-  else if (reward < MIN_REWARD_UGNOT) errors.reward = "The reward is at least 1 GNOT.";
+  else if (reward < minReward) errors.reward = `The reward for this domain is at least ${minReward / UGNOT_PER_GNOT} GNOT.`;
   return errors;
 }
 

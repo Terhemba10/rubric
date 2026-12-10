@@ -1,6 +1,6 @@
 "use client";
 
-import { isSensitive, SENSITIVE_BANNER } from "@/lib/domains";
+import { domainLabel, domainOf, isSensitive, resultLabel, SENSITIVE_BANNER, waitingForExperts } from "@/lib/domains";
 import Link from "next/link";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { loadCase, type CaseView } from "@/lib/cases";
@@ -123,6 +123,12 @@ function Case({ data }: { data: Data }) {
           <Fact label="Phase">
             <span className="strong accent-text">{phase === "open" && task.case.rounds === 0 ? "Upcoming" : PHASE_LABEL[phase]}</span>
           </Fact>
+          {IS_V2 && task.panel > 0 && (
+            <Fact label="Panel">
+              <span className="mono">{task.panel} jurors</span>
+              {task.expertsOnly && <span className="small accent-text strong">Experts only</span>}
+            </Fact>
+          )}
           <Fact label="Time left">
             <span className="mono">{timeLeft(view, height)}</span>
           </Fact>
@@ -209,7 +215,7 @@ function Action({
       <Box
         tone="done"
         title={`Settled: ${task.case.ruling ? voteLabel(task.kind, task.case.ruling) : "no majority"}`}
-        text={seat ? `Your seat: ${seat.result}, ${signedGnot(seat.delta)}.` : "The ruling and every vote are public."}
+        text={seat ? `Your seat: ${resultLabel(seat.result)}${seat.result === "near" ? "." : `, ${signedGnot(seat.delta)}.`}` : "The ruling and every vote are public."}
       />
     );
   }
@@ -351,10 +357,11 @@ function WaitingBox({
     const reclaimAt = request && request.status === "approved" ? request.decidedAt + RECLAIM_BLOCKS : 0;
     const mine = !!address && address === task.requester;
     const ready = reclaimAt > 0 && height >= reclaimAt;
+    const needExperts = waitingForExperts(task, task.case.phase);
     return (
       <Box
-        title="Waiting for the drawer"
-        text={
+        title={needExperts ?? "Waiting for the drawer"}
+        text={needExperts ? `Only raters with the ${domainLabel(domainOf(task.category))} expert badge can judge this task. The drawer draws the jury once enough of them have joined. ` + (task.requester ? "If no jury is drawn within 3 days of approval, the requester can take back the reward and the deposit." : "") : 
           task.requester
             ? `The drawer draws the jury, then the requester's deposit is returned. If no jury is drawn within 3 days of approval (${
                 ready ? "that time has passed" : reclaimAt ? `about ${roughly(reclaimAt - height)} left` : "from the approval block"

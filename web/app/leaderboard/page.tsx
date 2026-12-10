@@ -4,7 +4,7 @@ import { useState } from "react";
 import { LeaderboardTable } from "@/components/leaderboard";
 import { Footer, Loadable, PageHeader } from "@/components/ui";
 import { useWallet } from "@/components/wallet";
-import { getAllRaters } from "@/lib/chain/reads";
+import { getAllRaters, getBadgesFor } from "@/lib/chain/reads";
 import { useQuery } from "@/lib/client/useQuery";
 import { splitTestAccounts } from "@/lib/test-accounts";
 import { DomainTabs } from "@/components/domain-tabs";
@@ -16,7 +16,10 @@ export default function Leaderboard() {
   const { version } = useWallet();
   const [page, setPage] = useState(0);
   const [domain, setDomain] = useState<DomainFilter>("all");
-  const board = useQuery(`board:all:${version}`, async () => splitTestAccounts(await getAllRaters()));
+  const board = useQuery(`board:all:${version}`, async () => {
+    const split = splitTestAccounts(await getAllRaters());
+    return { ...split, badges: await getBadgesFor([...split.ranked, ...split.test].map((r) => r.address)) };
+  });
   return (
     <>
       <PageHeader
@@ -25,7 +28,7 @@ export default function Leaderboard() {
       />
       <section aria-label="Full ranking" className="section">
         <Loadable query={board}>
-          {({ ranked: all, test }) => {
+          {({ ranked: all, test, badges }) => {
             const ranked = rankInDomain(all, domain);
             return (
             <>
@@ -33,7 +36,7 @@ export default function Leaderboard() {
               {ranked.length === 0 ? (
                 <div className="card blank muted">{domain === "all" ? "No raters yet." : `No settled ${domainLabel(domain)} cases yet.`}</div>
               ) : (
-                <LeaderboardTable raters={ranked.slice(page * PAGE, (page + 1) * PAGE)} offset={page * PAGE} domain={domain} />
+                <LeaderboardTable raters={ranked.slice(page * PAGE, (page + 1) * PAGE)} offset={page * PAGE} domain={domain} badges={badges} />
               )}
               {ranked.length > PAGE && (
                 <div className="pager">
@@ -53,7 +56,7 @@ export default function Leaderboard() {
                   <summary className="small muted">
                     {test.length} test accounts from the end-to-end tests, with no stake, are not ranked here
                   </summary>
-                  <LeaderboardTable raters={test} domain={domain} />
+                  <LeaderboardTable raters={test} domain={domain} badges={badges} />
                 </details>
               )}
             </>

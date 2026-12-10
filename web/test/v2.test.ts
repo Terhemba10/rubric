@@ -85,7 +85,7 @@ describe("decoding v2 answers", () => {
 describe("the post form", () => {
   const valid: PostForm = {
     ...EMPTY_FORM,
-    category: "summaries",
+    category: "general",
     question: "Which summary is better?",
     prompt: "Summarise the text.",
     answerA: "A short one.",
@@ -97,7 +97,7 @@ describe("the post form", () => {
 
   it("accepts a good task and sends the arguments in the realm's order", () => {
     expect(validatePost(valid)).toEqual({});
-    expect(postArgs(valid)).toEqual(["ab", "text", "summaries", "Which summary is better?", "Summarise the text.", "A short one.", "A longer one.", "Accuracy first.", "", "", "", ""]);
+    expect(postArgs(valid)).toEqual(["ab", "text", "general", "Which summary is better?", "Summarise the text.", "A short one.", "A longer one.", "Accuracy first.", "", "", "", ""]);
     expect(postArgs({ ...valid, type: "text-score", answerB: "ignored" })[6]).toBe("");
   });
 
@@ -116,7 +116,7 @@ describe("the post form", () => {
 
   it("checks the category, the empty fields and the reward", () => {
     expect(validatePost({ ...valid, category: "Bad Category" }).category).toBeDefined();
-    expect(validatePost({ ...valid, category: "a".repeat(25) }).category).toBeDefined();
+    expect(validatePost({ ...valid, category: "summaries" }).category).toBeDefined(); // only the seven domains
     expect(validatePost({ ...valid, question: "" }).question).toBeDefined();
     expect(validatePost({ ...valid, reward: "0.99" }).reward).toBeDefined();
     expect(validatePost({ ...valid, reward: "abc" }).reward).toBeDefined();
@@ -308,5 +308,14 @@ describe("what the judge is given", () => {
     const long = clampBytes("é".repeat(300));
     expect(Buffer.byteLength(long)).toBeLessThanOrEqual(400);
     expect(long.endsWith("...")).toBe(true);
+  });
+});
+
+describe("the reward minimum per domain", () => {
+  const valid: PostForm = { ...EMPTY_FORM, category: "medical", question: "q", prompt: "p", answerA: "a", answerB: "b", rubric: "r", reward: "1" };
+  it("uses the domain's minimum", () => {
+    expect(validatePost(valid, 2_000_000).reward).toMatch(/at least 2 GNOT/);
+    expect(validatePost({ ...valid, reward: "2" }, 2_000_000).reward).toBeUndefined();
+    expect(validatePost(valid).reward).toBeUndefined();
   });
 });

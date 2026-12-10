@@ -4,7 +4,7 @@ import { accuracy, domainCounts, domainOf, domainStats, DOMAINS, isDomain, isSen
 import { EMPTY_FORM, validatePost } from "@/lib/post/validate";
 
 const cat = (category: string, coherent: number, incoherent: number, missed = 0) => ({
-  category, seats: coherent + incoherent + missed, coherent, incoherent, missed, neutral: 0, abstained: 0, won: coherent, lost: incoherent,
+  category, seats: coherent + incoherent + missed, coherent, incoherent, missed, neutral: 0, abstained: 0, near: 0, won: coherent, lost: incoherent,
 });
 
 function rater(address: string, categories: ReturnType<typeof cat>[], ai = false): RaterInfo {
@@ -15,7 +15,7 @@ function rater(address: string, categories: ReturnType<typeof cat>[], ai = false
     categories,
     juror: {
       address, stake: 0, locked: 0, free: 0, drawWeight: 0, pending: 0, pendingAt: 0, withdrawing: 0, withdrawAt: 0, activeCases: [],
-      stats: { seats: sum("seats"), coherent: sum("coherent"), incoherent: sum("incoherent"), missed: sum("missed"), neutral: 0, abstained: 0, won: sum("won"), lost: sum("lost") },
+      stats: { seats: sum("seats"), coherent: sum("coherent"), incoherent: sum("incoherent"), missed: sum("missed"), neutral: 0, abstained: 0, near: 0, won: sum("won"), lost: sum("lost") },
     },
   } as RaterInfo;
 }

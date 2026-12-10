@@ -30,7 +30,7 @@ export function roughly(blocks: number): string {
   return [part(Math.floor(minutes / 60), "hour"), part(minutes % 60, "minute")].filter(Boolean).join(" ");
 }
 
-export const settledSeats = (s: Stats) => s.coherent + s.incoherent + s.missed + s.neutral + s.abstained;
+export const settledSeats = (s: Stats) => s.coherent + s.incoherent + s.missed + s.neutral + s.abstained + s.near;
 
 export const kindLabel = (kind: string) => (kind === "ab" ? "A/B comparison" : "Score 1–5");
 

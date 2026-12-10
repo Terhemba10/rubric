@@ -72,3 +72,22 @@ export function struct<F extends Record<string, Schema<unknown>>>(
     };
   };
 }
+
+/**
+ * Tries the newest shape first and falls back to older ones (a struct with fewer fields),
+ * so one build reads both the current realm and an older copy.
+ */
+export function either<T>(...schemas: Schema<T>[]): Schema<T> {
+  return (v) => {
+    let last: unknown;
+    for (const schema of schemas) {
+      try {
+        return schema(v);
+      } catch (err) {
+        if (!(err instanceof DecodeError)) throw err;
+        last = err;
+      }
+    }
+    throw last;
+  };
+}

@@ -2,12 +2,16 @@ import { GnoJSONRPCProvider } from "@gnolang/gno-js-client";
 import { DENOM, REALM_PATH, RPC_URL } from "../config";
 import { bool, int, list, str, type Schema } from "./decode";
 import {
+  badgeInfo,
+  domainInfo,
   drawerInfo,
   juryConfig,
   raterInfo,
   requestInfo,
   roundInfo,
   taskInfo,
+  type BadgeInfo,
+  type DomainInfo,
   type DrawerInfo,
   type RaterInfo,
   type RequestInfo,
@@ -116,4 +120,35 @@ export async function getAllRequests(status: RequestStatus | "" = ""): Promise<R
   }
 }
 
-export type { DrawerInfo };
+// ---- domain tracks (the realm from commit 55629c9 on) ----
+
+export const getDomainSettings = () => one("DomainSettings()", list(domainInfo));
+export const getBadgesOf = (a: string) => one(`BadgesOf(${addr(a)})`, list(badgeInfo));
+
+/** One rater's badges, and whether the realm has domain tracks at all (an older copy has none). */
+export async function getBadgeView(a: string): Promise<{ supported: boolean; badges: BadgeInfo[] }> {
+  try {
+    await getDomainSettings();
+  } catch {
+    return { supported: false, badges: [] };
+  }
+  return { supported: true, badges: await getBadgesOf(a) };
+}
+
+/** Badges of many raters at once. A realm without domain tracks has none, so a failed read means no badges. */
+export async function getBadgesFor(addresses: string[]): Promise<Record<string, BadgeInfo[]>> {
+  const out: Record<string, BadgeInfo[]> = {};
+  await Promise.all(
+    addresses.map(async (a) => {
+      try {
+        const badges = await getBadgesOf(a);
+        if (badges.length > 0) out[a] = badges;
+      } catch {
+        // no badges to show
+      }
+    }),
+  );
+  return out;
+}
+
+export type { BadgeInfo, DomainInfo, DrawerInfo };

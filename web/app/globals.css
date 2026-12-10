@@ -205,3 +205,4 @@ input.invalid, textarea.invalid { border-color: var(--loss); }
 .domain-tab { padding: 6px 12px; border: 1px solid var(--border); border-radius: 999px; background: var(--card); color: var(--text); font: 500 13px var(--font-body), sans-serif; cursor: pointer; }
 .domain-tab[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
 .domain-tab .count { margin-left: 6px; opacity: 0.7; }
+.badges { display: inline-flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }

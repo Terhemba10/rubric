@@ -4,7 +4,10 @@ import { useState } from "react";
 import { REALM_URL } from "@/lib/config";
 import type { RaterInfo } from "@/lib/chain/types";
 import { settledSeats, signedGnot } from "@/lib/format";
-import { accuracy, domainStats, DOMAINS, settledIn, type DomainFilter } from "@/lib/domains";
+import { getBadgeView } from "@/lib/chain/reads";
+import { useQuery } from "@/lib/client/useQuery";
+import { accuracy, badgeHint, domainStats, DOMAINS, settledIn, sortBadges, type DomainFilter } from "@/lib/domains";
+import { Badges } from "./badges";
 import { DomainTabs } from "./domain-tabs";
 import { AgreementBar } from "./leaderboard";
 
@@ -15,17 +18,30 @@ function share(c: { coherent: number; incoherent: number; missed: number }): num
 
 export function Record({ rater }: { rater: RaterInfo }) {
   const [domain, setDomain] = useState<DomainFilter>("all");
+  const badgeView = useQuery(`badges:${rater.address}`, () => getBadgeView(rater.address)).data;
+  const held = new Set((badgeView?.badges ?? []).map((b) => b.domain));
   const s = domainStats(rater, domain);
   const net = s.won - s.lost;
   return (
     <>
+      {badgeView?.supported && (
+        <section aria-label="Expert badges" className="stack tight">
+          <h2>Expert badges</h2>
+          {badgeView.badges.length > 0 ? <Badges badges={sortBadges(badgeView.badges)} /> : <span className="small muted">No expert badges yet.</span>}
+          <ul className="small muted">
+            {DOMAINS.filter((d) => !held.has(d.id) && settledIn(domainStats(rater, d.id)) > 0).map((d) => (
+              <li key={d.id}>{badgeHint(rater, d.id)}</li>
+            ))}
+          </ul>
+        </section>
+      )}
       <DomainTabs value={domain} onChange={setDomain} />
       <section aria-label="Record summary" className="grid three">
         <div className="card stat">
           <span className="label">Agreement rate</span>
-          <span className="mono big">{(domain === "all" ? rater.agreement : accuracy(s)) < 0 ? "—" : `${domain === "all" ? rater.agreement : accuracy(s)}%`}</span>
+          <span className="mono big">{accuracy(s) < 0 ? "—" : `${accuracy(s)}%`}</span>
           <span className="small muted">
-            {s.coherent} matched, {s.incoherent} differed, {s.missed} missed.
+            {s.coherent} matched, {s.incoherent} differed, {s.missed} missed{s.near > 0 ? `, ${s.near} within 1 point` : ""}.
           </span>
         </div>
         <div className="card stat">

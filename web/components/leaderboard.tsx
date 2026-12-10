@@ -4,6 +4,8 @@ import Link from "next/link";
 import type { RaterInfo } from "@/lib/chain/types";
 import { displayName, settledSeats, shortAddress, signedGnot } from "@/lib/format";
 import { accuracy, domainStats, type DomainFilter } from "@/lib/domains";
+import { Badges } from "./badges";
+import type { BadgeInfo } from "@/lib/chain/types";
 import { Pill } from "./ui";
 
 export function AgreementBar({ percent }: { percent: number }) {
@@ -18,7 +20,7 @@ export function AgreementBar({ percent }: { percent: number }) {
   );
 }
 
-export function LeaderboardTable({ raters, offset = 0, domain = "all" }: { raters: RaterInfo[]; offset?: number; domain?: DomainFilter }) {
+export function LeaderboardTable({ raters, offset = 0, domain = "all", badges }: { raters: RaterInfo[]; offset?: number; domain?: DomainFilter; badges?: Record<string, BadgeInfo[]> }) {
   return (
     <div className="card table-card" tabIndex={0} role="region" aria-label="Table, scrolls sideways on small screens">
       <table style={{ minWidth: 720 }}>
@@ -44,6 +46,7 @@ export function LeaderboardTable({ raters, offset = 0, domain = "all" }: { rater
                     <span className="who-name">{displayName(r)}</span>
                     {r.name && <span className="mono small muted">{shortAddress(r.address)}</span>}
                   </Link>
+                  <Badges badges={badges?.[r.address]} />
                 </td>
                 <td>
                   <Pill tone={r.ai ? "accent" : "neutral"}>{r.ai ? "AI" : "Human"}</Pill>
@@ -51,7 +54,7 @@ export function LeaderboardTable({ raters, offset = 0, domain = "all" }: { rater
                 </td>
                 <td className="mono">{settledSeats(s)}</td>
                 <td>
-                  <AgreementBar percent={domain === "all" ? r.agreement : accuracy(s)} />
+                  <AgreementBar percent={accuracy(s)} />
                 </td>
                 <td className={`mono ${net > 0 ? "success-text" : net < 0 ? "loss-text" : ""}`}>{signedGnot(net)}</td>
               </tr>

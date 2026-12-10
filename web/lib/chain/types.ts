@@ -1,8 +1,8 @@
 import { IS_V2 } from "../config";
-import { bool, int, list, str, struct, type Infer } from "./decode";
+import { bool, either, int, list, str, struct, type Infer, type Schema } from "./decode";
 
 export const PHASES = ["open", "commit", "reveal", "appeal", "final", "cancelled"] as const;
-export const RESULTS = ["pending", "coherent", "incoherent", "missed", "neutral", "abstained"] as const;
+export const RESULTS = ["pending", "coherent", "incoherent", "missed", "neutral", "abstained", "near"] as const;
 export type Phase = (typeof PHASES)[number];
 export type Result = (typeof RESULTS)[number];
 
@@ -40,7 +40,7 @@ const taskFields = {
 const taskInfoV1 = struct(taskFields);
 
 /** The v2 realm adds the format, the images, who posted and approved it, and the AI judge's note. */
-const taskInfoV2 = struct({
+const taskV2Fields = {
   ...taskFields,
   format: str,
   imageAURL: str,
@@ -51,7 +51,11 @@ const taskInfoV2 = struct({
   approver: str,
   reasoning: str,
   reasonBy: str,
-});
+};
+const taskInfoV2Old = struct(taskV2Fields);
+const taskInfoV2New = struct({ ...taskV2Fields, panel: int, expertsOnly: bool, expertsNeeded: int });
+/** The domain-track realm adds the panel size and the experts-only switch; an older copy reads as unknown (0, false, 0). */
+const taskInfoV2: Schema<TaskInfo> = either<TaskInfo>(taskInfoV2New, (v) => ({ ...taskInfoV2Old(v), panel: 0, expertsOnly: false, expertsNeeded: 0 }));
 
 export type TaskInfo = Infer<typeof taskInfoV1> & {
   /** "text", "chat" or "image"; v1 tasks are all text */
@@ -65,6 +69,12 @@ export type TaskInfo = Infer<typeof taskInfoV1> & {
   approver: string;
   reasoning: string;
   reasonBy: string;
+  /** jurors in the first panel; 0 when the realm does not say */
+  panel: number;
+  /** only holders of the domain's expert badge are drawn */
+  expertsOnly: boolean;
+  /** experts still missing before the jury can be drawn */
+  expertsNeeded: number;
 };
 
 const NO_EXTRAS = {
@@ -77,6 +87,9 @@ const NO_EXTRAS = {
   approver: "",
   reasoning: "",
   reasonBy: "",
+  panel: 0,
+  expertsOnly: false,
+  expertsNeeded: 0,
 };
 
 export const taskInfoFor = (v2: boolean): ((v: unknown) => TaskInfo) =>
@@ -145,16 +158,12 @@ export const roundInfo = struct({
   seats: list(seatInfo),
 });
 
-export const stats = struct({
-  seats: int,
-  coherent: int,
-  incoherent: int,
-  missed: int,
-  neutral: int,
-  abstained: int,
-  won: int,
-  lost: int,
-});
+const statsFields = { seats: int, coherent: int, incoherent: int, missed: int, neutral: int, abstained: int };
+const statsOld = struct({ ...statsFields, won: int, lost: int });
+const statsNew = struct({ ...statsFields, near: int, won: int, lost: int });
+type StatsShape = Infer<typeof statsOld> & { near: number };
+/** The domain-track realm counts "near" seats (a score one point from the ruling) between abstained and won. */
+export const stats: Schema<StatsShape> = either<StatsShape>(statsNew, (v) => ({ ...statsOld(v), near: 0 }));
 
 export const jurorInfo = struct({
   address: str,
@@ -170,17 +179,16 @@ export const jurorInfo = struct({
   stats,
 });
 
-export const categoryStats = struct({
-  category: str,
-  seats: int,
-  coherent: int,
-  incoherent: int,
-  missed: int,
-  neutral: int,
-  abstained: int,
-  won: int,
-  lost: int,
-});
+const catFields = { category: str, ...statsFields };
+const categoryOld = struct({ ...catFields, won: int, lost: int });
+const categoryNew = struct({ ...catFields, near: int, won: int, lost: int });
+type CategoryShape = Infer<typeof categoryOld> & { near: number };
+export const categoryStats: Schema<CategoryShape> = either<CategoryShape>(categoryNew, (v) => ({ ...categoryOld(v), near: 0 }));
+
+export const domainInfo = struct({ name: str, panel: int, minReward: int, expertOnly: bool });
+export type DomainInfo = Infer<typeof domainInfo>;
+export const badgeInfo = struct({ domain: str, source: str });
+export type BadgeInfo = Infer<typeof badgeInfo>;
 
 export const raterInfo = struct({
   address: str,

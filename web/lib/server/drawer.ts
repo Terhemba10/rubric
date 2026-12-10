@@ -14,6 +14,14 @@ const SETTLE_MAX_DEPOSIT = 10_000_000; // first settlements create category reco
 // They belong to the v1 realm; the v2 realm starts without held cases.
 export const HELD_CASES: ReadonlySet<number> = IS_V2 ? new Set() : new Set([3, 4, 5, 6, 7]);
 
+/**
+ * A Draw the realm reverts with "waiting for N more <domain> experts" is an expected wait, not an error: the
+ * realm does not advance the draw chain on a revert, so nothing is spent and the next tick tries again.
+ */
+export function expertWait(message: string): string | null {
+  return /waiting for \d+ more [a-z-]+ experts?/.exec(message)?.[0] ?? null;
+}
+
 export async function runDrawer(mnemonic: string, deadline: number, log: Log): Promise<void> {
   const wallet = await openWallet(mnemonic);
   const me = await wallet.getAddress();
@@ -37,6 +45,10 @@ export async function runDrawer(mnemonic: string, deadline: number, log: Log): P
         const sent = await send(wallet, { func: "Advance", args: [String(id)], maxDeposit: SETTLE_MAX_DEPOSIT });
         log("drawer", `case ${id}: advanced (${sent.hash})`);
       } else if (isDrawer && c.phase === "open" && c.canDraw && !HELD_CASES.has(id)) {
+        if (task.expertsOnly && task.expertsNeeded > 0) {
+          log("drawer", `info: case ${id}: waiting for ${task.expertsNeeded} more ${task.category} experts, will retry`);
+          continue;
+        }
         const secret = nextSecret(chain, IS_V2 ? await getDrawAnchorOf(me) : await getDrawAnchor());
         if (!secret) {
           log("drawer", "the realm's draw anchor is not from this chain, or the chain is used up");
@@ -46,7 +58,9 @@ export async function runDrawer(mnemonic: string, deadline: number, log: Log): P
         log("drawer", `case ${id}: jury drawn (${sent.hash})`);
       }
     } catch (err) {
-      log("drawer", `case ${id}: ${errorText(err)}`);
+      const text = errorText(err);
+      const wait = expertWait(text);
+      log("drawer", wait ? `info: case ${id}: ${wait}, will retry (the draw secret is not used up)` : `case ${id}: ${text}`);
     }
   }
 }

@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { useEffect, useState, type ReactNode } from "react";
-import { getRequestCount, getRequests } from "@/lib/chain/reads";
-import { DEPOSIT_UGNOT, MIN_REWARD_UGNOT, POST_STORAGE_UGNOT, RECLAIM_BLOCKS, SPAM_FEE_UGNOT } from "@/lib/config";
+import { getDomainSettings, getRequestCount, getRequests } from "@/lib/chain/reads";
+import { DEPOSIT_UGNOT, POST_STORAGE_UGNOT, RECLAIM_BLOCKS, SPAM_FEE_UGNOT } from "@/lib/config";
 import { gnot, roughly } from "@/lib/format";
 import { fetchImage, MAX_IMAGE_BYTES, type ImageFetch } from "@/lib/image";
 import { formatChat, type Turn } from "@/lib/post/chat";
@@ -20,7 +20,8 @@ import {
   validatePost,
   type PostForm as Form,
 } from "@/lib/post/validate";
-import { DOMAINS, isSensitive, SENSITIVE_BANNER, SENSITIVE_NOTICE } from "@/lib/domains";
+import { DOMAINS, domainLabel, domainOf, EXPERT_ONLY_NOTE, isSensitive, SENSITIVE_BANNER, SENSITIVE_NOTICE, settingOf, type DomainSetting } from "@/lib/domains";
+import { withRetry } from "@/lib/client/useQuery";
 import { Conversation } from "./task-view";
 import { WalletButton } from "./ui";
 import { useAction } from "./use-action";
@@ -138,12 +139,19 @@ export function PostTask() {
   const [turns, setTurns] = useState<Turn[]>([{ role: "user", text: "" }]);
   const [agreed, setAgreed] = useState(false);
   const [tried, setTried] = useState(false);
+  const [domainSettings, setDomainSettings] = useState<DomainSetting[] | undefined>();
+  useEffect(() => {
+    let live = true;
+    withRetry(getDomainSettings).then((s) => live && setDomainSettings(s), () => {});
+    return () => { live = false; };
+  }, []);
   const [posted, setPosted] = useState<{ id: number | null } | null>(null);
 
   const shape = shapeOf(form.type);
   const prompt = shape.format === "chat" ? formatChat(turns) : form.prompt;
   const effective: Form = { ...form, prompt };
-  const errors = validatePost(effective);
+  const setting = settingOf(domainSettings, form.category);
+  const errors = validatePost(effective, setting.minReward);
   const shown = (k: keyof Form) => (tried ? errors[k] : undefined);
   const set = (patch: Partial<Form>) => setForm((f) => ({ ...f, ...patch }));
   const reward = parseGnot(form.reward);
@@ -224,12 +232,22 @@ export function PostTask() {
 
       <section className="card panel" aria-label="Task">
         <Field label="Domain" hint="Raters are matched and ranked by domain." error={shown("category")}>
-          <select className={shown("category") ? "invalid" : ""} value={form.category} onChange={(e) => set({ category: e.target.value })}>
+          <select className={shown("category") ? "invalid" : ""} value={form.category} onChange={(e) => {
+            const min = settingOf(domainSettings, e.target.value).minReward;
+            const current = parseGnot(form.reward);
+            set({ category: e.target.value, ...(current === null || current < min ? { reward: String(min / 1_000_000) } : {}) });
+          }}>
             {DOMAINS.map((d) => (
               <option key={d.id} value={d.id}>{d.label}</option>
             ))}
           </select>
         </Field>
+        {(setting.panel > 0 || setting.expertOnly) && (
+          <p className="small muted">
+            {setting.panel > 0 && `${setting.panel} jurors judge this task. `}
+            {setting.expertOnly && EXPERT_ONLY_NOTE}
+          </p>
+        )}
         {isSensitive(form.category) && (
           <div className="stack tight">
             <p className="notice" role="note">{SENSITIVE_NOTICE}</p>
@@ -302,7 +320,7 @@ export function PostTask() {
       </section>
 
       <section className="card panel" aria-label="Payment">
-        <Field label="Jury reward in GNOT" hint={`The reward is shared by the jurors who vote with the final ruling. At least ${MIN_REWARD_UGNOT / 1_000_000} GNOT.`} error={shown("reward")}>
+        <Field label="Jury reward in GNOT" hint={`The reward is shared by the jurors who vote with the final ruling. At least ${setting.minReward / 1_000_000} GNOT for ${domainLabel(domainOf(form.category))}.`} error={shown("reward")}>
           <input className={shown("reward") ? "mono invalid" : "mono"} inputMode="decimal" value={form.reward} onChange={(e) => set({ reward: e.target.value })} />
         </Field>
         <div className="cost" aria-live="polite">
