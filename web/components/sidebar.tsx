@@ -32,6 +32,7 @@ const POSTING: Item[] = [
 const STAFF: Item[] = [{ label: "Review applications", href: "/review-applications", match: (p) => p === "/review-applications" }];
 
 const LEARN: Item[] = [
+  { label: "Testers", href: "/testers", match: (p) => p === "/testers" },
   { label: "Practice", href: "/demo", match: (p) => p === "/demo" },
   { label: "How it works", href: "/how-it-works", match: (p) => p === "/how-it-works" },
   { label: "Use the jury package", href: "/package", match: (p) => p === "/package" },

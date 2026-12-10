@@ -72,6 +72,7 @@ export function Footer() {
     <footer className="footer">
       <span>Rules are public source code on Gno.land. Anyone can read how scores are counted.</span>
       <Link href="/how-it-works#limits">Read what Rubric can and can’t protect against</Link>
+      <Link href="/testers">Testing Rubric? Start here</Link>
     </footer>
   );
 }

@@ -54,6 +54,7 @@ export function FrontDoor() {
   return (
     <section aria-label="What do you want to do?" className="section front-door">
       <h2>What do you want to do?</h2>
+      <p className="small muted">Testing Rubric for the first time? <Link href="/testers">Start with the testers guide</Link>.</p>
       <div className="grid two">
         <button type="button" className={track === "request" ? "card choice on" : "card choice"} aria-pressed={track === "request"} onClick={() => setTrack(track === "request" ? null : "request")}>
           <span className="strong">Get my AI checked</span>
