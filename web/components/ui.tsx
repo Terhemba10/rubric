@@ -1,11 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { type ReactNode } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 import { FAUCET_URL } from "@/lib/config";
 import { shortAddress } from "@/lib/format";
 import { useWallet } from "./wallet";
 import { WalletBar } from "./wallet-bar";
+import { useChainDown } from "./chain-banner";
 
 export type Tone = "accent" | "warning" | "success" | "neutral" | "loss";
 
@@ -94,14 +95,38 @@ export function Loadable<T>({
     return <>{children(query.data)}</>;
   }
   if (query.error) {
-    return (
-      <div className="card blank" role="alert">
-        <span>Could not read the chain: {query.error}</span>
-        <button type="button" className="button" onClick={query.reload}>
-          Try again
-        </button>
-      </div>
-    );
+    return <ReadFailed error={query.error} reload={query.reload} />;
   }
-  return <div className="card blank muted">Reading from Onyx…</div>;
+  return <Waiting />;
+}
+
+function ReadFailed({ error, reload }: { error: string; reload: () => void }) {
+  const down = useChainDown();
+  return (
+    <div className="card blank" role="alert">
+      <span>{down ? OUTAGE_TEXT : `Could not read the chain: ${error}`}</span>
+      <button type="button" className="button" onClick={reload}>
+        Try again
+      </button>
+    </div>
+  );
+}
+
+export const OUTAGE_TEXT = "The Gno.land test network is not answering right now. Nothing is lost; this page will load by itself when it is back.";
+export const OUTAGE_AFTER_MS = 15_000;
+
+/** "Reading from Onyx…", and after 15 seconds the plain outage message. The page keeps retrying meanwhile. */
+function Waiting() {
+  const [late, setLate] = useState(false);
+  useEffect(() => {
+    const t = setTimeout(() => setLate(true), OUTAGE_AFTER_MS);
+    return () => clearTimeout(t);
+  }, []);
+  return late ? (
+    <div className="card blank" role="status">
+      <span>{OUTAGE_TEXT}</span>
+    </div>
+  ) : (
+    <div className="card blank muted">Reading from Onyx…</div>
+  );
 }

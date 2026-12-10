@@ -17,6 +17,7 @@ import {
   postArgs,
   shapeOf,
   OFFERED_TYPES,
+  RANK4_NOTE,
   isRankType,
   postFunc,
   totalUgnot,
@@ -336,6 +337,7 @@ export function PostTask() {
             <Field label="Answer C" counter={<Counter value={form.answerC} max={LIMITS.answer} />} error={shown("answerC")}>
               <textarea className={shown("answerC") ? "invalid" : ""} rows={5} value={form.answerC} onChange={(e) => set({ answerC: e.target.value })} />
             </Field>
+            {form.type === "text-rank4" && <p className="alert warning" role="note">{RANK4_NOTE}</p>}
             {form.type === "text-rank4" && (
               <Field label="Answer D" counter={<Counter value={form.answerD} max={LIMITS.answer} />} error={shown("answerD")}>
                 <textarea className={shown("answerD") ? "invalid" : ""} rows={5} value={form.answerD} onChange={(e) => set({ answerD: e.target.value })} />

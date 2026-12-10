@@ -90,7 +90,7 @@ export function TestersPage() {
       <section className="section" aria-label="Optional extras">
         <h2>Optional extras</h2>
         <ul className="stack small">
-          <li><Link href="/apply">Apply as an expert</Link>: for medical, legal, finance or coding, a moderator reads your application and can grant the badge. (The quiz is paused for those domains.) Expert cases seat only badge holders.</li>
+          <li><Link href="/apply">Apply as an expert</Link>: a moderator reviews your answers and grants the badge. Expert cases seat only badge holders.</li>
           <li>Telegram alerts on <Link href="/me">My record</Link> (&ldquo;Get alerts on your phone — optional&rdquo;). Everything works without it.</li>
           <li>Post your own task with “Get my AI checked”. A moderator approves it first. Use made-up or textbook examples only.</li>
           <li><Link href="/demo">Practice</Link>: shortened timers on a separate realm, kept off the leaderboard (when it is live).</li>

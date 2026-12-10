@@ -7,7 +7,7 @@ import type { QuizQuestion } from "@/lib/chain/types";
 import { useRealmFeatures } from "@/lib/client/features";
 import { useQuery } from "@/lib/client/useQuery";
 import { DOMAINS, domainLabel, type DomainId } from "@/lib/domains";
-import { MOBILE_NOTE, QUIZ_PASS, QUIZ_PAUSED_TEXT, QUIZ_SIZE, quizOpen, quizOptions, quizWait, submitQuizArgs } from "@/lib/front-door";
+import { MOBILE_NOTE, QUIZ_PASS, QUIZ_SIZE, quizOpen, quizOptions, quizWait, submitQuizArgs } from "@/lib/front-door";
 import { roughly } from "@/lib/format";
 import { Footer, Loadable, PageHeader, WalletButton } from "./ui";
 import { useAction } from "./use-action";
@@ -46,7 +46,7 @@ export function QuizPage() {
         if your last 10 counted votes fall below 60% agreement. After 3 failed attempts the domain is locked for about 7 days, with 1500 blocks between attempts.
       </p>
       <p className="alert warning" role="note">
-        {QUIZ_PAUSED_TEXT} For medical, legal, finance and coding, <Link href="/apply">apply as an expert</Link> instead: a moderator reads your application.
+        Quiz badges for expert areas are paused until a salted answer key ships. Use <Link href="/apply">Apply as an expert</Link>.
       </p>
       {domainTracks === false ? (
         <div className="card blank muted">The quiz is not available on this realm yet.</div>

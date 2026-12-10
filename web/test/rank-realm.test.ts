@@ -184,17 +184,30 @@ describe("quiz paused for expert domains", () => {
   });
 });
 
-import { OFFERED_TYPES, RANK4_PAUSED } from "@/lib/post/validate";
+import { OFFERED_TYPES, RANK4_NOTE } from "@/lib/post/validate";
 
-describe("rank 4 is not offered", () => {
-  it("lists rank 3 and no rank 4", () => {
+describe("rank 4 stays offered, with a warning", () => {
+  it("lists rank 3 and rank 4, and says rank 3 is recommended", () => {
     const ids = OFFERED_TYPES.map((t) => t.id);
     expect(ids).toContain("text-rank3");
-    expect(ids).not.toContain("text-rank4");
-    expect(OFFERED_TYPES.find((t) => t.id === "text-rank3")?.label).toContain("rank 3 answers");
+    expect(ids).toContain("text-rank4");
+    expect(RANK4_NOTE).toBe("Rank 3 recommended: with 3 jurors, 4 answers often tie.");
+    expect(OFFERED_TYPES.find((t) => t.id === "text-rank4")?.hint).toContain(RANK4_NOTE);
   });
-  it("refuses to post a rank 4 task even if one is built by hand", () => {
+  it("a complete rank 4 post is valid", () => {
     const form: PostForm = { ...EMPTY_FORM, type: "text-rank4", question: "q", prompt: "p", answerA: "a", answerB: "b", answerC: "c", answerD: "d", rubric: "r" };
-    expect(validatePost(form).type).toBe(RANK4_PAUSED);
+    expect(validatePost(form).type).toBeUndefined();
+    expect(validatePost(form).answerD).toBeUndefined();
+  });
+});
+
+import { QUIZ_PAUSED_TEXT as PAUSED } from "@/lib/quiz-pause";
+import { OUTAGE_TEXT, OUTAGE_AFTER_MS } from "@/components/ui";
+
+describe("wording", () => {
+  it("quiz pause and outage texts are exact", () => {
+    expect(PAUSED).toBe("Quiz badges for expert areas are paused until a salted answer key ships. Use Apply as an expert.");
+    expect(OUTAGE_TEXT).toBe("The Gno.land test network is not answering right now. Nothing is lost; this page will load by itself when it is back.");
+    expect(OUTAGE_AFTER_MS).toBe(15_000);
   });
 });

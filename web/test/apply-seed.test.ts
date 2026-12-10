@@ -37,3 +37,23 @@ describe("apply question bank", () => {
     expect(await store.questions("coding")).toHaveLength(3);
   });
 });
+
+import { answer } from "@/lib/server/applications/account";
+
+describe("apply with the chain down", () => {
+  it("serves questions, issues a challenge and stores an application without reading the chain", async () => {
+    const store = await AppStore.open(createClient({ url: ":memory:" }));
+    const down = async () => {
+      throw new Error("chain unavailable");
+    };
+    const deps = { token: "t", store, now: 1_000, origin: "https://x.test", staff: down };
+    const q = await answer({ action: "questions", domain: "medical" }, deps);
+    expect(q.status).toBe(200);
+    expect((q.body.questions as string[]).length).toBe(4);
+    const good = { domain: "medical", years: 3, link: "", summary: "Three years as a first-aid trainer for schools.", answers: ["a", "b", "c", "d"] };
+    const c = await answer({ action: "challenge", address: "g1dmmzzhffye0rglfz57npuj5yhf52upawjsl4pm", form: good }, deps);
+    expect(c.status).toBe(200);
+    expect(await store.submit("g1dmmzzhffye0rglfz57npuj5yhf52upawjsl4pm", good, 1_000)).toBe(true);
+    expect((await store.pending()).length).toBe(1);
+  });
+});

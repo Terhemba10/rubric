@@ -34,13 +34,13 @@ export const TASK_TYPES: { id: TaskType; label: string; hint: string }[] = [
   { id: "image-score", label: "Image · score 1–5", hint: "One image; raters score it (the answer says what to judge)." },
   { id: "image-ab-captions", label: "Image · A/B captions", hint: "One image and two captions; raters pick the better caption." },
   { id: "image-ab-images", label: "Image · A/B images", hint: "Two images for one prompt; raters pick the better image." },
-  { id: "text-rank3", label: "Text · rank 3 answers", hint: "Three text answers; raters put them in order, best first." },
-  { id: "text-rank4", label: "Text · rank 4", hint: "Four text answers; raters put them in order, best first." },
+  { id: "text-rank3", label: "Text · rank 3 (recommended)", hint: "Three text answers; raters put them in order, best first." },
+  { id: "text-rank4", label: "Text · rank 4", hint: "Four text answers; raters put them in order, best first. Rank 3 recommended: with 3 jurors, 4 answers often tie." },
 ];
 
-/** Ranking four answers is not offered: with 3 jurors and 4 answers ties are likely (docs/review-final.md R9). */
-export const RANK4_PAUSED = "Rank 3 answers: ranking four answers is paused, because with a small jury ties are likely.";
-export const OFFERED_TYPES = TASK_TYPES.filter((t) => t.id !== "text-rank4");
+/** Ranking four answers is still offered, with a warning: with 3 jurors and 4 answers ties are likely (docs/review-final.md R9). */
+export const RANK4_NOTE = "Rank 3 recommended: with 3 jurors, 4 answers often tie.";
+export const OFFERED_TYPES = TASK_TYPES;
 
 /** Types only a realm with ranking tasks accepts. */
 export const RANK_TYPES: TaskType[] = ["text-rank3", "text-rank4"];
@@ -181,7 +181,6 @@ export function validatePost(form: PostForm, minReward: number = MIN_REWARD_UGNO
       const c = byteLength(form.answerC);
       if (c === 0 || c > LIMITS.answer) errors.answerC = `Answer C must be 1–${LIMITS.answer} bytes (now ${c}).`;
       if (form.type === "text-rank4") {
-        errors.type = RANK4_PAUSED;
         const d = byteLength(form.answerD);
         if (d === 0 || d > LIMITS.answer) errors.answerD = `Answer D must be 1–${LIMITS.answer} bytes (now ${d}).`;
       }
