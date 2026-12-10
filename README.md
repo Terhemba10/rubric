@@ -77,7 +77,7 @@ Everything below is on the Onyx testnet with free test GNOT. Screenshots will be
 1. **Register and stake.** Choose **Earn GNOT by checking AI**, register with a display name and stake at least 1 GNOT. Registration costs about 0.75 to 1.13 GNOT in storage. Your stake is what a seat is weighted by and what you can lose.
 2. **Pick your areas** (domains you want to judge). They are saved on chain.
 3. **Wait about 10 minutes.** New stake counts in draws only after 165 blocks; this is a fairness rule.
-4. **Open domains need nothing more. Expert domains need a badge:** pass the short quiz (10 questions, 8 to pass; the badge is provisional until you have 5 counted votes at 80% agreement), or apply as an expert at **/apply** (a private form; see [privacy](#expert-applications-and-privacy-built-unit-tested-only)).
+4. **Open domains need nothing more. Expert domains need a badge:** apply as an expert at **/apply** (a moderator reviews it). The expert quiz (10 questions, 8 to pass; provisional badge until 5 counted votes at 80% agreement) is switched off for medical, legal, finance and coding because of a known issue, R1 in [Honest status](#final-review-what-is-still-open). The application is a private form; see [privacy](#expert-applications-and-privacy-built-unit-tested-only).
 5. **Get drawn.** Jurors are drawn at random by stake; you cannot choose a job. Turn on [Telegram alerts](#telegram-alerts) on **My record** to be told when you are drawn, when reveal opens and when 30 minutes are left.
 6. **Seal your vote (commit).** Pick your answer and sign in Adena. Only a hash goes on chain. **The salt file downloads before Adena opens: keep it.** Without the salt you cannot reveal and you lose part of your stake (20% of the locked stake for a seat that never reveals).
 7. **Reveal** after the commit phase ends.
@@ -130,6 +130,31 @@ Dates are from the commit log (the builder's local time, UTC+3; times in other p
 - **Timers.** The live realm uses real timers (about 2 hours to commit, 2 to reveal, 20 minutes to appeal, 10 minutes for stake to activate). Practice mode uses the shortened timers above, in the demo copy only.
 - **Not audited.** Unaudited test-network code. See also [Review findings and fixes](#review-findings-and-fixes).
 
+### Final review: what is still open
+
+The final review of the whole repository is [docs/review-final.md](docs/review-final.md) (10 to 11 Dec 2026, read-only apart from fixes). **20 findings in the website, cloud jobs, Telegram, expert applications and CI were fixed** (F1 to F20, each with a test except a few wording and UI changes), including one High: the site read as "testnet down" after Onyx changed its status call. The realm and package are frozen on chain, so the findings below are **open** and were reported, not fixed. A further 11 low web and job findings (W1 to W11) are also listed in that report.
+
+| Id | Severity | What, in plain words | Planned fix |
+|---|---|---|---|
+| R1 | Medium-High | Quiz answers can be worked out from public chain data (at most 4 options per question), so anyone can pass and get a provisional badge | Salted or committed answer key; draw expert-only cases from confirmed badges only |
+| R2 | Medium | Withdrawn raters stay in the rater list; past 255 raters ever, restricted draws can fail | Prune withdrawn raters, cap the pool by weight |
+| R3 | Medium | A suspension appeal in a domain with few raters may never be drawn, locking the 2 GNOT fee; a tie reads as "upheld" | Allow cancel and refund; treat a tie as not upheld |
+| R4 | Medium | The request queue (200) can be filled at no cost, since requests can be cancelled for a refund | Per-address cap or a non-refundable fee |
+| R5 | Low-Medium | A direct call can post a two-image task with an empty or oversized prompt (the web form checks it) | Validate the prompt first |
+| R6 | Low-Medium | The AI shadow vote can count as agreeing when a score case has no majority, inflating "AI vs experts" | Treat "no ruling" as no comparison |
+| R7 | Low | The shadow commit does not check hex; reasoning can be set by any AI-labelled rater | Validate |
+| R8 | Low | Human jurors cannot abstain if a requester swaps an image after approval | Allow abstain on an image mismatch, or pin images by hash |
+| R9 | Low | Rank tasks can tie (no ruling), and the AI judge abstains but holds a seat | Tie-break rule; keep abstaining AI seats off rank panels |
+| R10 | Low | gnoweb render page omits image URLs and AI reasoning, and says votes stay sealed after reveals | Correct the text |
+| R11 | Low | One-step ownership transfer, a moderator can approve their own request, areas can be changed just before a draw, other small items | Two-step transfer, lock areas during a draw, other fixes |
+| R12 | Low | If the owner edits the quiz bank mid-quiz, a user can be asked different questions and burn an attempt | Snapshot the questions per attempt |
+
+What this means today:
+
+- **Expert quiz (R1).** This is a known issue. The site disables the Expert quiz for medical, legal, finance and coding. Badges in those domains come only from **Apply as an expert**, which a moderator reviews. The planned fix is the salted answer key and expert-only draws from confirmed badges only.
+- **Rank tasks (R9).** Until R9 is fixed, the site offers only "Rank 3 answers".
+- A realm fix would ship as a new version, because the published realm cannot change.
+
 ### The salt bug, found and fixed
 
 A vote is sealed with a secret salt and can only be revealed with the same salt. In a test round the browser replaced the saved salt after the commit transaction had already landed, so the vote could not be revealed and the seat counted as "missed". The fix is web-only (the realm did not change): the salt is made once per realm, case, round and wallet; it is saved and downloaded as a file **before** Adena opens; it is never overwritten; every attempt is kept in a history; a salt is marked final only when the commit transaction succeeds; and reveal tries the final salt first, then every saved one. The filename includes the realm, case, round and wallet, so files never collide. Tests cover pressing seal twice, a reload before Adena approves, and cancelling Adena then retrying. It was verified on the preview with a real reveal on `rubrictest/v4`.
@@ -155,7 +180,7 @@ The AI judge uses Google's Gemini API. On the free tier Google can use what is s
 | Demo realm (practice mode) | `gno.land/r/nym-rubric001/rubricdemo/v1` |
 | Source code | <https://github.com/Terhemba10/rubric> |
 | Test-case transactions | [docs/transactions.md](docs/transactions.md) |
-| Independent review of v1 | [docs/review-v1.md](docs/review-v1.md). The final review (`docs/review-final.md`) is in progress. |
+| Reviews | [docs/review-v1.md](docs/review-v1.md) (v1) and [docs/review-final.md](docs/review-final.md) (final review, Part D) |
 | Upstream issues found | [docs/upstream-issues.md](docs/upstream-issues.md) |
 | Gas and storage figures | [docs/gas.md](docs/gas.md) |
 | Setup smoke test realm | <https://onyx.testnets.gno.land/r/g1sndpl8jj05c33lpm82p63vm3hfkvyu38565l6p/hello> |
@@ -293,7 +318,7 @@ This is good enough for a testnet and no more:
 
 Test records visible on chain: the end-to-end run left raters named `e2e …` and two tasks in the category `e2e-test`.
 
-Test GNOT only. Unaudited code. The final security review (Part D, `docs/review-final.md`) is in progress; its report will be linked here when it is in the repository.
+Test GNOT only. Unaudited code. An internal final review is in [docs/review-final.md](docs/review-final.md) (open realm findings are in [Honest status](#final-review-what-is-still-open)); it is not an independent audit.
 
 ## Quantum readiness
 
