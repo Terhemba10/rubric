@@ -91,14 +91,37 @@ export function badgeHint(rater: Pick<RaterInfo, "categories" | "juror">, domain
   return `Earn the ${domainLabel(domain)} badge: ${Math.min(p.counted, BADGE_MIN_VOTES)} of ${BADGE_MIN_VOTES} counted votes, ${agreement} (needs ${BADGE_MIN_PERCENT}%)`;
 }
 
-export type Badge = { domain: string; source: string };
+export type Badge = { domain: string; source: string; level?: string };
 
 /** Badge domains in the fixed domain order, ignoring anything the realm lists that this build does not know. */
 export function sortBadges(badges: Badge[]): Badge[] {
   return DOMAINS.flatMap((d) => badges.filter((b) => b.domain === d.id));
 }
 
-export const badgeLabel = (b: Badge) => `${domainLabel(b.domain as DomainId)} expert${b.source ? ` (${b.source})` : ""}`;
+export const badgeLabel = (b: Badge) =>
+  `${domainLabel(b.domain as DomainId)} expert${b.level === "provisional" ? ", provisional" : ""}${b.source ? ` (${b.source})` : ""}`;
+
+export const BADGE_WITHDRAW_PERCENT = 60;
+export const BADGE_WINDOW = 10;
+
+/** What a rater's level means, in the words the realm uses. */
+export const LEVEL_LABEL: Record<string, string> = {
+  rater: "Rater",
+  expert: "Expert",
+  "appeal-juror": "Appeal juror",
+  suspended: "Suspended",
+};
+export const LEVEL_HELP: Record<string, string> = {
+  rater: "Every registered rater starts here.",
+  expert: "Holds at least one confirmed expert badge.",
+  "appeal-juror": "At least 10 counted votes at 80% agreement: drawn for appeal rounds.",
+  suspended: "Not drawn onto juries until reinstated.",
+};
+
+/** One line on a provisional badge: what confirms it and what withdraws it. */
+export function provisionalHint(): string {
+  return `Provisional until you have ${BADGE_MIN_VOTES} counted votes at ${BADGE_MIN_PERCENT}% agreement. Any badge is withdrawn if agreement over your last ${BADGE_WINDOW} counted votes falls below ${BADGE_WITHDRAW_PERCENT}%.`;
+}
 
 /** What a case shows while its experts-only jury cannot be drawn yet; null when nothing is missing. */
 export function waitingForExperts(t: { expertsOnly: boolean; expertsNeeded: number; category: string }, phase: string): string | null {
@@ -143,3 +166,14 @@ export function settingOf(settings: readonly DomainSetting[] | undefined, domain
 }
 
 export const EXPERT_ONLY_NOTE = "Only raters with this domain's expert badge can judge this task.";
+
+/** The AI shadow record per domain in display order; accuracy is agreed over committed, -1 when nothing was sealed. */
+export function shadowRows(stats: readonly { domain: string; committed: number; revealed: number; agreed: number }[]) {
+  return DOMAINS.flatMap((d) => stats.filter((s) => s.domain === d.id)).map((s) => ({
+    domain: s.domain as DomainId,
+    committed: s.committed,
+    revealed: s.revealed,
+    agreed: s.agreed,
+    percent: s.committed === 0 ? -1 : Math.floor((s.agreed * 100) / s.committed),
+  }));
+}

@@ -69,3 +69,50 @@ describe("reading the newest realm", () => {
     expect(raterInfo).toBeTypeOf("function");
   });
 });
+
+import { areasArg, PROJECT_LIMITS, quizAnswersArg, quizOptions, quizWait, validateProject } from "@/lib/front-door";
+import { badgeLabel, LEVEL_LABEL, provisionalHint, shadowRows } from "@/lib/domains";
+
+describe("areas, quiz, projects", () => {
+  it("sends areas in domain order, or empty for every domain", () => {
+    expect(areasArg(["general", "coding"])).toBe("coding,general");
+    expect(areasArg([])).toBe("");
+    expect(areasArg(["medical", "legal", "finance", "coding", "education", "customer-support", "general"])).toBe("");
+  });
+  it("builds the quiz answer string only when all ten are answered", () => {
+    expect(quizAnswersArg([0, 1, 2, 3, 0, 1, 2, 3, 0, 1])).toBe("0,1,2,3,0,1,2,3,0,1");
+    expect(quizAnswersArg([0, null, 2, 3, 0, 1, 2, 3, 0, 1])).toBeNull();
+    expect(quizAnswersArg([0, 1])).toBeNull();
+    expect(quizOptions("yes|no| maybe ")).toEqual(["yes", "no", "maybe"]);
+  });
+  it("tells how long until the next quiz attempt", () => {
+    expect(quizWait({ nextAttempt: 0, locked: false }, 100)).toEqual({ blocks: 0, locked: false });
+    expect(quizWait({ nextAttempt: 1600, locked: false }, 100)).toEqual({ blocks: 1500, locked: false });
+    expect(quizWait({ nextAttempt: 155100, locked: true }, 100)).toEqual({ blocks: 155000, locked: true });
+    expect(quizWait({ nextAttempt: 50, locked: true }, 100)).toEqual({ blocks: 0, locked: false });
+  });
+  it("checks a new project the way the realm does (bytes)", () => {
+    expect(validateProject("Ok title", "")).toEqual({});
+    expect(validateProject("ab", "").title).toBeDefined();
+    expect(validateProject("é".repeat(41), "").title).toBeDefined(); // 82 bytes
+    expect(validateProject("Fine", "x".repeat(PROJECT_LIMITS.guidelines + 1)).guidelines).toBeDefined();
+  });
+});
+
+describe("badge levels and the AI shadow record", () => {
+  it("marks a provisional badge and says how it is confirmed", () => {
+    expect(badgeLabel({ domain: "medical", source: "quiz", level: "provisional" })).toBe("Medical expert, provisional (quiz)");
+    expect(badgeLabel({ domain: "medical", source: "earned", level: "expert" })).toBe("Medical expert (earned)");
+    expect(provisionalHint()).toContain("5 counted votes at 80%");
+    expect(provisionalHint()).toContain("below 60%");
+    expect(LEVEL_LABEL["appeal-juror"]).toBe("Appeal juror");
+  });
+  it("works out the AI's accuracy against the experts per domain", () => {
+    const rows = shadowRows([
+      { domain: "legal", committed: 4, revealed: 3, agreed: 3 },
+      { domain: "medical", committed: 0, revealed: 0, agreed: 0 },
+      { domain: "finance", committed: 3, revealed: 3, agreed: 1 },
+    ]);
+    expect(rows.map((r) => [r.domain, r.percent])).toEqual([["medical", -1], ["legal", 75], ["finance", 33]]);
+  });
+});

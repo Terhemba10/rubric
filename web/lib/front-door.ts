@@ -109,3 +109,42 @@ export function requestStage(status: string, task: { case: { rounds: number; pha
   if (task.case.phase === "cancelled" || status === "reclaimed") return 1;
   return task.case.rounds > 0 ? 2 : 1;
 }
+
+/** The argument of SetAreas: the chosen domains in order, or empty for every domain. */
+export function areasArg(areas: readonly string[]): string {
+  const ids = DOMAINS.map((d) => d.id).filter((id) => areas.includes(id));
+  return ids.length === 0 || ids.length === DOMAINS.length ? "" : ids.join(",");
+}
+
+// ---- quiz ----
+
+export const QUIZ_SIZE = 10;
+export const QUIZ_PASS = 8;
+
+/** The choices of a question: "a|b|c" split on the bar. */
+export const quizOptions = (options: string): string[] => options.split("|").map((o) => o.trim()).filter(Boolean);
+
+/** The SubmitQuiz argument: one option number per question, from 0, in the order shown. Null until every question is answered. */
+export function quizAnswersArg(answers: readonly (number | null)[]): string | null {
+  return answers.length === QUIZ_SIZE && answers.every((a) => a !== null) ? answers.join(",") : null;
+}
+
+/** Whether the next attempt is allowed now, and if not, how many blocks away it is. */
+export function quizWait(status: { nextAttempt: number; locked: boolean }, height: number): { blocks: number; locked: boolean } {
+  return { blocks: Math.max(0, status.nextAttempt - height), locked: status.locked && status.nextAttempt > height };
+}
+
+// ---- projects ----
+
+export const PROJECT_LIMITS = { titleMin: 3, titleMax: 80, guidelines: 1000, perAddress: 20 } as const;
+const bytes = (s: string) => new TextEncoder().encode(s).length;
+
+/** Problems with a new project, by field (the realm counts bytes). */
+export function validateProject(title: string, guidelines: string): { title?: string; guidelines?: string } {
+  const errors: { title?: string; guidelines?: string } = {};
+  const t = bytes(title);
+  if (t < PROJECT_LIMITS.titleMin || t > PROJECT_LIMITS.titleMax) errors.title = `The title must be ${PROJECT_LIMITS.titleMin}–${PROJECT_LIMITS.titleMax} bytes (now ${t}).`;
+  const g = bytes(guidelines);
+  if (g > PROJECT_LIMITS.guidelines) errors.guidelines = `The guidelines are at most ${PROJECT_LIMITS.guidelines} bytes (now ${g}).`;
+  return errors;
+}

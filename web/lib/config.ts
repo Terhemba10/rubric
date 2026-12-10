@@ -45,6 +45,8 @@ export const DEPOSIT_UGNOT = 500_000;
 export const SPAM_FEE_UGNOT = 100_000;
 export const RECLAIM_BLOCKS = 70_054;
 export const MAX_DRAWERS = 3;
+/** What AppealSuspension must send: the reward of the review jury. */
+export const APPEAL_REVIEW_UGNOT = 2_000_000;
 // What the chain takes besides the money the realm holds (measured on Onyx), in ugnot.
 // Posting stores the text: about 0.6 GNOT, not refunded. Approving stores the case: 0.6 to 1 GNOT.
 export const POST_STORAGE_UGNOT = 600_000;

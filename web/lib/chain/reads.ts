@@ -141,13 +141,29 @@ export const getDomainSettings = () => one("DomainSettings()", list(domainInfo))
 export const getBadgesOf = (a: string) => one(`BadgesOf(${addr(a)})`, list(badgeInfo));
 
 /** One rater's badges, and whether the realm has domain tracks at all (an older copy has none). */
-export async function getBadgeView(a: string): Promise<{ supported: boolean; badges: BadgeInfo[] }> {
+export async function getBadgeView(a: string): Promise<{
+  supported: boolean;
+  badges: BadgeInfo[];
+  /** agreement over the last counted votes in each domain where a badge is held; empty in a realm without levels */
+  windows: Record<string, { agreed: number; of: number }>;
+}> {
   try {
     await getDomainSettings();
   } catch {
-    return { supported: false, badges: [] };
+    return { supported: false, badges: [], windows: {} };
   }
-  return { supported: true, badges: await getBadgesOf(a) };
+  const badges = await getBadgesOf(a);
+  const windows: Record<string, { agreed: number; of: number }> = {};
+  await Promise.all(
+    badges.map(async (b) => {
+      try {
+        windows[b.domain] = await getWindowOf(a, b.domain);
+      } catch {
+        // no window to show
+      }
+    }),
+  );
+  return { supported: true, badges, windows };
 }
 
 /** Badges of many raters at once. A realm without domain tracks has none, so a failed read means no badges. */

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import type { RaterInfo } from "@/lib/chain/types";
 import { displayName, settledSeats, shortAddress, signedGnot } from "@/lib/format";
-import { accuracy, domainStats, type DomainFilter } from "@/lib/domains";
+import { accuracy, domainStats, LEVEL_LABEL, type DomainFilter } from "@/lib/domains";
 import { Badges } from "./badges";
 import type { BadgeInfo } from "@/lib/chain/types";
 import { Pill } from "./ui";
@@ -51,6 +51,11 @@ export function LeaderboardTable({ raters, offset = 0, domain = "all", badges }:
                 <td>
                   <Pill tone={r.ai ? "accent" : "neutral"}>{r.ai ? "AI" : "Human"}</Pill>
                   {r.model && <div className="small muted">{r.model}</div>}
+                  {r.level && r.level !== "rater" && (
+                    <div>
+                      <Pill tone={r.level === "suspended" ? "loss" : "accent"}>{LEVEL_LABEL[r.level] ?? r.level}</Pill>
+                    </div>
+                  )}
                 </td>
                 <td className="mono">{settledSeats(s)}</td>
                 <td>

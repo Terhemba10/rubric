@@ -20,6 +20,8 @@ const POSTING: Item[] = [
   { label: "Post a task", href: "/post", match: (p) => p === "/post" },
   { label: "Pending review", href: "/review", match: (p) => p === "/review" },
   { label: "My requests", href: "/requests", match: (p) => p === "/requests" },
+  { label: "Projects", href: "/projects", match: (p) => p === "/projects" },
+  { label: "Expert quiz", href: "/quiz", match: (p) => p === "/quiz" },
 ];
 
 const LEARN: Item[] = [
