@@ -28,6 +28,7 @@ h1 { font-size: 32px; }
 h2 { font-size: 20px; scroll-margin-top: 16px; }
 p { margin: 0; }
 .mono { font-family: var(--font-mono), ui-monospace, monospace; }
+li .mono, p .mono { overflow-wrap: anywhere; }
 
 .shell { min-height: 100vh; display: flex; flex-wrap: wrap; }
 .sidebar { flex: 1 1 220px; max-width: 260px; padding: 24px 16px; background: var(--card); border-right: 1px solid var(--border); display: flex; flex-direction: column; gap: 24px; }
