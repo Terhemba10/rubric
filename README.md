@@ -177,12 +177,10 @@ On 11 Dec 2026 the official Onyx RPC (`rpc.onyx.testnets.gno.land`) timed out fo
 
 ## What testers said
 
-Six testers tried Rubric on 11 Dec 2026. In plain words (a summary, not quotes):
+Six testers tried Rubric on 11 Dec 2026. They gave their feedback verbally, so there are no written quotes; this is a plain-words summary of what the testers told the builder in person:
 
 1. **When the wallet is locked or disconnected**, and a tester tried to connect or vote, the app should say the wallet is locked, so they know to unlock Adena.
 2. **When Onyx is down, or any network problem happens**, the site should tell them. They liked that it does.
-
-[QUOTE — name]
 
 **What we did.**
 - Outage banner and backup RPC failover: **live** (see above).
