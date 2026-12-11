@@ -34,7 +34,8 @@ The user does every Adena approval; nothing with a seed phrase, private key, env
 9. The real outage banner (only if one can be captured honestly; otherwise use the logged wording as a caption) and the locked-wallet message only if it is deployed before recording.
 10. Closing: live link and GitHub repo page.
 
-## Poster and approver (wallets)
+## Poster and approver (wallets), user decision
 
-- Plan: post the task from "Terhemba" (g17zes…202); approve it from "Terhemba - 2" (g1flg0…64d). g1flg0…64d is NOT a moderator today (Moderators() lists only g17zes…202), so this needs the owner to add it as a moderator first (the user decides).
-- Alternative (needs no chain change): post from "Terhemba - 2" (g1flg0…64d) and approve from "Terhemba" (g17zes…202), which IS a moderator. The shot table works either way; only the wallet labels in shots 3-5 swap.
+- Post the task from "Terhemba - 2" (g1flg0…64d). Approve it from "Terhemba" (g17zes…202), which is already a moderator (Moderators() lists only g17zes…202, checked on chain). No chain write and no realm change.
+- Shot 14 (expert): a REAL tester applies (the user is asking Erling or another friend). The owner's own wallets are never the applicant. If nobody has applied and been approved by recording day, the shot stops at /apply and says approval is reviewed by a moderator.
+- What a real approval needs, step by step: (1) the applicant is a registered, staked rater and opens /apply in Adena; (2) picks a non-general domain (e.g. coding), fills years, a short summary (20+ characters), a link (optional) and 3 to 5 answers to the domain questions, then signs the form in Adena (a signature, not a transaction); (3) the moderator (Terhemba g17zes…202) opens Review applications, connects Adena and signs in (signature), reads the application and clicks "Approve and grant badge", then approves the grant transaction in Adena; (4) the applicant's My record shows the badge. Applications are private and deleted after a decision, so only the applicant's own screen or the badge proves it; the applicant must agree to be filmed and uses only test text.

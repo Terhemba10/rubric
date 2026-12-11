@@ -10,9 +10,9 @@ Screens come from the live site (rubric-jury.vercel.app on rubric/v2). Every num
 |---|---|---|---|---|
 | 1 | Who checks the AI? Usually one rater, alone. | 0:00.5-0:04.2 | none (logo intro) | alone @ 0:03.3 |
 | 2 | Rubric uses a staked jury of humans and an AI judge, on Gno.land. | 0:06.7-0:11.2 | indigo ring on each card as it is named | staked @ 0:07.7 |
-| 3 | Anyone can post a task. Connect Adena, pick the type and a domain, then type your task. | 0:15.5-0:21.2 | post from 'Terhemba' (g17zes…202): click 'Connect', click type and domain, click the task box, typing effect | type @ 0:18.6 |
+| 3 | Anyone can post a task. Connect Adena, pick the type and a domain, then type your task. | 0:15.5-0:21.2 | post from 'Terhemba - 2' (g1flg0…64d): click 'Connect', click type and domain, click the task box, typing effect | type @ 0:18.6 |
 | 4 | The cost box shows the reward and a deposit, so you know the price before you post. | 0:25.0-0:30.0 | cursor circles the cost box; click 'Post'; Adena approve | cost @ 0:25.3 |
-| 5 | A moderator approves it, and it goes live. | 0:33.8-0:36.6 | approve from 'Terhemba - 2' (g1flg0…64d) once it is a moderator, else swap the two wallets (see appendix): click 'Approve' | approves @ 0:34.7 |
+| 5 | A moderator approves it, and it goes live. | 0:33.8-0:36.6 | approve from 'Terhemba' (g17zes…202, already a moderator): click 'Approve' | approves @ 0:34.7 |
 | 6 | Now the jury. When a task goes live, the chain draws jurors at random, weighted by stake. | 0:45.5-0:51.2 | cursor to the 'Jury' panel | draws @ 0:48.5 |
 | 7 | Open the case, read the rubric, and pick an answer. Then seal your vote. Your salt file downloads: keep it safe. | 0:54.1-1:01.2 | click an answer, click 'Seal vote', Adena approve | Seal @ 0:57.5 |
 | 8 | When voting ends, reveal. | 1:04.1-1:05.9 | click 'Reveal', Adena approve | reveal @ 1:05.0 |
@@ -56,7 +56,7 @@ Screens come from the live site (rubric-jury.vercel.app on rubric/v2). Every num
 11. Leaderboard zoom with an indigo ring on 'Gemini judge · AI'
 12. Case 9 page: the AI reasoning panel fades in
 13. Chips '7 of 7' and '4 of them: only vote revealed (outage)' (honest note)
-14. Live /apply page, then the moderator's Review applications, then the badge on My record (only a real approval; otherwise stop at /apply)
+14. Live /apply page, then the moderator's Review applications, then the badge on My record (a REAL tester applies, never the owner's wallets; if none has applied and been approved by recording day, stop at /apply)
 15. Open medical and coding cases with the 'experts only' tag
 16. Leaderboard with the six tester names, indigo rings in turn
 17. Chips '5 drawn · 100%' and 'No AI on #11, #12'
@@ -100,7 +100,8 @@ The user does every Adena approval; nothing with a seed phrase, private key, env
 9. The real outage banner (only if one can be captured honestly; otherwise use the logged wording as a caption) and the locked-wallet message only if it is deployed before recording.
 10. Closing: live link and GitHub repo page.
 
-## Poster and approver (wallets)
+## Poster and approver (wallets), user decision
 
-- Plan: post the task from "Terhemba" (g17zes…202); approve it from "Terhemba - 2" (g1flg0…64d). g1flg0…64d is NOT a moderator today (Moderators() lists only g17zes…202), so this needs the owner to add it as a moderator first (the user decides).
-- Alternative (needs no chain change): post from "Terhemba - 2" (g1flg0…64d) and approve from "Terhemba" (g17zes…202), which IS a moderator. The shot table works either way; only the wallet labels in shots 3-5 swap.
+- Post the task from "Terhemba - 2" (g1flg0…64d). Approve it from "Terhemba" (g17zes…202), which is already a moderator (Moderators() lists only g17zes…202, checked on chain). No chain write and no realm change.
+- Shot 14 (expert): a REAL tester applies (the user is asking Erling or another friend). The owner's own wallets are never the applicant. If nobody has applied and been approved by recording day, the shot stops at /apply and says approval is reviewed by a moderator.
+- What a real approval needs, step by step: (1) the applicant is a registered, staked rater and opens /apply in Adena; (2) picks a non-general domain (e.g. coding), fills years, a short summary (20+ characters), a link (optional) and 3 to 5 answers to the domain questions, then signs the form in Adena (a signature, not a transaction); (3) the moderator (Terhemba g17zes…202) opens Review applications, connects Adena and signs in (signature), reads the application and clicks "Approve and grant badge", then approves the grant transaction in Adena; (4) the applicant's My record shows the badge. Applications are private and deleted after a decision, so only the applicant's own screen or the badge proves it; the applicant must agree to be filmed and uses only test text.
