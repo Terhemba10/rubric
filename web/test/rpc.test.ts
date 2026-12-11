@@ -179,11 +179,11 @@ describe("sharing the health check between reads", () => {
       provider: async (url) => url,
     });
     await Promise.all([pool.run(async () => 1), pool.run(async () => 2), pool.run(async () => 3)]);
-    // three reads started together: one shared check before, and a fresh check after each
-    expect(statusCalls).toBe(4);
+    // three reads started together share one check, before and after
+    expect(statusCalls).toBe(1);
     const before = statusCalls;
     await pool.run(async () => 4);
-    expect(statusCalls - before).toBe(1); // reused pre-check, fresh post-check
+    expect(statusCalls - before).toBe(0); // the recent check covers both sides
     const sends = statusCalls;
     await pool.run(async () => 5, false);
     expect(statusCalls - sends).toBeGreaterThanOrEqual(1);

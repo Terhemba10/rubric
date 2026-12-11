@@ -40,7 +40,7 @@ export const pool = new RpcPool<GnoJSONRPCProvider>({
   urls: parseUrls(RPC_URLS_RAW, RPC_URL),
   chainId: CHAIN_ID,
   status: fetchStatus,
-  reuseMs: 1500,
+  reuseMs: 3000,
   provider: (url) => {
     let p = providers.get(url);
     if (!p) {

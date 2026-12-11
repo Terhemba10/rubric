@@ -164,7 +164,9 @@ export class RpcPool<P> {
         }
         const result = await withTimeout(fn(await this.o.provider(picked.url)), this.o.callTimeoutMs);
         // The balancer may switch nodes between requests: check again that the answer did not come from a lagging one.
-        const after = await this.pick().catch(() => null);
+        // A check made a moment ago (shared by reads that started together) counts: one more round trip per read doubled page loads.
+        const now = this.o.now();
+        const after = this.o.reuseMs > 0 && this.recent && now - this.recent.at < this.o.reuseMs ? this.recent.picked : await this.pick().catch(() => null);
         if (after?.behind && retry) {
           reason = "node is behind";
           await this.o.pause(300 * attempt);
