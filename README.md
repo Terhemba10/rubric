@@ -5,6 +5,14 @@
 [![gno test](https://github.com/Terhemba10/rubric/actions/workflows/gno-test.yml/badge.svg)](https://github.com/Terhemba10/rubric/actions/workflows/gno-test.yml)
 [![web](https://github.com/Terhemba10/rubric/actions/workflows/web.yml/badge.svg)](https://github.com/Terhemba10/rubric/actions/workflows/web.yml)
 
+> ### For judges
+> - **Live site:** <https://rubric-jury.vercel.app>
+> - **Demo video:** coming (link added when uploaded)
+> - **Try it in 10 minutes:** <https://rubric-jury.vercel.app/testers>
+> - **Realm on gnoweb:** <https://onyx.testnets.gno.land/r/nym-rubric001/rubric/v2>
+> - **GitHub:** <https://github.com/Terhemba10/rubric>
+> - Testnet only, test GNOT, unaudited. The outage story: [Surviving a real outage](#surviving-a-real-outage).
+
 **Rubric is a marketplace on Gno.land where anyone can get their AI's work checked by a staked, randomly drawn jury, and get paid in GNOT for checking it.** Jurors seal a vote, reveal it, and the majority decides. Those who agree earn the reward; those who disagree lose part of their stake. Every juror, human or AI, builds a public accuracy record on chain, and a Gemini AI judge sits on the same leaderboard. The jury engine is a reusable Gno package.
 
 - **Live site:** <https://rubric-jury.vercel.app>
@@ -31,20 +39,22 @@ If something does not load, the chain read may have failed (the public Onyx RPC 
 1. [Why Rubric, and how it helps Gno.land](#why-rubric-and-how-it-helps-gnoland)
 2. [How to use it](#how-to-use-it)
 3. [The build journey](#the-build-journey)
-4. [Honest status](#honest-status)
-5. [Links](#links)
-6. [Costs](#costs)
-7. [Domain tracks](#domain-tracks)
-8. [Architecture](#architecture)
-9. [Draw fairness](#draw-fairness-how-jurors-are-chosen-and-how-it-could-be-gamed)
-10. [Quantum readiness](#quantum-readiness)
-11. [Mainnet plan](#mainnet-plan)
-12. [Roadmap](#roadmap)
-13. [Tests](#tests)
-14. [The web app, the cloud job and alerts](#the-web-app)
-15. [Development](#development)
-16. [Review findings and fixes](#review-findings-and-fixes)
-17. [Licence](#licence)
+4. [Surviving a real outage](#surviving-a-real-outage)
+5. [What testers said](#what-testers-said)
+6. [Honest status](#honest-status)
+7. [Links](#links)
+8. [Costs](#costs)
+9. [Domain tracks](#domain-tracks)
+10. [Architecture](#architecture)
+11. [Draw fairness](#draw-fairness-how-jurors-are-chosen-and-how-it-could-be-gamed)
+12. [Quantum readiness](#quantum-readiness)
+13. [Mainnet plan](#mainnet-plan)
+14. [Roadmap](#roadmap)
+15. [Tests](#tests)
+16. [The web app, the cloud job and alerts](#the-web-app)
+17. [Development](#development)
+18. [Review findings and fixes](#review-findings-and-fixes)
+19. [Licence](#licence)
 
 ## Why Rubric, and how it helps Gno.land
 
@@ -113,6 +123,30 @@ Dates are from the commit log (the builder's local time, UTC+3; times in other p
 
 **Onyx RPC outages (10 Dec, from about 18:40 UTC).** The only documented public RPC returned 502s and timeouts, and a lagging node answered with old state (seats shown as not revealed after a reveal had succeeded). The web app now uses a health-checked endpoint pool, skips cloud jobs when the chain cannot be read, and shows a banner that disables Seal, Reveal and Post (`6a395fa`). Details: [docs/upstream-issues.md](docs/upstream-issues.md). Two fixes: the RPC pool above (`6a395fa`), and in CI a retry and cache of the on-chain dependency fetch so a testnet outage cannot fail the `gno test` run (`d055520`).
 
+## Surviving a real outage
+
+On 11 Dec 2026 the official Onyx RPC (`rpc.onyx.testnets.gno.land`) was down for about 10 hours while the chain itself, and gnoweb, stayed alive. What happened and what Rubric did:
+
+- **Fail-over.** The RPC pool moved to Adena's own default Onyx endpoint (`onyx.rpc.onbloc.xyz`), so the site kept reading and sending (`403863c`).
+- **Banner.** While no healthy node answered, the site showed a banner and turned off Seal, Reveal and Post. Votes already sent stay safe on chain.
+- **Missed-alert sweep.** Each run re-checks recent cases for every Telegram subscriber, so alerts for cases that were drawn and settled during the outage were still sent.
+- **Batch B** of test cases was posted through the backup endpoint.
+
+**The honest cost.** The realm penalises a missed commit even when the cause is an outage. The builder's two wallets (the Terhemba wallets) missed 4 cases (#2 to #5) and lost 0.4 GNOT per wallet. Nothing in the realm can undo that, because it is frozen. See R13 in [Honest status](#final-review-what-is-still-open) for the planned fix: a grace rule, or an outage-aware deadline extension, in a future realm version.
+
+## What testers said
+
+Six testers tried Rubric on 11 Dec 2026. In plain words (a summary, not quotes):
+
+1. **When the wallet is locked or disconnected**, and a tester tried to connect or vote, the app should say the wallet is locked, so they know to unlock Adena.
+2. **When Onyx is down, or any network problem happens**, the site should tell them. They liked that it does.
+
+[QUOTE — name]
+
+**What we did.**
+- Outage banner and backup RPC failover: **live** (see above).
+- A clear message for a locked wallet or a wrong network: **being built** by the web session. It is not claimed as done until it is deployed and has a commit hash here.
+
 ## Honest status
 
 | Level | What |
@@ -148,6 +182,7 @@ The final review of the whole repository is [docs/review-final.md](docs/review-f
 | R10 | Low | gnoweb render page omits image URLs and AI reasoning, and says votes stay sealed after reveals | Correct the text |
 | R11 | Low | One-step ownership transfer, a moderator can approve their own request, areas can be changed just before a draw, other small items | Two-step transfer, lock areas during a draw, other fixes |
 | R12 | Low | If the owner edits the quiz bank mid-quiz, a user can be asked different questions and burn an attempt | Snapshot the questions per attempt |
+| R13 | Medium | A missed commit is penalised even when the cause is a chain outage (on 11 Dec the two Terhemba wallets lost 0.4 GNOT each across 4 cases) | A grace rule, or an outage-aware deadline extension, in a future realm version |
 
 What this means today:
 
