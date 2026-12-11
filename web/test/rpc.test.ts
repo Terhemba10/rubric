@@ -123,6 +123,19 @@ describe("rpc pool", () => {
     await expect(pool.requireFresh()).rejects.toBeInstanceOf(ChainUnavailable);
   });
 
+  it("uses the second endpoint when the first times out, and refuses a wrong chain id on either", async () => {
+    const { read } = make({ a: [new Error("request timed out")], b: [ok(100)] });
+    expect(await read()).toBe("answer from b");
+    const wrong = make({ a: [{ ...ok(100), network: "gnoland-1" }], b: [{ ...ok(100), network: "test12" }] });
+    await expect(wrong.read()).rejects.toBeInstanceOf(ChainUnavailable);
+  });
+
+  it("the default list has both Onyx endpoints, and the env can replace it", async () => {
+    const cfg = await import("@/lib/config");
+    expect(parseUrls(cfg.DEFAULT_RPC_URLS, cfg.RPC_URL)).toEqual(["https://onyx.rpc.onbloc.xyz", "https://rpc.onyx.testnets.gno.land:443"]);
+    expect(parseUrls("https://x.example", cfg.RPC_URL)).toEqual(["https://x.example"]);
+  });
+
   it("accepts a configured list and ignores bad entries", () => {
     expect(parseUrls("https://a.example/, ftp://x, https://b.example", "https://d")).toEqual(["https://a.example", "https://b.example"]);
     expect(parseUrls(undefined, "https://d")).toEqual(["https://d"]);

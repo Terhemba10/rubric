@@ -3,7 +3,10 @@ export const CHAIN_ID = "onyx-1";
 export const CHAIN_NAME = "Onyx testnet";
 export const RPC_URL = "https://rpc.onyx.testnets.gno.land:443";
 /** Ordered list of RPC endpoints (comma-separated env). Only add endpoints verified to serve onyx-1 and to stay in sync. */
-export const RPC_URLS_RAW = process.env.NEXT_PUBLIC_RPC_URLS ?? process.env.RPC_URLS;
+export const RPC_URL_ADENA = "https://onyx.rpc.onbloc.xyz";
+/** Both Onyx endpoints: Adena's own default first (the official one has been timing out), then the official one. Set NEXT_PUBLIC_RPC_URLS (or RPC_URLS) to change the list. */
+export const DEFAULT_RPC_URLS = `${RPC_URL_ADENA},${RPC_URL}`;
+export const RPC_URLS_RAW = process.env.NEXT_PUBLIC_RPC_URLS || process.env.RPC_URLS || DEFAULT_RPC_URLS;
 export const GNOWEB_URL = "https://onyx.testnets.gno.land";
 
 // Which realm the app talks to. The defaults are the live v2 realm, so a deploy with no
