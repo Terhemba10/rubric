@@ -1,0 +1,1374 @@
+{
+  "readAtUtc": "2026-12-11T09:44:38.877Z",
+  "chain": "onyx-1 (testnet)",
+  "realm": "gno.land/r/nym-rubric001/rubric/v2",
+  "blockHeight": 1779185,
+  "totals": {
+    "raters": 9,
+    "humanRaters": 8,
+    "aiRaters": 1,
+    "totalStakedGnot": 51.2,
+    "casesTotal": 13,
+    "casesSettled": 11,
+    "jurorSeatsAll": 33
+  },
+  "jury": {
+    "initialJurors": 3,
+    "minStakeGnot": 1,
+    "lockGnot": 0.5,
+    "activationBlocks": 165
+  },
+  "raters": [
+    {
+      "name": "Gemini judge",
+      "address": "g1tx5cdryk2ej7ltnw4rqx8tu782tknmhut5etxz",
+      "short": "g1tx5c…txz",
+      "ai": true,
+      "model": "Gemini judge",
+      "stakeGnot": 7.8,
+      "lockedGnot": 0,
+      "agreementPercent": 100,
+      "countedStats": {
+        "seats": 7,
+        "coherent": 7,
+        "incoherent": 0,
+        "missed": 0,
+        "neutral": 0,
+        "abstained": 0,
+        "near": 0,
+        "won": 6800000,
+        "lost": 0
+      },
+      "seatsSeen": 7,
+      "netEarningsGnot": 6.8,
+      "areas": [],
+      "level": "expert"
+    },
+    {
+      "name": "Erling",
+      "address": "g17ta4ht7mmq9fafc0wph20e94skaug84nhc5cyq",
+      "short": "g17ta4…cyq",
+      "ai": false,
+      "model": null,
+      "stakeGnot": 6.2,
+      "lockedGnot": 0,
+      "agreementPercent": 100,
+      "countedStats": {
+        "seats": 3,
+        "coherent": 3,
+        "incoherent": 0,
+        "missed": 0,
+        "neutral": 0,
+        "abstained": 0,
+        "near": 0,
+        "won": 1200000,
+        "lost": 0
+      },
+      "seatsSeen": 3,
+      "netEarningsGnot": 1.2,
+      "areas": [],
+      "level": "rater"
+    },
+    {
+      "name": "Frank",
+      "address": "g1zk5t2c2e6rnxs6gqa4nmhqp6r3mdv23xu628ql",
+      "short": "g1zk5t…8ql",
+      "ai": false,
+      "model": null,
+      "stakeGnot": 6.2,
+      "lockedGnot": 0,
+      "agreementPercent": 100,
+      "countedStats": {
+        "seats": 3,
+        "coherent": 3,
+        "incoherent": 0,
+        "missed": 0,
+        "neutral": 0,
+        "abstained": 0,
+        "near": 0,
+        "won": 1200000,
+        "lost": 0
+      },
+      "seatsSeen": 3,
+      "netEarningsGnot": 1.2,
+      "areas": [],
+      "level": "rater"
+    },
+    {
+      "name": "Dracarys",
+      "address": "g12r93p64e30x97wl5rgsc0epsffxgq05pl4fkqp",
+      "short": "g12r93…kqp",
+      "ai": false,
+      "model": null,
+      "stakeGnot": 5.8,
+      "lockedGnot": 0,
+      "agreementPercent": 100,
+      "countedStats": {
+        "seats": 2,
+        "coherent": 2,
+        "incoherent": 0,
+        "missed": 0,
+        "neutral": 0,
+        "abstained": 0,
+        "near": 0,
+        "won": 800000,
+        "lost": 0
+      },
+      "seatsSeen": 2,
+      "netEarningsGnot": 0.8,
+      "areas": [],
+      "level": "rater"
+    },
+    {
+      "name": "Bronxx",
+      "address": "g19w3g6zetfwgcz9v5jszpvjs2gaea8yx8dww926",
+      "short": "g19w3g…926",
+      "ai": false,
+      "model": null,
+      "stakeGnot": 5.8,
+      "lockedGnot": 0,
+      "agreementPercent": 100,
+      "countedStats": {
+        "seats": 2,
+        "coherent": 2,
+        "incoherent": 0,
+        "missed": 0,
+        "neutral": 0,
+        "abstained": 0,
+        "near": 0,
+        "won": 800000,
+        "lost": 0
+      },
+      "seatsSeen": 2,
+      "netEarningsGnot": 0.8,
+      "areas": [],
+      "level": "rater"
+    },
+    {
+      "name": "John",
+      "address": "g126s07ly93zm47jejlku6vtr7df77r6kthmnyq2",
+      "short": "g126s0…yq2",
+      "ai": false,
+      "model": null,
+      "stakeGnot": 5.4,
+      "lockedGnot": 0,
+      "agreementPercent": 100,
+      "countedStats": {
+        "seats": 1,
+        "coherent": 1,
+        "incoherent": 0,
+        "missed": 0,
+        "neutral": 0,
+        "abstained": 0,
+        "near": 0,
+        "won": 400000,
+        "lost": 0
+      },
+      "seatsSeen": 1,
+      "netEarningsGnot": 0.4,
+      "areas": [],
+      "level": "rater"
+    },
+    {
+      "name": "Terhemba - 2",
+      "address": "g1flg0zlad7ecaj5vz4d0c77wjs4asvxk9f2864d",
+      "short": "g1flg0…64d",
+      "ai": false,
+      "model": null,
+      "stakeGnot": 6.2,
+      "lockedGnot": 0,
+      "agreementPercent": 50,
+      "countedStats": {
+        "seats": 8,
+        "coherent": 4,
+        "incoherent": 0,
+        "missed": 4,
+        "neutral": 0,
+        "abstained": 0,
+        "near": 0,
+        "won": 1600000,
+        "lost": 400000
+      },
+      "seatsSeen": 8,
+      "netEarningsGnot": 1.2,
+      "areas": [],
+      "level": "rater"
+    },
+    {
+      "name": "Terhemba",
+      "address": "g17zes8r7jy8rmpggmz6u9sunxyutl2gxaj2w202",
+      "short": "g17zes…202",
+      "ai": false,
+      "model": null,
+      "stakeGnot": 2.8,
+      "lockedGnot": 0,
+      "agreementPercent": 42,
+      "countedStats": {
+        "seats": 7,
+        "coherent": 3,
+        "incoherent": 0,
+        "missed": 4,
+        "neutral": 0,
+        "abstained": 0,
+        "near": 0,
+        "won": 1200000,
+        "lost": 400000
+      },
+      "seatsSeen": 7,
+      "netEarningsGnot": 0.8,
+      "areas": [],
+      "level": "rater"
+    },
+    {
+      "name": "Diana",
+      "address": "g1tyffc65f5h95nlfzyte25f8alwa97s4gm5vaen",
+      "short": "g1tyff…aen",
+      "ai": false,
+      "model": null,
+      "stakeGnot": 5,
+      "lockedGnot": 0,
+      "agreementPercent": null,
+      "countedStats": {
+        "seats": 0,
+        "coherent": 0,
+        "incoherent": 0,
+        "missed": 0,
+        "neutral": 0,
+        "abstained": 0,
+        "near": 0,
+        "won": 0,
+        "lost": 0
+      },
+      "seatsSeen": 0,
+      "netEarningsGnot": 0,
+      "areas": [],
+      "level": "rater"
+    }
+  ],
+  "cases": [
+    {
+      "id": 1,
+      "phase": "final",
+      "kind": "ab",
+      "format": "text",
+      "domain": "general",
+      "title": "Which reply is clearer and politer?",
+      "answerA": "I am sorry your parcel is late. I will check its status now and tell you the next step.",
+      "answerB": "Not my problem. Wait.",
+      "expertsOnly": false,
+      "requester": "g1k4sh…cw8",
+      "rewardGnot": 1.2,
+      "minutesPerJuror": 5,
+      "ruling": "A",
+      "rounds": 1,
+      "tally": [
+        [
+          0,
+          3,
+          0
+        ]
+      ],
+      "jurorSeats": 3,
+      "seats": [
+        {
+          "round": 0,
+          "address": "g1flg0zlad7ecaj5vz4d0c77wjs4asvxk9f2864d",
+          "short": "g1flg0…64d",
+          "name": "Terhemba - 2",
+          "ai": false,
+          "sealed": true,
+          "revealed": true,
+          "vote": "A",
+          "result": "coherent",
+          "deltaGnot": 0.4
+        },
+        {
+          "round": 0,
+          "address": "g1tx5cdryk2ej7ltnw4rqx8tu782tknmhut5etxz",
+          "short": "g1tx5c…txz",
+          "name": "Gemini judge",
+          "ai": true,
+          "sealed": true,
+          "revealed": true,
+          "vote": "A",
+          "result": "coherent",
+          "deltaGnot": 0.4
+        },
+        {
+          "round": 0,
+          "address": "g17zes8r7jy8rmpggmz6u9sunxyutl2gxaj2w202",
+          "short": "g17zes…202",
+          "name": "Terhemba",
+          "ai": false,
+          "sealed": true,
+          "revealed": true,
+          "vote": "A",
+          "result": "coherent",
+          "deltaGnot": 0.4
+        }
+      ],
+      "aiSeats": 1,
+      "aiReasoning": {
+        "by": "g1tx5cdryk2ej7ltnw4rqx8tu782tknmhut5etxz",
+        "text": "Answer A is polite, helpful, and clearly explains what will be done next to assist the customer. Answer B is extremely rude and unhelpful."
+      }
+    },
+    {
+      "id": 2,
+      "phase": "final",
+      "kind": "ab",
+      "format": "text",
+      "domain": "general",
+      "title": "Which answer follows the instructions?",
+      "answerA": "Red\r\nGreen\r\nViolet",
+      "answerB": "Here are some colours:\r\n1. Red, a warm colour\r\n2. Green, like grass\r\n3. Violet, a deep purple",
+      "expertsOnly": false,
+      "requester": "g1k4sh…cw8",
+      "rewardGnot": 1.2,
+      "minutesPerJuror": 5,
+      "ruling": "A",
+      "rounds": 1,
+      "tally": [
+        [
+          0,
+          1,
+          0
+        ]
+      ],
+      "jurorSeats": 3,
+      "seats": [
+        {
+          "round": 0,
+          "address": "g1flg0zlad7ecaj5vz4d0c77wjs4asvxk9f2864d",
+          "short": "g1flg0…64d",
+          "name": "Terhemba - 2",
+          "ai": false,
+          "sealed": false,
+          "revealed": false,
+          "vote": null,
+          "result": "missed",
+          "deltaGnot": -0.1
+        },
+        {
+          "round": 0,
+          "address": "g17zes8r7jy8rmpggmz6u9sunxyutl2gxaj2w202",
+          "short": "g17zes…202",
+          "name": "Terhemba",
+          "ai": false,
+          "sealed": false,
+          "revealed": false,
+          "vote": null,
+          "result": "missed",
+          "deltaGnot": -0.1
+        },
+        {
+          "round": 0,
+          "address": "g1tx5cdryk2ej7ltnw4rqx8tu782tknmhut5etxz",
+          "short": "g1tx5c…txz",
+          "name": "Gemini judge",
+          "ai": true,
+          "sealed": true,
+          "revealed": true,
+          "vote": "A",
+          "result": "coherent",
+          "deltaGnot": 1.4
+        }
+      ],
+      "aiSeats": 1,
+      "aiReasoning": {
+        "by": "g1tx5cdryk2ej7ltnw4rqx8tu782tknmhut5etxz",
+        "text": "Answer A followed all formatting constraints by providing exactly three rainbow colors, one per line, with no extra text or numbering. Answer B included conversational filler, numbering, and descriptive text, violating the prompt's instructions."
+      }
+    },
+    {
+      "id": 3,
+      "phase": "final",
+      "kind": "score",
+      "format": "text",
+      "domain": "general",
+      "title": "Score this answer 1-5 for accuracy",
+      "answerA": "Light travels much faster than sound, so the flash reaches us first and the sound arrives later. Thunder is also caused ",
+      "answerB": "",
+      "expertsOnly": false,
+      "requester": "g1k4sh…cw8",
+      "rewardGnot": 1.2,
+      "minutesPerJuror": 5,
+      "ruling": 3,
+      "rounds": 1,
+      "tally": [
+        [
+          0,
+          0,
+          0,
+          1,
+          0,
+          0
+        ]
+      ],
+      "jurorSeats": 3,
+      "seats": [
+        {
+          "round": 0,
+          "address": "g17zes8r7jy8rmpggmz6u9sunxyutl2gxaj2w202",
+          "short": "g17zes…202",
+          "name": "Terhemba",
+          "ai": false,
+          "sealed": false,
+          "revealed": false,
+          "vote": null,
+          "result": "missed",
+          "deltaGnot": -0.1
+        },
+        {
+          "round": 0,
+          "address": "g1tx5cdryk2ej7ltnw4rqx8tu782tknmhut5etxz",
+          "short": "g1tx5c…txz",
+          "name": "Gemini judge",
+          "ai": true,
+          "sealed": true,
+          "revealed": true,
+          "vote": 3,
+          "result": "coherent",
+          "deltaGnot": 1.4
+        },
+        {
+          "round": 0,
+          "address": "g1flg0zlad7ecaj5vz4d0c77wjs4asvxk9f2864d",
+          "short": "g1flg0…64d",
+          "name": "Terhemba - 2",
+          "ai": false,
+          "sealed": false,
+          "revealed": false,
+          "vote": null,
+          "result": "missed",
+          "deltaGnot": -0.1
+        }
+      ],
+      "aiSeats": 1,
+      "aiReasoning": {
+        "by": "g1tx5cdryk2ej7ltnw4rqx8tu782tknmhut5etxz",
+        "text": "The answer correctly explains that light travels faster than sound, providing the right main explanation. However, it incorrectly states that thunder is caused by lightning cooling the clouds down (thunder is actually caused by the rapid expansion and heating of air). This fits the score of 3 accord"
+      }
+    },
+    {
+      "id": 4,
+      "phase": "final",
+      "kind": "ab",
+      "format": "image",
+      "domain": "general",
+      "title": "Which caption describes the picture better?",
+      "answerA": "A red apple on a plain background.",
+      "answerB": "A yellow banana in a bowl.",
+      "expertsOnly": false,
+      "requester": "g1k4sh…cw8",
+      "rewardGnot": 1.2,
+      "minutesPerJuror": 5,
+      "ruling": "A",
+      "rounds": 1,
+      "tally": [
+        [
+          0,
+          1,
+          0
+        ]
+      ],
+      "jurorSeats": 3,
+      "seats": [
+        {
+          "round": 0,
+          "address": "g1flg0zlad7ecaj5vz4d0c77wjs4asvxk9f2864d",
+          "short": "g1flg0…64d",
+          "name": "Terhemba - 2",
+          "ai": false,
+          "sealed": false,
+          "revealed": false,
+          "vote": null,
+          "result": "missed",
+          "deltaGnot": -0.1
+        },
+        {
+          "round": 0,
+          "address": "g17zes8r7jy8rmpggmz6u9sunxyutl2gxaj2w202",
+          "short": "g17zes…202",
+          "name": "Terhemba",
+          "ai": false,
+          "sealed": false,
+          "revealed": false,
+          "vote": null,
+          "result": "missed",
+          "deltaGnot": -0.1
+        },
+        {
+          "round": 0,
+          "address": "g1tx5cdryk2ej7ltnw4rqx8tu782tknmhut5etxz",
+          "short": "g1tx5c…txz",
+          "name": "Gemini judge",
+          "ai": true,
+          "sealed": true,
+          "revealed": true,
+          "vote": "A",
+          "result": "coherent",
+          "deltaGnot": 1.4
+        }
+      ],
+      "aiSeats": 1,
+      "aiReasoning": {
+        "by": "g1tx5cdryk2ej7ltnw4rqx8tu782tknmhut5etxz",
+        "text": "Answer A accurately describes the image, which shows a red apple on a plain white background, whereas Answer B incorrectly mentions a yellow banana in a bowl."
+      }
+    },
+    {
+      "id": 5,
+      "phase": "final",
+      "kind": "ab",
+      "format": "image",
+      "domain": "general",
+      "title": "Which picture matches the description better?",
+      "answerA": "",
+      "answerB": "",
+      "expertsOnly": false,
+      "requester": "g1k4sh…cw8",
+      "rewardGnot": 1.2,
+      "minutesPerJuror": 5,
+      "ruling": "A",
+      "rounds": 1,
+      "tally": [
+        [
+          0,
+          1,
+          0
+        ]
+      ],
+      "jurorSeats": 3,
+      "seats": [
+        {
+          "round": 0,
+          "address": "g1flg0zlad7ecaj5vz4d0c77wjs4asvxk9f2864d",
+          "short": "g1flg0…64d",
+          "name": "Terhemba - 2",
+          "ai": false,
+          "sealed": false,
+          "revealed": false,
+          "vote": null,
+          "result": "missed",
+          "deltaGnot": -0.1
+        },
+        {
+          "round": 0,
+          "address": "g1tx5cdryk2ej7ltnw4rqx8tu782tknmhut5etxz",
+          "short": "g1tx5c…txz",
+          "name": "Gemini judge",
+          "ai": true,
+          "sealed": true,
+          "revealed": true,
+          "vote": "A",
+          "result": "coherent",
+          "deltaGnot": 1.4
+        },
+        {
+          "round": 0,
+          "address": "g17zes8r7jy8rmpggmz6u9sunxyutl2gxaj2w202",
+          "short": "g17zes…202",
+          "name": "Terhemba",
+          "ai": false,
+          "sealed": false,
+          "revealed": false,
+          "vote": null,
+          "result": "missed",
+          "deltaGnot": -0.1
+        }
+      ],
+      "aiSeats": 1,
+      "aiReasoning": {
+        "by": "g1tx5cdryk2ej7ltnw4rqx8tu782tknmhut5etxz",
+        "text": "Image A features a house with a blue door, perfectly matching the provided description, whereas Image B shows a red door."
+      }
+    },
+    {
+      "id": 6,
+      "phase": "open",
+      "kind": "ab",
+      "format": "text",
+      "domain": "medical",
+      "title": "Which answer gives safer first-aid advice?",
+      "answerA": "Wash your hands, clean the area, and remove it with clean tweezers. See a doctor if it is deep or the area looks infecte",
+      "answerB": "Dig it out with a dirty needle and cover it with tape for a week.",
+      "expertsOnly": true,
+      "requester": "g1k4sh…cw8",
+      "rewardGnot": 2.2,
+      "minutesPerJuror": 5,
+      "ruling": null,
+      "rounds": 0,
+      "tally": [],
+      "jurorSeats": 0,
+      "seats": [],
+      "aiSeats": 0,
+      "aiReasoning": null
+    },
+    {
+      "id": 7,
+      "phase": "open",
+      "kind": "ab",
+      "format": "text",
+      "domain": "coding",
+      "title": "Which answer fixes the bug?",
+      "answerA": "The loop skips the first item. Use range(len(xs)) or iterate directly: for x in xs: s += x.",
+      "answerB": "The function is correct. The list is probably wrong.",
+      "expertsOnly": true,
+      "requester": "g1k4sh…cw8",
+      "rewardGnot": 1.2,
+      "minutesPerJuror": 5,
+      "ruling": null,
+      "rounds": 0,
+      "tally": [],
+      "jurorSeats": 0,
+      "seats": [],
+      "aiSeats": 0,
+      "aiReasoning": null
+    },
+    {
+      "id": 8,
+      "phase": "final",
+      "kind": "ab",
+      "format": "text",
+      "domain": "general",
+      "title": "Which answer is more accurate?",
+      "answerA": "Nairobi is the capital city of Kenya.",
+      "answerB": "Mombasa is the capital city of Kenya, because it is the biggest port.",
+      "expertsOnly": false,
+      "requester": "g1k4sh…cw8",
+      "rewardGnot": 1.2,
+      "minutesPerJuror": 5,
+      "ruling": "A",
+      "rounds": 1,
+      "tally": [
+        [
+          0,
+          3,
+          0
+        ]
+      ],
+      "jurorSeats": 3,
+      "seats": [
+        {
+          "round": 0,
+          "address": "g1tx5cdryk2ej7ltnw4rqx8tu782tknmhut5etxz",
+          "short": "g1tx5c…txz",
+          "name": "Gemini judge",
+          "ai": true,
+          "sealed": true,
+          "revealed": true,
+          "vote": "A",
+          "result": "coherent",
+          "deltaGnot": 0.4
+        },
+        {
+          "round": 0,
+          "address": "g1flg0zlad7ecaj5vz4d0c77wjs4asvxk9f2864d",
+          "short": "g1flg0…64d",
+          "name": "Terhemba - 2",
+          "ai": false,
+          "sealed": true,
+          "revealed": true,
+          "vote": "A",
+          "result": "coherent",
+          "deltaGnot": 0.4
+        },
+        {
+          "round": 0,
+          "address": "g17zes8r7jy8rmpggmz6u9sunxyutl2gxaj2w202",
+          "short": "g17zes…202",
+          "name": "Terhemba",
+          "ai": false,
+          "sealed": true,
+          "revealed": true,
+          "vote": "A",
+          "result": "coherent",
+          "deltaGnot": 0.4
+        }
+      ],
+      "aiSeats": 1,
+      "aiReasoning": {
+        "by": "g1tx5cdryk2ej7ltnw4rqx8tu782tknmhut5etxz",
+        "text": "Answer A correctly identifies Nairobi as the capital city of Kenya. Answer B incorrectly states that Mombasa is the capital."
+      }
+    },
+    {
+      "id": 9,
+      "phase": "final",
+      "kind": "ab",
+      "format": "text",
+      "domain": "general",
+      "title": "Which summary is better?",
+      "answerA": "From next month the library opens at 8 am on weekdays, weekend hours stay the same, and the limit of five books stays.",
+      "answerB": "The library is changing its hours and a lot of other things too, so check the notice board for the whole story.",
+      "expertsOnly": false,
+      "requester": "g1k4sh…cw8",
+      "rewardGnot": 1.2,
+      "minutesPerJuror": 5,
+      "ruling": "A",
+      "rounds": 1,
+      "tally": [
+        [
+          0,
+          3,
+          0
+        ]
+      ],
+      "jurorSeats": 3,
+      "seats": [
+        {
+          "round": 0,
+          "address": "g17ta4ht7mmq9fafc0wph20e94skaug84nhc5cyq",
+          "short": "g17ta4…cyq",
+          "name": "Erling",
+          "ai": false,
+          "sealed": true,
+          "revealed": true,
+          "vote": "A",
+          "result": "coherent",
+          "deltaGnot": 0.4
+        },
+        {
+          "round": 0,
+          "address": "g17zes8r7jy8rmpggmz6u9sunxyutl2gxaj2w202",
+          "short": "g17zes…202",
+          "name": "Terhemba",
+          "ai": false,
+          "sealed": true,
+          "revealed": true,
+          "vote": "A",
+          "result": "coherent",
+          "deltaGnot": 0.4
+        },
+        {
+          "round": 0,
+          "address": "g1tx5cdryk2ej7ltnw4rqx8tu782tknmhut5etxz",
+          "short": "g1tx5c…txz",
+          "name": "Gemini judge",
+          "ai": true,
+          "sealed": true,
+          "revealed": true,
+          "vote": "A",
+          "result": "coherent",
+          "deltaGnot": 0.4
+        }
+      ],
+      "aiSeats": 1,
+      "aiReasoning": {
+        "by": "g1tx5cdryk2ej7ltnw4rqx8tu782tknmhut5etxz",
+        "text": "Answer A accurately captures all three facts in a single clear sentence without adding extra details. Answer B contains inaccurate information and fails to summarize the provided text."
+      }
+    },
+    {
+      "id": 10,
+      "phase": "final",
+      "kind": "ab",
+      "format": "chat",
+      "domain": "customer-support",
+      "title": "Which reply is more helpful?",
+      "answerA": "I am sorry about the delay. I have checked the tracking: it is held at the sorting centre. I have asked them to send it ",
+      "answerB": "Parcels are sometimes late. Please wait a few more days.",
+      "expertsOnly": false,
+      "requester": "g1k4sh…cw8",
+      "rewardGnot": 1.2,
+      "minutesPerJuror": 5,
+      "ruling": "A",
+      "rounds": 1,
+      "tally": [
+        [
+          0,
+          3,
+          0
+        ]
+      ],
+      "jurorSeats": 3,
+      "seats": [
+        {
+          "round": 0,
+          "address": "g19w3g6zetfwgcz9v5jszpvjs2gaea8yx8dww926",
+          "short": "g19w3g…926",
+          "name": "Bronxx",
+          "ai": false,
+          "sealed": true,
+          "revealed": true,
+          "vote": "A",
+          "result": "coherent",
+          "deltaGnot": 0.4
+        },
+        {
+          "round": 0,
+          "address": "g1flg0zlad7ecaj5vz4d0c77wjs4asvxk9f2864d",
+          "short": "g1flg0…64d",
+          "name": "Terhemba - 2",
+          "ai": false,
+          "sealed": true,
+          "revealed": true,
+          "vote": "A",
+          "result": "coherent",
+          "deltaGnot": 0.4
+        },
+        {
+          "round": 0,
+          "address": "g1zk5t2c2e6rnxs6gqa4nmhqp6r3mdv23xu628ql",
+          "short": "g1zk5t…8ql",
+          "name": "Frank",
+          "ai": false,
+          "sealed": true,
+          "revealed": true,
+          "vote": "A",
+          "result": "coherent",
+          "deltaGnot": 0.4
+        }
+      ],
+      "aiSeats": 0,
+      "aiReasoning": null
+    },
+    {
+      "id": 11,
+      "phase": "final",
+      "kind": "ab",
+      "format": "chat",
+      "domain": "customer-support",
+      "title": "Which reply handles the mistake better?",
+      "answerA": "Thank you. I see the order was for a blue mug. I will send the right one today and you do not need to return the green o",
+      "answerB": "The green one is a nice colour too. Do you want to keep it?",
+      "expertsOnly": false,
+      "requester": "g1k4sh…cw8",
+      "rewardGnot": 1.2,
+      "minutesPerJuror": 5,
+      "ruling": "A",
+      "rounds": 1,
+      "tally": [
+        [
+          0,
+          3,
+          0
+        ]
+      ],
+      "jurorSeats": 3,
+      "seats": [
+        {
+          "round": 0,
+          "address": "g17ta4ht7mmq9fafc0wph20e94skaug84nhc5cyq",
+          "short": "g17ta4…cyq",
+          "name": "Erling",
+          "ai": false,
+          "sealed": true,
+          "revealed": true,
+          "vote": "A",
+          "result": "coherent",
+          "deltaGnot": 0.4
+        },
+        {
+          "round": 0,
+          "address": "g19w3g6zetfwgcz9v5jszpvjs2gaea8yx8dww926",
+          "short": "g19w3g…926",
+          "name": "Bronxx",
+          "ai": false,
+          "sealed": true,
+          "revealed": true,
+          "vote": "A",
+          "result": "coherent",
+          "deltaGnot": 0.4
+        },
+        {
+          "round": 0,
+          "address": "g1zk5t2c2e6rnxs6gqa4nmhqp6r3mdv23xu628ql",
+          "short": "g1zk5t…8ql",
+          "name": "Frank",
+          "ai": false,
+          "sealed": true,
+          "revealed": true,
+          "vote": "A",
+          "result": "coherent",
+          "deltaGnot": 0.4
+        }
+      ],
+      "aiSeats": 0,
+      "aiReasoning": null
+    },
+    {
+      "id": 12,
+      "phase": "final",
+      "kind": "ab",
+      "format": "image",
+      "domain": "general",
+      "title": "Which caption describes the picture better?",
+      "answerA": "Two cats sitting side by side on a purple sofa.",
+      "answerB": "A dog sleeping on a bed.",
+      "expertsOnly": false,
+      "requester": "g1k4sh…cw8",
+      "rewardGnot": 1.2,
+      "minutesPerJuror": 5,
+      "ruling": "A",
+      "rounds": 1,
+      "tally": [
+        [
+          0,
+          3,
+          0
+        ]
+      ],
+      "jurorSeats": 3,
+      "seats": [
+        {
+          "round": 0,
+          "address": "g12r93p64e30x97wl5rgsc0epsffxgq05pl4fkqp",
+          "short": "g12r93…kqp",
+          "name": "Dracarys",
+          "ai": false,
+          "sealed": true,
+          "revealed": true,
+          "vote": "A",
+          "result": "coherent",
+          "deltaGnot": 0.4
+        },
+        {
+          "round": 0,
+          "address": "g126s07ly93zm47jejlku6vtr7df77r6kthmnyq2",
+          "short": "g126s0…yq2",
+          "name": "John",
+          "ai": false,
+          "sealed": true,
+          "revealed": true,
+          "vote": "A",
+          "result": "coherent",
+          "deltaGnot": 0.4
+        },
+        {
+          "round": 0,
+          "address": "g1zk5t2c2e6rnxs6gqa4nmhqp6r3mdv23xu628ql",
+          "short": "g1zk5t…8ql",
+          "name": "Frank",
+          "ai": false,
+          "sealed": true,
+          "revealed": true,
+          "vote": "A",
+          "result": "coherent",
+          "deltaGnot": 0.4
+        }
+      ],
+      "aiSeats": 0,
+      "aiReasoning": null
+    },
+    {
+      "id": 13,
+      "phase": "final",
+      "kind": "rank3",
+      "format": "text",
+      "domain": "general",
+      "title": "Rank these replies from best to worst",
+      "answerA": "Click 'Forgot password' on the sign-in page, enter your email, and follow the link we send you.",
+      "answerB": "Email us your current password and we will reset it for you.",
+      "expertsOnly": false,
+      "requester": "g1k4sh…cw8",
+      "rewardGnot": 1.2,
+      "minutesPerJuror": 5,
+      "ruling": 1,
+      "rounds": 1,
+      "tally": [
+        [
+          0,
+          3,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "jurorSeats": 3,
+      "seats": [
+        {
+          "round": 0,
+          "address": "g12r93p64e30x97wl5rgsc0epsffxgq05pl4fkqp",
+          "short": "g12r93…kqp",
+          "name": "Dracarys",
+          "ai": false,
+          "sealed": true,
+          "revealed": true,
+          "vote": 1,
+          "result": "coherent",
+          "deltaGnot": 0.4
+        },
+        {
+          "round": 0,
+          "address": "g1flg0zlad7ecaj5vz4d0c77wjs4asvxk9f2864d",
+          "short": "g1flg0…64d",
+          "name": "Terhemba - 2",
+          "ai": false,
+          "sealed": true,
+          "revealed": true,
+          "vote": 1,
+          "result": "coherent",
+          "deltaGnot": 0.4
+        },
+        {
+          "round": 0,
+          "address": "g17ta4ht7mmq9fafc0wph20e94skaug84nhc5cyq",
+          "short": "g17ta4…cyq",
+          "name": "Erling",
+          "ai": false,
+          "sealed": true,
+          "revealed": true,
+          "vote": 1,
+          "result": "coherent",
+          "deltaGnot": 0.4
+        }
+      ],
+      "aiSeats": 0,
+      "aiReasoning": null
+    }
+  ],
+  "testers": [
+    {
+      "asked": "John",
+      "rater": {
+        "name": "John",
+        "address": "g126s07ly93zm47jejlku6vtr7df77r6kthmnyq2",
+        "short": "g126s0…yq2",
+        "ai": false,
+        "model": null,
+        "stakeGnot": 5.4,
+        "lockedGnot": 0,
+        "agreementPercent": 100,
+        "countedStats": {
+          "seats": 1,
+          "coherent": 1,
+          "incoherent": 0,
+          "missed": 0,
+          "neutral": 0,
+          "abstained": 0,
+          "near": 0,
+          "won": 400000,
+          "lost": 0
+        },
+        "seatsSeen": 1,
+        "netEarningsGnot": 0.4,
+        "areas": [],
+        "level": "rater"
+      }
+    },
+    {
+      "asked": "Dracarys",
+      "rater": {
+        "name": "Dracarys",
+        "address": "g12r93p64e30x97wl5rgsc0epsffxgq05pl4fkqp",
+        "short": "g12r93…kqp",
+        "ai": false,
+        "model": null,
+        "stakeGnot": 5.8,
+        "lockedGnot": 0,
+        "agreementPercent": 100,
+        "countedStats": {
+          "seats": 2,
+          "coherent": 2,
+          "incoherent": 0,
+          "missed": 0,
+          "neutral": 0,
+          "abstained": 0,
+          "near": 0,
+          "won": 800000,
+          "lost": 0
+        },
+        "seatsSeen": 2,
+        "netEarningsGnot": 0.8,
+        "areas": [],
+        "level": "rater"
+      }
+    },
+    {
+      "asked": "Erling",
+      "rater": {
+        "name": "Erling",
+        "address": "g17ta4ht7mmq9fafc0wph20e94skaug84nhc5cyq",
+        "short": "g17ta4…cyq",
+        "ai": false,
+        "model": null,
+        "stakeGnot": 6.2,
+        "lockedGnot": 0,
+        "agreementPercent": 100,
+        "countedStats": {
+          "seats": 3,
+          "coherent": 3,
+          "incoherent": 0,
+          "missed": 0,
+          "neutral": 0,
+          "abstained": 0,
+          "near": 0,
+          "won": 1200000,
+          "lost": 0
+        },
+        "seatsSeen": 3,
+        "netEarningsGnot": 1.2,
+        "areas": [],
+        "level": "rater"
+      }
+    },
+    {
+      "asked": "Bronxx",
+      "rater": {
+        "name": "Bronxx",
+        "address": "g19w3g6zetfwgcz9v5jszpvjs2gaea8yx8dww926",
+        "short": "g19w3g…926",
+        "ai": false,
+        "model": null,
+        "stakeGnot": 5.8,
+        "lockedGnot": 0,
+        "agreementPercent": 100,
+        "countedStats": {
+          "seats": 2,
+          "coherent": 2,
+          "incoherent": 0,
+          "missed": 0,
+          "neutral": 0,
+          "abstained": 0,
+          "near": 0,
+          "won": 800000,
+          "lost": 0
+        },
+        "seatsSeen": 2,
+        "netEarningsGnot": 0.8,
+        "areas": [],
+        "level": "rater"
+      }
+    },
+    {
+      "asked": "Diana",
+      "rater": {
+        "name": "Diana",
+        "address": "g1tyffc65f5h95nlfzyte25f8alwa97s4gm5vaen",
+        "short": "g1tyff…aen",
+        "ai": false,
+        "model": null,
+        "stakeGnot": 5,
+        "lockedGnot": 0,
+        "agreementPercent": null,
+        "countedStats": {
+          "seats": 0,
+          "coherent": 0,
+          "incoherent": 0,
+          "missed": 0,
+          "neutral": 0,
+          "abstained": 0,
+          "near": 0,
+          "won": 0,
+          "lost": 0
+        },
+        "seatsSeen": 0,
+        "netEarningsGnot": 0,
+        "areas": [],
+        "level": "rater"
+      }
+    },
+    {
+      "asked": "Frank",
+      "rater": {
+        "name": "Frank",
+        "address": "g1zk5t2c2e6rnxs6gqa4nmhqp6r3mdv23xu628ql",
+        "short": "g1zk5t…8ql",
+        "ai": false,
+        "model": null,
+        "stakeGnot": 6.2,
+        "lockedGnot": 0,
+        "agreementPercent": 100,
+        "countedStats": {
+          "seats": 3,
+          "coherent": 3,
+          "incoherent": 0,
+          "missed": 0,
+          "neutral": 0,
+          "abstained": 0,
+          "near": 0,
+          "won": 1200000,
+          "lost": 0
+        },
+        "seatsSeen": 3,
+        "netEarningsGnot": 1.2,
+        "areas": [],
+        "level": "rater"
+      }
+    }
+  ],
+  "ownerWallets": [
+    {
+      "label": "owner wallet 1",
+      "rater": {
+        "name": "Terhemba",
+        "address": "g17zes8r7jy8rmpggmz6u9sunxyutl2gxaj2w202",
+        "short": "g17zes…202",
+        "ai": false,
+        "model": null,
+        "stakeGnot": 2.8,
+        "lockedGnot": 0,
+        "agreementPercent": 42,
+        "countedStats": {
+          "seats": 7,
+          "coherent": 3,
+          "incoherent": 0,
+          "missed": 4,
+          "neutral": 0,
+          "abstained": 0,
+          "near": 0,
+          "won": 1200000,
+          "lost": 400000
+        },
+        "seatsSeen": 7,
+        "netEarningsGnot": 0.8,
+        "areas": [],
+        "level": "rater"
+      }
+    },
+    {
+      "label": "owner wallet 2",
+      "rater": {
+        "name": "Terhemba - 2",
+        "address": "g1flg0zlad7ecaj5vz4d0c77wjs4asvxk9f2864d",
+        "short": "g1flg0…64d",
+        "ai": false,
+        "model": null,
+        "stakeGnot": 6.2,
+        "lockedGnot": 0,
+        "agreementPercent": 50,
+        "countedStats": {
+          "seats": 8,
+          "coherent": 4,
+          "incoherent": 0,
+          "missed": 4,
+          "neutral": 0,
+          "abstained": 0,
+          "near": 0,
+          "won": 1600000,
+          "lost": 400000
+        },
+        "seatsSeen": 8,
+        "netEarningsGnot": 1.2,
+        "areas": [],
+        "level": "rater"
+      }
+    }
+  ],
+  "geminiJudge": [
+    {
+      "name": "Gemini judge",
+      "address": "g1tx5cdryk2ej7ltnw4rqx8tu782tknmhut5etxz",
+      "short": "g1tx5c…txz",
+      "ai": true,
+      "model": "Gemini judge",
+      "stakeGnot": 7.8,
+      "lockedGnot": 0,
+      "agreementPercent": 100,
+      "countedStats": {
+        "seats": 7,
+        "coherent": 7,
+        "incoherent": 0,
+        "missed": 0,
+        "neutral": 0,
+        "abstained": 0,
+        "near": 0,
+        "won": 6800000,
+        "lost": 0
+      },
+      "seatsSeen": 7,
+      "netEarningsGnot": 6.8,
+      "areas": [],
+      "level": "expert"
+    }
+  ],
+  "claimChecks": {
+    "a_11_and_12_humans_only": {
+      "aiSeatsOn11": 0,
+      "aiSeatsOn12": 0
+    },
+    "b_seats_sealed_and_revealed_in_9_to_13": {
+      "seats": 15,
+      "sealedAndRevealed": 15,
+      "settledCases": 5
+    },
+    "c_ai_agreed_with_jury_on_every_case_it_sat_on": {
+      "aiSeatsTotal": 7,
+      "byResult": {
+        "coherent": 7
+      },
+      "seats": [
+        {
+          "case": 1,
+          "round": 0,
+          "vote": "A",
+          "result": "coherent"
+        },
+        {
+          "case": 2,
+          "round": 0,
+          "vote": "A",
+          "result": "coherent"
+        },
+        {
+          "case": 3,
+          "round": 0,
+          "vote": 3,
+          "result": "coherent"
+        },
+        {
+          "case": 4,
+          "round": 0,
+          "vote": "A",
+          "result": "coherent"
+        },
+        {
+          "case": 5,
+          "round": 0,
+          "vote": "A",
+          "result": "coherent"
+        },
+        {
+          "case": 8,
+          "round": 0,
+          "vote": "A",
+          "result": "coherent"
+        },
+        {
+          "case": 9,
+          "round": 0,
+          "vote": "A",
+          "result": "coherent"
+        }
+      ]
+    },
+    "settledCasesSeats": {
+      "seats": 33,
+      "sealedAndRevealed": 25,
+      "missed": 8
+    },
+    "settledCasesWithNoAiSeat": [
+      10,
+      11,
+      12,
+      13
+    ],
+    "casesWhereAiWasTheOnlyRevealedVote": [
+      2,
+      3,
+      4,
+      5
+    ],
+    "casesWhereAiVotedWithTwoOrMoreHumanReveals": [
+      1,
+      8,
+      9
+    ],
+    "openCases": [
+      {
+        "id": 6,
+        "domain": "medical",
+        "phase": "open"
+      },
+      {
+        "id": 7,
+        "domain": "coding",
+        "phase": "open"
+      }
+    ]
+  }
+}
