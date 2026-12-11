@@ -72,7 +72,7 @@ Two tracks: **General** (images, captions, prompts, chat, instructions; anyone w
 
 ## How to use it
 
-Everything below is on the Onyx testnet with free test GNOT. Screenshots will be added after the final bug fixes (the list is in [docs/screenshots-todo.md](docs/screenshots-todo.md)).
+Everything below is on the Onyx testnet with free test GNOT.
 
 ### A. Post a task (customer)
 
