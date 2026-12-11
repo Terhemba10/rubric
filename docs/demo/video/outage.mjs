@@ -1,7 +1,7 @@
 // records the site's real outage banner: both RPC hosts blocked in the recording browser only, then unblocked
 import { chromium } from "playwright-core";
 const b = await chromium.launch({ executablePath: "C:/Users/alumo/AppData/Local/ms-playwright/chromium_headless_shell-1255/chrome-headless-shell-win64/chrome-headless-shell.exe" });
-const ctx = await b.newContext({ viewport: { width: 1440, height: 900 }, colorScheme: "light" });
+const ctx = await b.newContext({ viewport: { width: 1440, height: 900 }, colorScheme: "light", deviceScaleFactor: 2 });
 const p = await ctx.newPage();
 let block = true;
 await ctx.route(/onyx\.rpc\.onbloc\.xyz|rpc\.onyx\.testnets\.gno\.land/, (r) => (block ? r.abort() : r.continue()));

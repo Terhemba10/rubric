@@ -6,6 +6,7 @@ import { loadFont as loadMono } from "@remotion/google-fonts/JetBrainsMono";
 import words from "./words.json";
 import v3 from "./v3.json";
 import v4 from "./v4.json";
+import v5 from "./v5.json";
 
 const inter = loadInter("normal", { weights: ["400", "500", "600", "700"], subsets: ["latin"] }).fontFamily;
 const grot = loadGrotesk("normal", { weights: ["500", "700"], subsets: ["latin"] }).fontFamily;
@@ -577,9 +578,126 @@ const Final: React.FC = () => (
   </AbsoluteFill>
 );
 
+/* ---------- v2 fast cut: screens fill the frame, push-ins on the spoken element, whip transitions ---------- */
+const W5 = 0.3, GAP5 = 0.35;
+const bnd5 = (i: number) => (i === 0 ? 0 : v5[i].start - W5);
+const TOTAL5 = v5[v5.length - 1].start + v5[v5.length - 1].dur + 0.7;
+type Tg = [number, number, number, number, number?, number?]; // t, page x, page y, zoom, rx, ry
+type Rg = { t: number; to?: number; x: number; y: number; w: number; h: number; img?: number };
+type Cu = { t: number; x: number; y: number; click?: boolean }[];
+const clampc = (x: number, y: number, z: number, h: number) => {
+  const cx = 1440 * z <= 1920 ? 720 : Math.min(Math.max(x, 960 / z), 1440 - 960 / z);
+  const cy = h * z <= 1080 ? h / 2 + 40 / z : Math.min(Math.max(y, 500 / z), h - 580 / z);
+  return [cx, cy];
+};
+const Real5: React.FC<{ imgs: { src: string; h: number }[]; swap?: number[]; tg: Tg[]; rings?: Rg[]; cursor?: Cu; veil?: number }> = ({ imgs, swap = [], tg, rings = [], cursor: cursorIn = [], veil = 0 }) => {
+  const t = useT();
+  const cursor: Cu = []; cursorIn.forEach((c) => { const p = cursor.length ? cursor[cursor.length - 1].t : -9; cursor.push({ ...c, t: Math.max(c.t, p + 0.25) }); });
+  const cur = Math.min(swap.filter((x) => t >= x).length, imgs.length - 1), img = imgs[cur];
+  // keyframes: hold, then a quick move (<= 0.7 s) to each target
+  const kt: number[] = [], kv: number[][] = [];
+  const tgs: Tg[] = []; tg.forEach((g) => { const prev = tgs.length ? tgs[tgs.length - 1][0] : -1; tgs.push([Math.max(g[0], prev + 0.08), ...g.slice(1)] as Tg); });
+  tgs.forEach((g, i) => {
+    const [cx, cy] = clampc(g[1], g[2], g[3], img.h); const v = [cx, cy, g[3], g[4] ?? 3, g[5] ?? (i % 2 ? -4 : 4)];
+    if (i > 0) { const mv = Math.min(0.7, (g[0] - tgs[i - 1][0]) * 0.9); kt.push(Math.max(g[0] - mv, kt[kt.length - 1] + 0.01)); kv.push(kv[kv.length - 1]); }
+    kt.push(Math.max(g[0], kt.length ? kt[kt.length - 1] + 0.01 : g[0])); kv.push(v);
+  });
+  const ks = kt;
+  const cv = (k: number) => interpolate(t, ks, kv.map((v) => v[k]), { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: ease });
+  const z = cv(2) * (1 + 0.012 * t), pulse = 1 + Math.sin(t * 5) * 0.05;
+  const cx = cv(0), cy = cv(1);
+  const px = cursor.length ? interpolate(t, cursor.flatMap((c, k) => [Math.max(k ? cursor[k - 1].t + 0.1 : 0, c.t - 0.5), c.t]), cursor.flatMap((c, k) => [k ? cursor[k - 1].x : 1200, c.x]), { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: ease }) : 0;
+  const py = cursor.length ? interpolate(t, cursor.flatMap((c, k) => [Math.max(k ? cursor[k - 1].t + 0.1 : 0, c.t - 0.5), c.t]), cursor.flatMap((c, k) => [k ? cursor[k - 1].y : 700, c.y]), { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: ease }) : 0;
+  return (
+    <AbsoluteFill style={{ perspective: 2400 }}>
+      <div style={{ position: "absolute", left: 960, top: 500, width: 0, height: 0, transformStyle: "preserve-3d", transform: `rotateX(${cv(3)}deg) rotateY(${cv(4) + Math.sin(t * 0.9) * 1.2}deg) scale(${z})` }}>
+        <div style={{ position: "absolute", left: -cx, top: -cy, width: 1440, height: img.h, borderRadius: 14, overflow: "hidden", boxShadow: "0 40px 100px rgba(15,23,42,0.28)", background: "#fff" }}>
+          <Img src={staticFile(img.src)} style={{ width: 1440, height: img.h, display: "block" }} />
+          {rings.filter((r) => (r.img ?? 0) === cur).map((r, i) => {
+            const a = Math.min(fade(t, r.t, 0.18), 1 - fade(t, r.to ?? 999, 0.18));
+            return a > 0.01 ? <div key={i} style={{ position: "absolute", left: r.x - 5, top: r.y - 4, width: r.w + 10, height: r.h + 8, borderRadius: 10, border: `3.5px solid ${C.ind}`, boxShadow: `0 0 ${30 * pulse}px ${5 * pulse}px rgba(67,56,202,0.5)`, background: "rgba(67,56,202,0.06)", opacity: a, boxSizing: "border-box" }} /> : null;
+          })}
+          {cursor.filter((c) => c.click && t >= c.t && t < c.t + 0.6).map((c, i) => { const k = (t - c.t) / 0.6; return <div key={i} style={{ position: "absolute", left: c.x - 50 * k - 6, top: c.y - 50 * k - 6, width: 100 * k + 12, height: 100 * k + 12, borderRadius: 999, border: `3.5px solid ${C.ind}`, opacity: 1 - k, background: `rgba(67,56,202,${0.22 * (1 - k)})` }} />; })}
+          {cursor.length > 0 && <svg width="34" height="40" viewBox="0 0 24 28" style={{ position: "absolute", left: px - 2, top: py - 2, filter: "drop-shadow(0 4px 6px rgba(15,23,42,0.4))", transform: `scale(${cursor.some((c) => c.click && t >= c.t && t < c.t + 0.15) ? 0.8 : 1})`, transformOrigin: "3px 2px" }}><path d="M3 2l0 19 5-4.6 3.4 7.8 3-1.4-3.4-7.6 7-.2z" fill="#0F172A" stroke="#fff" strokeWidth="1.6" strokeLinejoin="round" /></svg>}
+        </div>
+      </div>
+      {veil > 0 && <AbsoluteFill style={{ background: `rgba(247,248,250,${veil})` }} />}
+    </AbsoluteFill>
+  );
+};
+const Pop: React.FC<{ at: number; x?: number; y: number; size?: number; cap?: string; tone?: "ind" | "amber"; children: React.ReactNode; rot?: number }> = ({ at, x = 960, y, size = 64, cap, tone = "ind", children, rot = 0 }) => {
+  const t = useT(), f = useCurrentFrame(), { fps } = useVideoConfig();
+  const sp = spring({ frame: Math.max(0, f - Math.round(at * FPS)), fps, config: { damping: 11, stiffness: 190, mass: 0.6 } });
+  if (t < at) return null;
+  const col = tone === "ind" ? C.ind : C.amber;
+  return (
+    <div style={{ position: "absolute", left: x, top: y, transform: `translate(-50%,0) scale(${0.4 + 0.6 * sp}) rotate(${(1 - sp) * rot}deg)`, opacity: Math.min(1, sp * 2), textAlign: "center" }}>
+      <div style={{ display: "inline-block", background: tone === "ind" ? "#fff" : C.amberSoft, border: `4px solid ${col}`, color: col, borderRadius: 999, padding: "10px 40px", fontFamily: grot, fontWeight: 700, fontSize: size, whiteSpace: "nowrap", boxShadow: "0 18px 60px rgba(67,56,202,0.35)" }}>{children}</div>
+      {cap && <div style={{ marginTop: 10, display: "inline-block", fontFamily: inter, fontWeight: 600, fontSize: Math.round(size * 0.46), color: C.ink, background: "rgba(255,255,255,0.92)", borderRadius: 12, padding: "4px 16px" }}>{cap}</div>}
+    </div>
+  );
+};
+const LBT5 = { src: "shots/leaderboard-tall.png", h: 1331 }, C9T5 = { src: "shots/case9-tall.png", h: 1562 }, C11T5 = { src: "shots/case11-tall.png", h: 1408 }, C12T5 = { src: "shots/case12-tall.png", h: 1694 }, C6T5 = { src: "shots/case6-tall.png", h: 980 };
+const rowL = (y: number, h = 65) => ({ x: 281, y, w: 1118, h });
+const FShot5: React.FC<{ i: number }> = ({ i }) => {
+  const shot = v5[i], t = useT(), f = useCurrentFrame(), { fps } = useVideoConfig();
+  const lead = shot.start - bnd5(i), n = shot.n;
+  const an = shot.anch as unknown as Record<string, number>;
+  const A = (w: string) => lead + (an[w] ?? 0);
+  const F = (x: number) => lead + shot.dur * x;
+  const wide = (y = 450, z = 1.15): Tg => [0, 720, y, z, 9, 14];
+  let body: React.ReactNode = null, bgOnly = false;
+  switch (n) {
+    case 1: body = <><Real5 imgs={[LBT5]} tg={[[0, 840, 700, 1.0, 9, 14], [A("Six") + 0.5, 840, 640, 1.55, 3, 4], [A("Fifteen") + 0.4, 840, 560, 1.45, 3, -4], [A("seven") - 0.2, 780, 412, 2.0, 3, 4], [F(0.97), 840, 520, 1.3, 3, -3]]} rings={[{ t: A("Six") + 0.5, to: A("Fifteen") - 0.2, x: 281, y: 457, w: 1118, h: 490 }, { t: A("seven") + 0.1, ...rowL(367, 90) }]} />
+      <Pop at={A("Six")} x={270} y={70} size={54} rot={-6}>6 real testers</Pop><Pop at={A("Fifteen")} x={930} y={70} size={54} cap="cases #9–#13" rot={4}>15/15 votes revealed</Pop><Pop at={A("seven")} x={1530} y={70} size={54} cap="matched the ruling" rot={-4}>AI judge 7/7</Pop></>; break;
+    case 2: bgOnly = true; body = <><Headline from={0.15} top={100} size={104}>Who checks the AI?</Headline><Cards w={500} h={320} top={400} gap={80} items={[{ icon: "💰", title: "Staked", body: "Tokens behind every vote", from: A("staked") }, { icon: "🎲", title: "Random", body: "Jurors drawn by chance", from: A("humans") - 0.2 }, { icon: "🧑‍⚖️", title: "Humans + AI judge", body: "One leaderboard", from: A("humans") }]} steps={[{ t: A("staked"), p: 0 }, { t: A("humans") - 0.2, p: 1 }, { t: A("humans"), p: 2 }]} /></>; break;
+    case 3: body = <Real5 imgs={[{ src: "shots/review-pending.png", h: 900 }]} tg={[wide(), [A("post") + 0.6, 840, 355, 1.7], [A("queue.") - 0.2, 1100, 345, 2.3]]} rings={[{ t: A("post") + 0.5, to: A("queue.") - 0.2, x: 280, y: 297, w: 1120, h: 110 }, { t: A("queue.") - 0.1, x: 1286, y: 326, w: 95, h: 35 }]} cursor={[{ t: A("queue.") + 0.2, x: 1333, y: 343, click: true }]} />; break;
+    case 4: body = <Real5 imgs={[{ src: "shots/review-approved.png", h: 900 }]} tg={[wide(), [A("moderator") + 0.3, 560, 215, 2.2], [A("become") - 0.3, 1100, 355, 2.1]]} rings={[{ t: A("moderator") + 0.3, to: A("become") - 0.4, x: 436, y: 183, w: 99, h: 41 }, { t: A("become") - 0.3, x: 1172, y: 326, w: 104, h: 34 }]} cursor={[{ t: A("moderator") + 0.5, x: 485, y: 204, click: true }, { t: A("become") + 0.1, x: 1224, y: 343, click: true }]} />; break;
+    case 5: body = <Real5 imgs={[{ src: "shots/review-approved.png", h: 900 }, C9T5]} swap={[A("each") - 0.4]} tg={[wide(), [A("reward") + 0.2, 600, 367, 2.6], [A("each") - 0.2, 840, 990, 1.9], [F(0.96), 480, 990, 2.3]]} rings={[{ t: A("reward") + 0.1, x: 405, y: 358, w: 125, h: 20 }, { t: A("each") - 0.2, img: 1, x: 280, y: 948, w: 415, h: 92 }]} />; break;
+    case 6: body = <Real5 imgs={[C9T5]} tg={[wide(), [A("prompt,") - 0.1, 840, 300, 1.7], [A("answers,") - 0.1, 840, 470, 1.8], [A("rubric.") - 0.1, 840, 730, 1.8]]} rings={[{ t: A("prompt,") - 0.1, to: A("answers,") - 0.1, x: 280, y: 233, w: 1120, h: 148 }, { t: A("answers,") - 0.1, to: A("rubric.") - 0.1, x: 280, y: 410, w: 1120, h: 121 }, { t: A("rubric.") - 0.1, x: 280, y: 680, w: 1120, h: 90 }]} cursor={[{ t: A("prompt,"), x: 900, y: 295 }, { t: A("answers,"), x: 700, y: 480 }, { t: A("rubric."), x: 800, y: 735 }]} />; break;
+    case 7: body = <Real5 imgs={[C9T5]} tg={[wide(), [A("draws") - 0.1, 560, 186, 2.0], [A("seals") - 0.1, 700, 186, 2.0], [A("reveals") - 0.1, 990, 186, 2.0], [F(0.9), 1260, 186, 2.0]]} rings={[{ t: A("draws") - 0.1, to: A("seals") - 0.1, x: 280, y: 167, w: 273, h: 38 }, { t: A("seals") - 0.1, to: A("reveals") - 0.1, x: 562, y: 167, w: 273, h: 38 }, { t: A("reveals") - 0.1, to: F(0.9), x: 844, y: 167, w: 273, h: 38 }, { t: F(0.9), x: 1126, y: 167, w: 274, h: 38 }]} cursor={[{ t: A("draws"), x: 420, y: 190 }, { t: A("seals"), x: 700, y: 190 }, { t: A("reveals"), x: 980, y: 190 }, { t: F(0.92), x: 1260, y: 190 }]} />; break;
+    case 8: body = <Real5 imgs={[C9T5]} tg={[wide(900), [A("three") - 0.4, 700, 1360, 2.3], [A("seat") - 0.3, 480, 990, 2.2], [A("vote") - 0.3, 700, 1360, 2.0]]} rings={[{ t: A("three") - 0.4, to: A("seat") - 0.3, x: 280, y: 1318, w: 1120, h: 86 }, { t: A("seat") - 0.3, to: A("vote") - 0.3, x: 280, y: 948, w: 415, h: 92 }, { t: A("vote") - 0.3, x: 280, y: 1318, w: 1120, h: 86 }]} cursor={[{ t: A("three"), x: 585, y: 1380 }, { t: A("seat"), x: 488, y: 990 }, { t: A("vote"), x: 600, y: 1380 }]} />; break;
+    case 9: body = <Real5 imgs={[C9T5]} tg={[wide(1100), [A("reasoning") - 0.2, 840, 1190, 1.9], [A("changes") - 0.3, 1000, 1222, 2.4]]} rings={[{ t: A("reasoning") - 0.2, to: A("changes") - 0.3, x: 280, y: 1134, w: 1120, h: 116 }, { t: A("changes") - 0.3, x: 300, y: 1206, w: 760, h: 30 }]} cursor={[{ t: A("reasoning"), x: 800, y: 1170 }, { t: A("changes"), x: 900, y: 1222 }]} />; break;
+    case 10: body = <Real5 imgs={[LBT5]} tg={[wide(), [A("Gemini.") - 0.2, 700, 412, 1.9], [A("stakes") + 0.1, 1250, 412, 2.2], [A("leaderboard.") - 0.3, 840, 600, 1.25]]} rings={[{ t: A("Gemini.") - 0.2, to: A("leaderboard.") - 0.3, ...rowL(367, 90) }, { t: A("stakes") + 0.1, to: A("leaderboard.") - 0.3, x: 1252, y: 398, w: 106, h: 28 }]} cursor={[{ t: A("Gemini."), x: 560, y: 412, click: true }]} />; break;
+    case 11: body = <><Real5 imgs={[LBT5]} tg={[[0, 900, 412, 1.5, 6, 10], [A("seven") - 0.1, 920, 412, 2.4], [A("four") - 0.1, 1000, 412, 2.2]]} rings={[{ t: A("seven") - 0.1, x: 885, y: 398, w: 30, h: 28 }, { t: A("seven") + 0.1, x: 996, y: 398, w: 176, h: 28 }]} />
+      <Pop at={A("seven")} y={110} size={68} rot={-4}>7 of 7 matched the ruling</Pop><Pop at={A("four")} y={300} size={68} rot={4} cap="during the outage">4: only vote revealed</Pop></>; break;
+    case 12: body = <Real5 imgs={[LBT5]} tg={[wide(), [A("Experts") + 0.3, 840, 500, 1.5], [A("Erling") - 0.1, 520, 500, 2.4], [A("provisional") - 0.1, 500, 515, 2.9]]} rings={[{ t: A("Erling") - 0.1, to: A("provisional") - 0.1, ...rowL(457, 90) }, { t: A("provisional") - 0.1, x: 397, y: 509, w: 232, h: 26 }]} cursor={[{ t: A("Erling"), x: 470, y: 482 }, { t: A("provisional"), x: 520, y: 523 }]} />; break;
+    case 13: body = <Real5 imgs={[{ src: "shots/cases.png", h: 900 }, C6T5]} swap={[A("badge") - 0.2]} tg={[wide(), [A("Medical") - 0.1, 840, 375, 2.0], [A("badge") - 0.3, 840, 375, 2.1], [A("badge") + 0.1, 1050, 112, 2.8]]} rings={[{ t: A("Medical") - 0.1, x: 280, y: 373, w: 1120, h: 62 }, { t: A("coding") - 0.1, x: 280, y: 310, w: 1120, h: 62 }, { t: A("badge") + 0.1, img: 1, x: 1050, y: 121, w: 88, h: 24 }]} cursor={[{ t: A("Medical"), x: 700, y: 404 }, { t: A("coding"), x: 700, y: 341 }]} />; break;
+    case 14: { const rows: [string, number][] = [["John,", 742], ["Dracarys,", 612], ["Erling,", 457], ["Bronxx,", 677], ["Diana", 937], ["Frank.", 547]]; body = <Real5 imgs={[LBT5]} tg={[wide(600, 1.1), ...rows.map(([w, y]) => [A(w) - 0.1, 840, y + 30, 1.7] as Tg)]} rings={rows.map(([w, y], k) => ({ t: A(w) - 0.1, to: k < 5 ? A(rows[k + 1][0]) - 0.1 : undefined, ...rowL(y, y === 457 ? 90 : 65) }))} cursor={rows.map(([w, y]) => ({ t: A(w), x: 560, y: y + 30 }))} />; break; }
+    case 15: body = <><Real5 imgs={[LBT5, C12T5]} swap={[A("Cases") - 0.2]} tg={[[0, 1100, 600, 1.4, 6, 10], [A("Five") + 0.4, 1100, 620, 1.7], [A("Cases") - 0.1, 480, 1320, 2.2], [A("only,") + 0.2, 640, 1320, 2.3]]} rings={[{ t: A("Five") + 0.1, x: 990, y: 380, w: 190, h: 480 }, { t: A("Cases") - 0.1, img: 1, x: 280, y: 1285, w: 415, h: 70 }]} />
+      <Pop at={A("Five")} y={110} size={68} rot={-4}>5 drawn · 100% agreement</Pop><Pop at={A("Cases")} y={300} size={68} rot={4}>No AI on #11, #12</Pop></>; break;
+    case 16: body = <><Real5 imgs={[C11T5, C12T5, LBT5]} swap={[F(0.3), F(0.62)]} veil={0.4} tg={[[0, 720, 1000, 1.3, 9, 14], [F(0.15), 480, 1060, 1.7, 3, 4], [F(0.3), 480, 1320, 1.7, 3, -4], [F(0.55), 640, 1450, 1.7, 3, 4], [F(0.62), 840, 600, 1.25, 3, -4], [F(0.96), 840, 700, 1.3, 3, 4]]} rings={[{ t: A("fifteen") + 0.1, to: F(0.3), x: 280, y: 999, w: 415, h: 70 }, { t: F(0.3), to: F(0.62), img: 1, x: 280, y: 1285, w: 415, h: 70 }]} />
+      <Pop at={A("fifteen")} y={90} size={92} cap="cases #9–#13" rot={-4}>15/15 sealed + revealed</Pop><Pop at={A("missed")} y={330} size={92} cap="8 missed seats, all the builder's two wallets (#2–#5)" rot={4}>25/33 overall</Pop></>; break;
+    case 17: body = <><Real5 imgs={[{ src: "shots/outage-0.png", h: 900 }, { src: "shots/outage-2.png", h: 900 }]} swap={[A("safe") - 0.2]} tg={[wide(), [A("warning,") - 0.4, 840, 54, 1.65], [A("safe") - 0.4, 840, 54, 1.6], [A("safe") + 0.1, 720, 450, 1.2], [F(0.97), 840, 420, 1.3]]} rings={[{ t: A("warning,") - 0.4, to: A("safe") - 0.2, x: 280, y: 31, w: 1120, h: 45 }, { t: A("safe") + 0.3, img: 1, ...rowL(367, 90) }]} cursor={[{ t: A("warning,"), x: 800, y: 54 }]} />
+      <Pop at={0.4} y={850} size={40} tone="amber">network blocked on purpose for this shot</Pop><Pop at={A("safe") + 0.2} y={850} size={40}>then unblocked: the page recovers</Pop></>; break;
+    case 18: body = <><Real5 imgs={[{ src: "shots/outage-0.png", h: 900 }]} veil={0.5} tg={[[0, 840, 120, 1.25, 8, 12], [F(0.5), 840, 60, 1.6, 3, -4], [F(0.97), 840, 120, 1.5, 3, 3]]} />
+      <Pop at={A("Testers")} y={300} size={86} rot={-3}>Testers asked for clear warnings</Pop><Pop at={A("locked")} x={620} y={500} size={64} rot={4}>locked wallet</Pop><Pop at={A("network")} x={1280} y={500} size={64} rot={-4}>network down</Pop></>; break;
+    case 19: body = <Real5 imgs={[C9T5]} tg={[wide(1300), [A("rules") - 0.1, 700, 1500, 2.4], [A("check") - 0.1, 1020, 1500, 2.2]]} rings={[{ t: A("rules") - 0.1, to: A("check") - 0.1, x: 280, y: 1494, w: 525, h: 26 }, { t: A("check") - 0.1, x: 877, y: 1494, w: 292, h: 26 }]} cursor={[{ t: A("rules"), x: 500, y: 1506 }, { t: A("check"), x: 1020, y: 1506 }]} />; break;
+    case 20: bgOnly = true; { const sp = spring({ frame: f, fps, config: { damping: 14, stiffness: 90 } }); body = <AbsoluteFill style={{ alignItems: "center", paddingTop: 140, perspective: 1600 }}><div style={{ transform: `rotateY(${(1 - sp) * -80 + Math.sin(t * 1.2) * 8}deg) scale(${0.6 + sp * 0.4})`, filter: "drop-shadow(0 30px 40px rgba(67,56,202,0.35))" }}><LogoMark size={210} /></div><div style={{ fontFamily: grot, fontWeight: 700, fontSize: 92, marginTop: 36, opacity: fade(t, A("reusable") - 0.1, 0.25) }}>A reusable jury package for any Gno app</div><div style={{ marginTop: 34, background: C.card, border: `3px solid ${C.ind}`, borderRadius: 24, padding: "16px 44px", fontFamily: grot, fontWeight: 700, fontSize: 64, color: C.ind, opacity: fade(t, A("Try") - 0.05, 0.25), boxShadow: "0 0 70px rgba(67,56,202,0.3)" }}>rubric-jury.vercel.app</div><div style={{ fontFamily: mono, fontSize: 36, color: C.mute, marginTop: 24, opacity: fade(t, A("GitHub."), 0.25) }}>GitHub · Onyx testnet</div></AbsoluteFill>; } break;
+  }
+  // whip transition: slide in over W5 s from the right (the previous shot slides out to the left)
+  const endL = (i + 1 < v5.length ? bnd5(i + 1) : TOTAL5) - bnd5(i);
+  const inP = i === 0 ? 1 : interpolate(t, [0, W5], [0, 1], { extrapolateRight: "clamp", easing: Easing.bezier(0.7, 0, 0.2, 1) });
+  const outP = i + 1 < v5.length ? interpolate(t, [endL, endL + W5], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: Easing.bezier(0.7, 0, 0.2, 1) }) : 0;
+  const mv = (1 - inP) * 1920 - outP * 1920, blur = Math.sin(Math.PI * (1 - inP)) * 10 + Math.sin(Math.PI * outP) * 10;
+  return (
+    <AbsoluteFill style={{ fontFamily: inter, background: C.bg, color: C.ink, transform: `translateX(${mv}px)`, filter: blur > 0.3 ? `blur(${blur}px)` : undefined }}>
+      {bgOnly && <Bg />}
+      {body}
+      <RSubs shot={shot as unknown as Shot} lead={lead} />
+    </AbsoluteFill>
+  );
+};
+const FinalV2: React.FC = () => (
+  <AbsoluteFill style={{ background: C.bg }}>
+    {v5.map((s, i) => { const from = Math.round(bnd5(i) * FPS), end = Math.round(((i + 1 < v5.length ? bnd5(i + 1) + W5 : TOTAL5)) * FPS); return <Sequence key={i} from={from} durationInFrames={end - from}><FShot5 i={i} /></Sequence>; })}
+  </AbsoluteFill>
+);
+
 const ALL = [S01, S02, S03, S04, S05, S06, S07, S08, S09, S10, S11, S12, S13, S14];
 registerRoot(() => (
   <>
+    <Composition id="final2" component={FinalV2} width={1920} height={1080} fps={FPS} durationInFrames={Math.ceil(TOTAL5 * FPS)} />
     <Composition id="final" component={Final} width={1920} height={1080} fps={FPS} durationInFrames={Math.ceil(FINAL_TOTAL * FPS)} />
     <Composition id="rough" component={Rough} width={1920} height={1080} fps={FPS} durationInFrames={Math.ceil(ROUGH_TOTAL * FPS)} />
     <Composition id="thumb2" component={Thumb2} width={1920} height={1080} fps={30} durationInFrames={1} />

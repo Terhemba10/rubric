@@ -5,7 +5,7 @@ const BASE = "https://rubric-jury.vercel.app";
 const PAGES = JSON.parse(process.argv[2] || "[]");
 fs.mkdirSync("public/shots", { recursive: true });
 const b = await chromium.launch({ executablePath: fs.existsSync(EXE) ? EXE : undefined, headless: true });
-const ctx = await b.newContext({ viewport: { width: 1440, height: 900 }, colorScheme: "light", deviceScaleFactor: 1 });
+const ctx = await b.newContext({ viewport: { width: 1440, height: 900 }, colorScheme: "light", deviceScaleFactor: 2 });
 for (const [name, path, wait, click] of PAGES) {
   const p = await ctx.newPage();
   await p.goto(BASE + path, { waitUntil: "networkidle", timeout: 60000 }).catch(() => {});
