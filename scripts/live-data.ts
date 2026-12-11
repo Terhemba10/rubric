@@ -1,4 +1,4 @@
-// Reads the live Rubric realm (read only) and writes docs/demo/live-data.json: the numbers the README and the demo
+// Reads the live Rubric realm (read only) and writes docs/demo/live-data-public.json (short addresses, committed) and docs/demo/live-data.json (full addresses, git-ignored): the numbers the README and the demo
 // video may use. It reuses the web app's own chain readers (web/lib/chain/reads.ts), so the decoding is the same.
 //
 // run from the web folder:  cd web && npx tsx ../scripts/live-data.ts
@@ -155,7 +155,12 @@ async function main() {
     geminiJudge: gemini,
     claimChecks: { ...claims, ...extra },
   };
-  writeFileSync(new URL("../docs/demo/live-data.json", import.meta.url), JSON.stringify(out, null, 2) + "\n");
+  const full = JSON.stringify(out, null, 2) + "\n";
+  writeFileSync(new URL("../docs/demo/live-data.json", import.meta.url), full);
+  // The public copy shortens every address (first 6 + last 3) except the AI judge's, which is the product's own service account, not a person.
+  const keep = new Set(gemini.map((g) => g.address));
+  const pub = full.replace(/g1[a-z0-9]{38}/g, (a) => (keep.has(a) ? a : short(a)));
+  writeFileSync(new URL("../docs/demo/live-data-public.json", import.meta.url), pub);
   console.log("wrote docs/demo/live-data.json", { cases: cases.length, settled: settled.length, raters: raterRows.length, height });
 }
 main().then(() => process.exit(0), (e) => { console.error(e); process.exit(1); });

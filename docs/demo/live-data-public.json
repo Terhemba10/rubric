@@ -1,8 +1,8 @@
 {
-  "readAtUtc": "2026-12-11T09:44:38.877Z",
+  "readAtUtc": "2026-12-11T10:25:40.987Z",
   "chain": "onyx-1 (testnet)",
   "realm": "gno.land/r/nym-rubric001/rubric/v2",
-  "blockHeight": 1779185,
+  "blockHeight": 1779887,
   "totals": {
     "raters": 9,
     "humanRaters": 8,
@@ -46,7 +46,7 @@
     },
     {
       "name": "Erling",
-      "address": "g17ta4ht7mmq9fafc0wph20e94skaug84nhc5cyq",
+      "address": "g17ta4…cyq",
       "short": "g17ta4…cyq",
       "ai": false,
       "model": null,
@@ -71,7 +71,7 @@
     },
     {
       "name": "Frank",
-      "address": "g1zk5t2c2e6rnxs6gqa4nmhqp6r3mdv23xu628ql",
+      "address": "g1zk5t…8ql",
       "short": "g1zk5t…8ql",
       "ai": false,
       "model": null,
@@ -96,7 +96,7 @@
     },
     {
       "name": "Dracarys",
-      "address": "g12r93p64e30x97wl5rgsc0epsffxgq05pl4fkqp",
+      "address": "g12r93…kqp",
       "short": "g12r93…kqp",
       "ai": false,
       "model": null,
@@ -121,7 +121,7 @@
     },
     {
       "name": "Bronxx",
-      "address": "g19w3g6zetfwgcz9v5jszpvjs2gaea8yx8dww926",
+      "address": "g19w3g…926",
       "short": "g19w3g…926",
       "ai": false,
       "model": null,
@@ -146,7 +146,7 @@
     },
     {
       "name": "John",
-      "address": "g126s07ly93zm47jejlku6vtr7df77r6kthmnyq2",
+      "address": "g126s0…yq2",
       "short": "g126s0…yq2",
       "ai": false,
       "model": null,
@@ -171,7 +171,7 @@
     },
     {
       "name": "Terhemba - 2",
-      "address": "g1flg0zlad7ecaj5vz4d0c77wjs4asvxk9f2864d",
+      "address": "g1flg0…64d",
       "short": "g1flg0…64d",
       "ai": false,
       "model": null,
@@ -196,7 +196,7 @@
     },
     {
       "name": "Terhemba",
-      "address": "g17zes8r7jy8rmpggmz6u9sunxyutl2gxaj2w202",
+      "address": "g17zes…202",
       "short": "g17zes…202",
       "ai": false,
       "model": null,
@@ -221,7 +221,7 @@
     },
     {
       "name": "Diana",
-      "address": "g1tyffc65f5h95nlfzyte25f8alwa97s4gm5vaen",
+      "address": "g1tyff…aen",
       "short": "g1tyff…aen",
       "ai": false,
       "model": null,
@@ -272,7 +272,7 @@
       "seats": [
         {
           "round": 0,
-          "address": "g1flg0zlad7ecaj5vz4d0c77wjs4asvxk9f2864d",
+          "address": "g1flg0…64d",
           "short": "g1flg0…64d",
           "name": "Terhemba - 2",
           "ai": false,
@@ -296,7 +296,7 @@
         },
         {
           "round": 0,
-          "address": "g17zes8r7jy8rmpggmz6u9sunxyutl2gxaj2w202",
+          "address": "g17zes…202",
           "short": "g17zes…202",
           "name": "Terhemba",
           "ai": false,
@@ -339,7 +339,7 @@
       "seats": [
         {
           "round": 0,
-          "address": "g1flg0zlad7ecaj5vz4d0c77wjs4asvxk9f2864d",
+          "address": "g1flg0…64d",
           "short": "g1flg0…64d",
           "name": "Terhemba - 2",
           "ai": false,
@@ -351,7 +351,7 @@
         },
         {
           "round": 0,
-          "address": "g17zes8r7jy8rmpggmz6u9sunxyutl2gxaj2w202",
+          "address": "g17zes…202",
           "short": "g17zes…202",
           "name": "Terhemba",
           "ai": false,
@@ -409,7 +409,7 @@
       "seats": [
         {
           "round": 0,
-          "address": "g17zes8r7jy8rmpggmz6u9sunxyutl2gxaj2w202",
+          "address": "g17zes…202",
           "short": "g17zes…202",
           "name": "Terhemba",
           "ai": false,
@@ -433,7 +433,7 @@
         },
         {
           "round": 0,
-          "address": "g1flg0zlad7ecaj5vz4d0c77wjs4asvxk9f2864d",
+          "address": "g1flg0…64d",
           "short": "g1flg0…64d",
           "name": "Terhemba - 2",
           "ai": false,
@@ -476,7 +476,7 @@
       "seats": [
         {
           "round": 0,
-          "address": "g1flg0zlad7ecaj5vz4d0c77wjs4asvxk9f2864d",
+          "address": "g1flg0…64d",
           "short": "g1flg0…64d",
           "name": "Terhemba - 2",
           "ai": false,
@@ -488,7 +488,7 @@
         },
         {
           "round": 0,
-          "address": "g17zes8r7jy8rmpggmz6u9sunxyutl2gxaj2w202",
+          "address": "g17zes…202",
           "short": "g17zes…202",
           "name": "Terhemba",
           "ai": false,
@@ -543,7 +543,7 @@
       "seats": [
         {
           "round": 0,
-          "address": "g1flg0zlad7ecaj5vz4d0c77wjs4asvxk9f2864d",
+          "address": "g1flg0…64d",
           "short": "g1flg0…64d",
           "name": "Terhemba - 2",
           "ai": false,
@@ -567,7 +567,7 @@
         },
         {
           "round": 0,
-          "address": "g17zes8r7jy8rmpggmz6u9sunxyutl2gxaj2w202",
+          "address": "g17zes…202",
           "short": "g17zes…202",
           "name": "Terhemba",
           "ai": false,
@@ -664,7 +664,7 @@
         },
         {
           "round": 0,
-          "address": "g1flg0zlad7ecaj5vz4d0c77wjs4asvxk9f2864d",
+          "address": "g1flg0…64d",
           "short": "g1flg0…64d",
           "name": "Terhemba - 2",
           "ai": false,
@@ -676,7 +676,7 @@
         },
         {
           "round": 0,
-          "address": "g17zes8r7jy8rmpggmz6u9sunxyutl2gxaj2w202",
+          "address": "g17zes…202",
           "short": "g17zes…202",
           "name": "Terhemba",
           "ai": false,
@@ -719,7 +719,7 @@
       "seats": [
         {
           "round": 0,
-          "address": "g17ta4ht7mmq9fafc0wph20e94skaug84nhc5cyq",
+          "address": "g17ta4…cyq",
           "short": "g17ta4…cyq",
           "name": "Erling",
           "ai": false,
@@ -731,7 +731,7 @@
         },
         {
           "round": 0,
-          "address": "g17zes8r7jy8rmpggmz6u9sunxyutl2gxaj2w202",
+          "address": "g17zes…202",
           "short": "g17zes…202",
           "name": "Terhemba",
           "ai": false,
@@ -786,7 +786,7 @@
       "seats": [
         {
           "round": 0,
-          "address": "g19w3g6zetfwgcz9v5jszpvjs2gaea8yx8dww926",
+          "address": "g19w3g…926",
           "short": "g19w3g…926",
           "name": "Bronxx",
           "ai": false,
@@ -798,7 +798,7 @@
         },
         {
           "round": 0,
-          "address": "g1flg0zlad7ecaj5vz4d0c77wjs4asvxk9f2864d",
+          "address": "g1flg0…64d",
           "short": "g1flg0…64d",
           "name": "Terhemba - 2",
           "ai": false,
@@ -810,7 +810,7 @@
         },
         {
           "round": 0,
-          "address": "g1zk5t2c2e6rnxs6gqa4nmhqp6r3mdv23xu628ql",
+          "address": "g1zk5t…8ql",
           "short": "g1zk5t…8ql",
           "name": "Frank",
           "ai": false,
@@ -850,7 +850,7 @@
       "seats": [
         {
           "round": 0,
-          "address": "g17ta4ht7mmq9fafc0wph20e94skaug84nhc5cyq",
+          "address": "g17ta4…cyq",
           "short": "g17ta4…cyq",
           "name": "Erling",
           "ai": false,
@@ -862,7 +862,7 @@
         },
         {
           "round": 0,
-          "address": "g19w3g6zetfwgcz9v5jszpvjs2gaea8yx8dww926",
+          "address": "g19w3g…926",
           "short": "g19w3g…926",
           "name": "Bronxx",
           "ai": false,
@@ -874,7 +874,7 @@
         },
         {
           "round": 0,
-          "address": "g1zk5t2c2e6rnxs6gqa4nmhqp6r3mdv23xu628ql",
+          "address": "g1zk5t…8ql",
           "short": "g1zk5t…8ql",
           "name": "Frank",
           "ai": false,
@@ -914,7 +914,7 @@
       "seats": [
         {
           "round": 0,
-          "address": "g12r93p64e30x97wl5rgsc0epsffxgq05pl4fkqp",
+          "address": "g12r93…kqp",
           "short": "g12r93…kqp",
           "name": "Dracarys",
           "ai": false,
@@ -926,7 +926,7 @@
         },
         {
           "round": 0,
-          "address": "g126s07ly93zm47jejlku6vtr7df77r6kthmnyq2",
+          "address": "g126s0…yq2",
           "short": "g126s0…yq2",
           "name": "John",
           "ai": false,
@@ -938,7 +938,7 @@
         },
         {
           "round": 0,
-          "address": "g1zk5t2c2e6rnxs6gqa4nmhqp6r3mdv23xu628ql",
+          "address": "g1zk5t…8ql",
           "short": "g1zk5t…8ql",
           "name": "Frank",
           "ai": false,
@@ -982,7 +982,7 @@
       "seats": [
         {
           "round": 0,
-          "address": "g12r93p64e30x97wl5rgsc0epsffxgq05pl4fkqp",
+          "address": "g12r93…kqp",
           "short": "g12r93…kqp",
           "name": "Dracarys",
           "ai": false,
@@ -994,7 +994,7 @@
         },
         {
           "round": 0,
-          "address": "g1flg0zlad7ecaj5vz4d0c77wjs4asvxk9f2864d",
+          "address": "g1flg0…64d",
           "short": "g1flg0…64d",
           "name": "Terhemba - 2",
           "ai": false,
@@ -1006,7 +1006,7 @@
         },
         {
           "round": 0,
-          "address": "g17ta4ht7mmq9fafc0wph20e94skaug84nhc5cyq",
+          "address": "g17ta4…cyq",
           "short": "g17ta4…cyq",
           "name": "Erling",
           "ai": false,
@@ -1026,7 +1026,7 @@
       "asked": "John",
       "rater": {
         "name": "John",
-        "address": "g126s07ly93zm47jejlku6vtr7df77r6kthmnyq2",
+        "address": "g126s0…yq2",
         "short": "g126s0…yq2",
         "ai": false,
         "model": null,
@@ -1054,7 +1054,7 @@
       "asked": "Dracarys",
       "rater": {
         "name": "Dracarys",
-        "address": "g12r93p64e30x97wl5rgsc0epsffxgq05pl4fkqp",
+        "address": "g12r93…kqp",
         "short": "g12r93…kqp",
         "ai": false,
         "model": null,
@@ -1082,7 +1082,7 @@
       "asked": "Erling",
       "rater": {
         "name": "Erling",
-        "address": "g17ta4ht7mmq9fafc0wph20e94skaug84nhc5cyq",
+        "address": "g17ta4…cyq",
         "short": "g17ta4…cyq",
         "ai": false,
         "model": null,
@@ -1110,7 +1110,7 @@
       "asked": "Bronxx",
       "rater": {
         "name": "Bronxx",
-        "address": "g19w3g6zetfwgcz9v5jszpvjs2gaea8yx8dww926",
+        "address": "g19w3g…926",
         "short": "g19w3g…926",
         "ai": false,
         "model": null,
@@ -1138,7 +1138,7 @@
       "asked": "Diana",
       "rater": {
         "name": "Diana",
-        "address": "g1tyffc65f5h95nlfzyte25f8alwa97s4gm5vaen",
+        "address": "g1tyff…aen",
         "short": "g1tyff…aen",
         "ai": false,
         "model": null,
@@ -1166,7 +1166,7 @@
       "asked": "Frank",
       "rater": {
         "name": "Frank",
-        "address": "g1zk5t2c2e6rnxs6gqa4nmhqp6r3mdv23xu628ql",
+        "address": "g1zk5t…8ql",
         "short": "g1zk5t…8ql",
         "ai": false,
         "model": null,
@@ -1196,7 +1196,7 @@
       "label": "owner wallet 1",
       "rater": {
         "name": "Terhemba",
-        "address": "g17zes8r7jy8rmpggmz6u9sunxyutl2gxaj2w202",
+        "address": "g17zes…202",
         "short": "g17zes…202",
         "ai": false,
         "model": null,
@@ -1224,7 +1224,7 @@
       "label": "owner wallet 2",
       "rater": {
         "name": "Terhemba - 2",
-        "address": "g1flg0zlad7ecaj5vz4d0c77wjs4asvxk9f2864d",
+        "address": "g1flg0…64d",
         "short": "g1flg0…64d",
         "ai": false,
         "model": null,

@@ -48,3 +48,6 @@ web/next-env.d.ts
 
 # Licensed background music for the demo video: not ours to redistribute
 docs/demo/video/music.mp3
+
+# Full-address chain snapshot (tester wallets); the public copy is live-data-public.json
+docs/demo/live-data.json

@@ -126,7 +126,7 @@ Dates are from the commit log (the builder's local time, UTC+3; times in other p
 
 ## Real-world test (11 Dec 2026)
 
-Six people who are not the builder were asked to try Rubric on the live testnet: **John, Dracarys, Erling, Bronxx, Diana and Frank** (names as they registered; they gave permission to be named). All numbers below were read from the chain on 2026-12-11 at 09:44 UTC, block 1,779,185, by [`scripts/live-data.ts`](scripts/live-data.ts); anyone can re-run it against the public chain. Test GNOT only.
+Six people who are not the builder were asked to try Rubric on the live testnet: **John, Dracarys, Erling, Bronxx, Diana and Frank** (names as they registered; they gave permission to be named). All numbers below were read from the chain on 2026-12-11 at 09:44 UTC, block 1,779,185, by [`scripts/live-data.ts`](scripts/live-data.ts); the numbers are in [docs/demo/live-data-public.json](docs/demo/live-data-public.json) (short addresses), and anyone can re-run the script against the public chain. Test GNOT only.
 
 **The state of the realm `rubric/v2` at that moment**
 
@@ -147,7 +147,7 @@ Six people who are not the builder were asked to try Rubric on the live testnet:
 | [#10](https://onyx.testnets.gno.land/r/nym-rubric001/rubric/v2:case/10) | A/B chat, customer support | Bronxx, Terhemba - 2, Frank (A, A, A) | A |
 | [#11](https://onyx.testnets.gno.land/r/nym-rubric001/rubric/v2:case/11) | A/B chat, customer support | Erling, Bronxx, Frank (A, A, A) | A |
 | [#12](https://onyx.testnets.gno.land/r/nym-rubric001/rubric/v2:case/12) | A/B image, general | Dracarys, John, Frank (A, A, A) | A |
-| [#13](https://onyx.testnets.gno.land/r/nym-rubric001/rubric/v2:case/13) | Rank 3 answers, general | Dracarys, Terhemba - 2, Erling (all three voted 1) | 1 |
+| [#13](https://onyx.testnets.gno.land/r/nym-rubric001/rubric/v2:case/13) | Rank 3 answers, general | Dracarys, Terhemba - 2, Erling (all three chose the same order: the answers as listed, first, second, third) | that order |
 
 **What the data supports**
 
@@ -165,7 +165,14 @@ On 11 Dec 2026 the official Onyx RPC (`rpc.onyx.testnets.gno.land`) was down for
 - **Missed-alert sweep.** Each run re-checks recent cases for every Telegram subscriber, so alerts for cases that were drawn and settled during the outage were still sent.
 - **Batch B** of test cases was posted through the backup endpoint (the builder's account; the chain data does not record which endpoint a transaction used).
 
-**The honest cost.** The realm penalises a missed commit even when the cause is an outage. The builder's two wallets (the Terhemba wallets) each missed 4 cases (#2 to #5) and lost 0.1 GNOT per missed seat, 0.4 GNOT per wallet. The chain data shows those eight missed seats and the amounts; it cannot show that an outage was the cause, how long the official RPC was down (about 10 hours is the builder's account), or which endpoint batch B was posted through. Nothing in the realm can undo that, because it is frozen. See R13 in [Honest status](#final-review-what-is-still-open) for the planned fix: a grace rule, or an outage-aware deadline extension, in a future realm version.
+**Evidence in the repository.**
+
+- [docs/upstream-issues.md](docs/upstream-issues.md) records the outages (10 Dec, and the 11 Dec update that the official RPC timed out for hours while the chain and gnoweb stayed alive).
+- Commit `403863c` added the backup endpoint to the RPC pool.
+- GitHub Actions shows the effect on CI: the `gno test` runs for commits `6a395fa` and `6384fca` failed on 10 Dec at the step "Fetch on-chain dependencies from Onyx" with an RPC `abci_query` timeout ([run 48635619135](https://github.com/Terhemba10/rubric/actions/runs/48635619135), [run 48636221588](https://github.com/Terhemba10/rubric/actions/runs/48636221588)). Commit `d055520` added a retry and a cache for that step, and later runs pass.
+- Vercel tick-log lines are **not** included: I could not export them from here without touching deployment access, so the cloud-job side of the outage is not shown by evidence in the repo.
+
+**The honest cost.** The realm penalises a missed commit even when the cause is an outage. The builder's two wallets (the Terhemba wallets) each missed 4 cases (#2 to #5) and lost 0.1 GNOT per missed seat, 0.4 GNOT per wallet. The chain data shows those eight missed seats and the amounts; it cannot show that an outage was the cause, how long the official RPC was down (about 10 hours is the builder's account; the repository shows the outage and its effect on CI, not its exact length), or which endpoint batch B was posted through. Nothing in the realm can undo that, because it is frozen. See R13 in [Honest status](#final-review-what-is-still-open) for the planned fix: a grace rule, or an outage-aware deadline extension, in a future realm version.
 
 ## What testers said
 
