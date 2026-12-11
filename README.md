@@ -126,13 +126,14 @@ Dates are from the commit log (the builder's local time, UTC+3; times in other p
 
 ## Real-world test (11 Dec 2026)
 
-Six people who are not the builder were asked to try Rubric on the live testnet: **John, Dracarys, Erling, Bronxx, Diana and Frank** (names as they registered; they gave permission to be named). All numbers below were read from the chain on 2026-12-11 at 09:44 UTC, block 1,779,185, by [`scripts/live-data.ts`](scripts/live-data.ts); the numbers are in [docs/demo/live-data-public.json](docs/demo/live-data-public.json) (short addresses), and anyone can re-run the script against the public chain. Test GNOT only.
+Six people who are not the builder were asked to try Rubric on the live testnet: **John, Dracarys, Erling, Bronxx, Diana and Frank** (names as they registered; they gave permission to be named). All numbers below were read from the chain on 2026-12-11 at 10:57 UTC, block 1,780,421, by [`scripts/live-data.ts`](scripts/live-data.ts); the numbers are in [docs/demo/live-data-public.json](docs/demo/live-data-public.json) (short addresses), and anyone can re-run the script against the public chain. Test GNOT only.
 
 **The state of the realm `rubric/v2` at that moment**
 
 - **9 raters:** 8 human wallets and the Gemini judge, with **51.2 GNOT staked** in total.
 - **13 cases posted, 11 settled.** #6 (medical) and #7 (coding) are still open: they are expert-only and are waiting for badge holders, and nobody holds a badge yet.
 - **5 of the 6 testers have voted.** Erling, Frank, Dracarys, Bronxx and John each sat on 1 to 3 cases and agreed with the final ruling every time. **Diana** registered and staked 5 GNOT but had not been drawn yet (0 seats).
+- **Erling holds a coding badge.** The chain shows one badge for Erling: domain `coding`, source `granted` (by the owner or a moderator; the chain does not say which), level `provisional`. It is a provisional badge, not an earned one, and it has no counted coding votes yet (case #7, coding, is still open).
 
 ![The live leaderboard on 11 Dec 2026](docs/demo/shots/leaderboard.png)
 

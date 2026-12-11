@@ -1,8 +1,8 @@
 {
-  "readAtUtc": "2026-12-11T10:25:40.987Z",
+  "readAtUtc": "2026-12-11T10:57:09.859Z",
   "chain": "onyx-1 (testnet)",
   "realm": "gno.land/r/nym-rubric001/rubric/v2",
-  "blockHeight": 1779887,
+  "blockHeight": 1780421,
   "totals": {
     "raters": 9,
     "humanRaters": 8,
@@ -67,7 +67,7 @@
       "seatsSeen": 3,
       "netEarningsGnot": 1.2,
       "areas": [],
-      "level": "rater"
+      "level": "expert"
     },
     {
       "name": "Frank",
@@ -1103,7 +1103,7 @@
         "seatsSeen": 3,
         "netEarningsGnot": 1.2,
         "areas": [],
-        "level": "rater"
+        "level": "expert"
       }
     },
     {
