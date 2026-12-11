@@ -59,7 +59,7 @@ Suggested upstream fix: more than one public RPC for each testnet, health checks
 
 ### Update, 11 Dec 2026
 
-The public RPC `https://rpc.onyx.testnets.gno.land:443` timed out for hours on 11 Dec, while the chain itself and gnoweb (`https://onyx.testnets.gno.land`) stayed alive. So the single documented RPC endpoint was a single point of failure for every dapp.
+The public RPC `https://rpc.onyx.testnets.gno.land:443` timed out for at least 8 hours (independent checks at 23:17 UTC on 10 Dec and 07:13 UTC on 11 Dec both timed out), while the chain itself, gnoweb (`https://onyx.testnets.gno.land`) and Adena's endpoint stayed alive. So the single documented RPC endpoint was a single point of failure for every dapp.
 
 What Rubric changed (web only, commit `403863c`): the default RPC pool now has two endpoints, tried in order: `https://onyx.rpc.onbloc.xyz` (Adena's own default Onyx RPC, from `chains.json` in onbloc/adena-wallet) and then `https://rpc.onyx.testnets.gno.land:443`. Both go through the same health checks as before, and can be overridden with `NEXT_PUBLIC_RPC_URLS` or `RPC_URLS`. Tests cover fail-over on a timeout and refusing a node on the wrong chain id.
 

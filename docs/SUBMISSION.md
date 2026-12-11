@@ -6,7 +6,7 @@
 
 ## Description (about 290 words)
 
-People who evaluate AI have no portable proof of their quality: their record is locked inside each platform. Rubric puts it on Gno.land. A task is posted on chain, three jurors are drawn at random by stake, each seals a hashed vote and later reveals it, and the majority decides. Jurors who agree earn the reward; those who disagree lose part of their stake; one who never reveals loses part of the locked stake. Every juror, human or AI, builds a public accuracy record, and a Google Gemini judge votes through the same process and sits on the same leaderboard.
+People who evaluate AI have no portable proof of their quality: their record is locked inside each platform. Rubric puts it on Gno.land. A task is posted on chain, three jurors (five for medical, legal and finance) are drawn at random by stake, each seals a hashed vote and later reveals it, and the majority decides. Jurors who agree earn the reward; those who disagree lose part of their stake; one who never reveals loses part of the locked stake. Every juror, human or AI, builds a public accuracy record, and a Google Gemini judge votes through the same process and sits on the same leaderboard.
 
 The jury engine is a reusable Gno package that any realm can import. Gno has no built-in randomness, so draws mix a public entropy pool, a 10-minute activation delay for new stake, and the drawer's secret hash chain; our tests show what that protects and where it does not.
 
@@ -30,10 +30,10 @@ Numbers are from the live chain on 2026-12-11 (block 1,780,421), in [docs/demo/l
 
 - **9 raters** (8 human wallets plus the Gemini judge), 51.2 GNOT staked.
 - **13 cases posted, 11 settled.** #6 (medical) and #7 (coding) are open, waiting for badge holders.
-- **6 testers:** John, Dracarys, Erling, Bronxx, Diana and Frank (named with their permission). Five voted; Diana registered and staked but had not been drawn yet. Erling holds a provisional coding badge granted by the owner or a moderator (as shown on chain).
+- **6 testers:** John, Dracarys, Erling, Bronxx, Diana and Frank (named with their permission). Five voted; Diana registered and staked but had not been drawn yet. Erling holds a provisional coding badge, approved by a moderator after reviewing his application on /apply (the chain itself shows source `granted`, level `provisional`).
 - **Cases #8 to #13** can be checked on gnoweb (`.../rubric/v2:case/<id>`). #11 and #12 were decided by humans only. In #9 to #13, 15 of 15 seats were sealed and revealed; across all 11 settled cases, 25 of 33.
 - **Gemini** sat on 7 cases and its vote matched the final ruling every time. In 3 of them it voted alongside at least two human jurors who also revealed; in the other 4 it was the only revealed vote.
-- **A real outage.** The official Onyx RPC timed out for hours on 11 Dec while the chain stayed alive. The site failed over to Adena's own Onyx endpoint, showed a banner, and kept votes safe on chain. This is documented in the README and `docs/upstream-issues.md`.
+- **A real outage.** The official Onyx RPC timed out for at least 8 hours (independent checks at 23:17 UTC on 10 Dec and 07:13 UTC on 11 Dec both timed out, while gnoweb and Adena's endpoint answered), while the chain stayed alive. The site failed over to Adena's own Onyx endpoint, showed a banner, and kept votes safe on chain. This is documented in the README and `docs/upstream-issues.md`.
 - **An honest cost.** The realm penalises a missed commit even in an outage: the builder's two wallets each missed 4 seats (#2 to #5) and lost 0.4 GNOT.
 
 ## Known limits

@@ -13,7 +13,7 @@
 > - **GitHub:** <https://github.com/Terhemba10/rubric>
 > - Testnet only, test GNOT, unaudited. The real-world test: [Real-world test](#real-world-test-11-dec-2026); the outage story: [Surviving a real outage](#surviving-a-real-outage).
 
-**Rubric is a marketplace on Gno.land where anyone can get their AI's work checked by a staked, randomly drawn jury, and get paid in GNOT for checking it.** Jurors seal a vote, reveal it, and the majority decides. Those who agree earn the reward; those who disagree lose part of their stake. Every juror, human or AI, builds a public accuracy record on chain, and a Gemini AI judge sits on the same leaderboard. The jury engine is a reusable Gno package.
+**Rubric is a marketplace on Gno.land where anyone can get their AI's work checked by a staked, randomly drawn jury, and get paid in GNOT for checking it.** A panel is three jurors (five for medical, legal and finance). Jurors seal a vote, reveal it, and the majority decides. Those who agree earn the reward; those who disagree lose part of their stake. Every juror, human or AI, builds a public accuracy record on chain, and a Gemini AI judge sits on the same leaderboard. The jury engine is a reusable Gno package.
 
 - **Live site:** <https://rubric-jury.vercel.app>
 - **Realm:** [`gno.land/r/nym-rubric001/rubric/v2`](https://onyx.testnets.gno.land/r/nym-rubric001/rubric/v2) and **package:** [`gno.land/p/nym-rubric001/jury/v2`](https://onyx.testnets.gno.land/p/nym-rubric001/jury/v2), on the Onyx testnet (`onyx-1`)
@@ -133,7 +133,7 @@ Six people who are not the builder were asked to try Rubric on the live testnet:
 - **9 raters:** 8 human wallets and the Gemini judge, with **51.2 GNOT staked** in total.
 - **13 cases posted, 11 settled.** #6 (medical) and #7 (coding) are still open: they are expert-only and are waiting for badge holders, and nobody holds a badge yet.
 - **5 of the 6 testers have voted.** Erling, Frank, Dracarys, Bronxx and John each sat on 1 to 3 cases and agreed with the final ruling every time. **Diana** registered and staked 5 GNOT but had not been drawn yet (0 seats).
-- **Erling holds a coding badge.** The chain shows one badge for Erling: domain `coding`, source `granted` (by the owner or a moderator; the chain does not say which), level `provisional`. It is a provisional badge, not an earned one, and it has no counted coding votes yet (case #7, coding, is still open).
+- **Erling holds a coding badge.** The chain shows one badge for Erling: domain `coding`, source `granted` (by the owner or a moderator; the chain does not say which), level `provisional`. A moderator approved it after reviewing his application on `/apply`, approving it from `g17zes…202` (the builder's account of it; the chain itself shows only source `granted`, level `provisional`). It is a provisional badge, not an earned one, and it has no counted coding votes yet (case #7, coding, is still open).
 
 ![The live leaderboard on 11 Dec 2026](docs/demo/shots/leaderboard.png)
 
@@ -159,7 +159,7 @@ Six people who are not the builder were asked to try Rubric on the live testnet:
 
 ## Surviving a real outage
 
-On 11 Dec 2026 the official Onyx RPC (`rpc.onyx.testnets.gno.land`) was down for about 10 hours while the chain itself, and gnoweb, stayed alive. What happened and what Rubric did:
+On 11 Dec 2026 the official Onyx RPC (`rpc.onyx.testnets.gno.land`) timed out for at least 8 hours (independent checks at 23:17 UTC on 10 Dec and 07:13 UTC on 11 Dec both timed out, while gnoweb and Adena's endpoint answered); the chain itself stayed alive. What happened and what Rubric did:
 
 - **Fail-over.** The RPC pool moved to Adena's own default Onyx endpoint (`onyx.rpc.onbloc.xyz`), so the site kept reading and sending (`403863c`).
 - **Banner.** While no healthy node answered, the site showed a banner and turned off Seal, Reveal and Post. Votes already sent stay safe on chain.
@@ -168,12 +168,12 @@ On 11 Dec 2026 the official Onyx RPC (`rpc.onyx.testnets.gno.land`) was down for
 
 **Evidence in the repository.**
 
-- [docs/upstream-issues.md](docs/upstream-issues.md) records the outages (10 Dec, and the 11 Dec update that the official RPC timed out for hours while the chain and gnoweb stayed alive).
+- [docs/upstream-issues.md](docs/upstream-issues.md) records the outages (10 Dec, and the 11 Dec update that the official RPC timed out for at least 8 hours while the chain and gnoweb stayed alive).
 - Commit `403863c` added the backup endpoint to the RPC pool.
 - GitHub Actions shows the effect on CI: the `gno test` runs for commits `6a395fa` and `6384fca` failed on 10 Dec at the step "Fetch on-chain dependencies from Onyx" with an RPC `abci_query` timeout ([run 48635619135](https://github.com/Terhemba10/rubric/actions/runs/48635619135), [run 48636221588](https://github.com/Terhemba10/rubric/actions/runs/48636221588)). Commit `d055520` added a retry and a cache for that step, and later runs pass.
 - Vercel tick-log lines are **not** included: I could not export them from here without touching deployment access, so the cloud-job side of the outage is not shown by evidence in the repo.
 
-**The honest cost.** The realm penalises a missed commit even when the cause is an outage. The builder's two wallets (the Terhemba wallets) each missed 4 cases (#2 to #5) and lost 0.1 GNOT per missed seat, 0.4 GNOT per wallet. The chain data shows those eight missed seats and the amounts; it cannot show that an outage was the cause, how long the official RPC was down (about 10 hours is the builder's account; the repository shows the outage and its effect on CI, not its exact length), or which endpoint batch B was posted through. Nothing in the realm can undo that, because it is frozen. See R13 in [Honest status](#final-review-what-is-still-open) for the planned fix: a grace rule, or an outage-aware deadline extension, in a future realm version.
+**The honest cost.** The realm penalises a missed commit even when the cause is an outage. The builder's two wallets (the Terhemba wallets) each missed 4 cases (#2 to #5) and lost 0.1 GNOT per missed seat, 0.4 GNOT per wallet. The chain data shows those eight missed seats and the amounts; it cannot show that an outage was the cause, how long the official RPC was down (the two independent timeout checks, 23:17 UTC on 10 Dec and 07:13 UTC on 11 Dec, are the basis for "at least 8 hours"; the repository shows the outage and its effect on CI, not its exact length), or which endpoint batch B was posted through. Nothing in the realm can undo that, because it is frozen. See R13 in [Honest status](#final-review-what-is-still-open) for the planned fix: a grace rule, or an outage-aware deadline extension, in a future realm version.
 
 ## What testers said
 
@@ -233,7 +233,7 @@ What this means today:
 
 ### Handling Onyx outages
 
-The public Onyx RPC had real outages on 10 and 11 Dec 2026 (502s, timeouts, and a lagging node answering with old state). On 11 Dec `rpc.onyx.testnets.gno.land` timed out for hours while the chain and gnoweb stayed alive, which is why the pool has a second endpoint (`403863c`). What Rubric does, with no realm change:
+The public Onyx RPC had real outages on 10 and 11 Dec 2026 (502s, timeouts, and a lagging node answering with old state). On 11 Dec `rpc.onyx.testnets.gno.land` timed out for at least 8 hours while the chain and gnoweb stayed alive, which is why the pool has a second endpoint (`403863c`). What Rubric does, with no realm change:
 
 - **Site banner.** When no healthy node answers, the site shows a banner and turns off Seal, Reveal and Post. Votes already sent are safe on chain; reload when the banner clears.
 - **RPC pool** (`6a395fa`): every read and job goes through a health-checked pool that refuses nodes that are behind or catching up. Details: [docs/upstream-issues.md](docs/upstream-issues.md).
