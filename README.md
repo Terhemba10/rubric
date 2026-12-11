@@ -157,7 +157,7 @@ What this means today:
 
 ### Handling Onyx outages
 
-The only documented public Onyx RPC had real outages on 10 and 11 Dec 2026 (502s, timeouts, and a lagging node answering with old state). What Rubric does, with no realm change:
+The public Onyx RPC had real outages on 10 and 11 Dec 2026 (502s, timeouts, and a lagging node answering with old state). On 11 Dec `rpc.onyx.testnets.gno.land` timed out for hours while the chain and gnoweb stayed alive, which is why the pool has a second endpoint (`403863c`). What Rubric does, with no realm change:
 
 - **Site banner.** When no healthy node answers, the site shows a banner and turns off Seal, Reveal and Post. Votes already sent are safe on chain; reload when the banner clears.
 - **RPC pool** (`6a395fa`): every read and job goes through a health-checked pool that refuses nodes that are behind or catching up. Details: [docs/upstream-issues.md](docs/upstream-issues.md).
@@ -429,7 +429,7 @@ Users need nothing but a browser and the Adena wallet. For contributors, tests r
 - **Gno tests** (Docker needed on Windows): `scripts/gno.sh test -v ./jury/p/jury2 ./jury/r/rubric2` (also `./jury/p/jury ./jury/r/rubric` for v1).
 - **Demo realm:** `scripts/make-demo-realm.sh <output-dir>` writes the shortened-timer copy of the v2 realm.
 - **Practice page (`/demo`) environment, set in Vercel (never committed):** `DEMO_REALM_PATH` and `DEMO_PACKAGE_PATH` (the practice realm and its package), `DEMO_POSTER_MNEMONIC`, `DEMO_APPROVER_MNEMONIC`, `DEMO_RATER1_MNEMONIC`, `DEMO_RATER2_MNEMONIC`, `DEMO_DRAWER_MNEMONIC` (the five bot seed phrases), and `DEMO_SIGNING_SECRET` (a random value that signs the one-time challenges; it is not the bot token). It also needs the Turso variables and `JUDGE_MNEMONIC`. Each bot refuses to run if its seed phrase does not derive its published address (`web/lib/demo.ts`). The AI judge registers itself on the practice realm the first time the job runs; the owner must then label it with `MarkAI`. The page works only on the production site, and the bots run on the same `/api/tick` as the main jobs. `node web/scripts/verify-demo-keys.mjs` checks the seed files against the addresses and prints only OK or MISMATCH.
-- **Chain RPC:** `NEXT_PUBLIC_RPC_URLS` (or `RPC_URLS` on the server) is an ordered, comma-separated list of endpoints that serve `onyx-1`; it defaults to the one public endpoint.
+- **Chain RPC:** `NEXT_PUBLIC_RPC_URLS` (or `RPC_URLS` on the server) is an ordered, comma-separated list of endpoints that serve `onyx-1`; it defaults to two endpoints: `https://onyx.rpc.onbloc.xyz` first (Adena's own default Onyx RPC, from the `onbloc/adena-wallet` `chains.json`), then `https://rpc.onyx.testnets.gno.land:443`.
 
 Optional local runner on Windows: the native Windows `gno` CLI cannot resolve imports, so `scripts/gno.sh` runs the official Linux build in Docker:
 

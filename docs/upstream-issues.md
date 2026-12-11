@@ -56,3 +56,11 @@ Impact: reads returned old state (for example seats shown as not revealed after 
 What Rubric does about it (web only, no realm change): every read and every cloud job goes through a health-checked pool (`web/lib/chain/rpc.ts`). A node is not trusted if it answers 502 or times out, is on another chain, reports `catching_up`, has a latest block older than 2 minutes, or reports a height below the highest seen in the last 5 minutes (3 blocks of tolerance). Failed reads are retried and can move to the next endpoint in `NEXT_PUBLIC_RPC_URLS` or `RPC_URLS` (only add endpoints verified to serve `onyx-1` and stay in sync). Sending a transaction is checked first and never repeated. When nothing healthy answers, the site shows a banner and disables Seal, Reveal and Post, and the cloud job (tick, drawer, judge, shadow) skips the run instead of acting on stale state. The drawer re-checks right before every draw.
 
 Suggested upstream fix: more than one public RPC for each testnet, health checks on the load balancer that drop nodes that are catching up, and a status page.
+
+### Update, 11 Dec 2026
+
+The public RPC `https://rpc.onyx.testnets.gno.land:443` timed out for hours on 11 Dec, while the chain itself and gnoweb (`https://onyx.testnets.gno.land`) stayed alive. So the single documented RPC endpoint was a single point of failure for every dapp.
+
+What Rubric changed (web only, commit `403863c`): the default RPC pool now has two endpoints, tried in order: `https://onyx.rpc.onbloc.xyz` (Adena's own default Onyx RPC, from `chains.json` in onbloc/adena-wallet) and then `https://rpc.onyx.testnets.gno.land:443`. Both go through the same health checks as before, and can be overridden with `NEXT_PUBLIC_RPC_URLS` or `RPC_URLS`. Tests cover fail-over on a timeout and refusing a node on the wrong chain id.
+
+Suggested upstream fix (unchanged): more than one documented public RPC per testnet, load balancer health checks that drop lagging nodes, and a status page.
