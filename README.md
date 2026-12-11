@@ -7,7 +7,7 @@
 
 > ### For judges
 > - **Live site:** <https://rubric-jury.vercel.app>
-> - **Demo video:** coming (link added when uploaded)
+> - **Demo video (2:13):** <https://youtu.be/K4-qqEyTCJs>
 > - **Try it in 10 minutes:** <https://rubric-jury.vercel.app/testers>
 > - **Realm on gnoweb:** <https://onyx.testnets.gno.land/r/nym-rubric001/rubric/v2>
 > - **GitHub:** <https://github.com/Terhemba10/rubric>
@@ -18,7 +18,7 @@
 - **Live site:** <https://rubric-jury.vercel.app>
 - **Realm:** [`gno.land/r/nym-rubric001/rubric/v2`](https://onyx.testnets.gno.land/r/nym-rubric001/rubric/v2) and **package:** [`gno.land/p/nym-rubric001/jury/v2`](https://onyx.testnets.gno.land/p/nym-rubric001/jury/v2), on the Onyx testnet (`onyx-1`)
 - **Testing it? Read the [Testers page](docs/TESTERS.md)** and send feedback with the [feedback form](https://github.com/Terhemba10/rubric/issues/new?template=tester-feedback.yml).
-- **Demo video:** coming (link added before submission)
+- **Demo video (2:13):** <https://youtu.be/K4-qqEyTCJs>
 - **Test GNOT only. Unaudited code. No real money.** This is a hackathon entry for the Gnome Tavern.
 
 ## For judges: test in 10 minutes

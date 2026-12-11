@@ -16,7 +16,7 @@ It is live on the Onyx testnet with test GNOT: anyone can post a task (an owner 
 
 - **Live site:** <https://rubric-jury.vercel.app>
 - **GitHub:** <https://github.com/Terhemba10/rubric>
-- **Demo video:** [VIDEO URL]
+- **Demo video (2:13):** <https://youtu.be/K4-qqEyTCJs>
 - **Realm on gnoweb:** <https://onyx.testnets.gno.land/r/nym-rubric001/rubric/v2>
 - **Package on gnoweb:** <https://onyx.testnets.gno.land/p/nym-rubric001/jury/v2>
 
@@ -55,6 +55,6 @@ Numbers are from the live chain on 2026-12-11 (block 1,780,421), in [docs/demo/l
 
 ## Checklist before submitting
 
-- [ ] Replace `[VIDEO URL]` with a public link.
+- [x] Demo video link added (https://youtu.be/K4-qqEyTCJs, 2:13).
 - [ ] Re-check the numbers against the live site and `docs/demo/live-data-public.json`.
 - [ ] Confirm the DoraHacks track and team details.
