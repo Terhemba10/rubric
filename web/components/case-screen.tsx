@@ -5,8 +5,8 @@ import { explainSeat } from "@/lib/front-door";
 import { domainLabel, domainOf, isSensitive, resultLabel, SENSITIVE_BANNER, waitingForExperts } from "@/lib/domains";
 import Link from "next/link";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { loadCase, type CaseView } from "@/lib/cases";
-import { getAppealFee, getConfig, getHeight, getPublicDrawHeight, getRater, getRequest, getRequestForCase, getRound } from "@/lib/chain/reads";
+import { type CaseView } from "@/lib/cases";
+import { getAppealFee, getConfig, getHeight, getPublicDrawHeight, getRater, getRequest, getRequestForCase, getRound, getTask } from "@/lib/chain/reads";
 import type { JuryConfig, RaterInfo, RequestInfo, RoundInfo, SeatInfo, TaskInfo } from "@/lib/chain/types";
 import { commitHash, downloadVote, loadVotes, markFinal, parseBackup, prepareSeal, revealCandidates, saveVote, type SealedVote } from "@/lib/client/salt";
 import { useQuery } from "@/lib/client/useQuery";
@@ -57,18 +57,24 @@ export async function soft<T>(read: Promise<T> | T, fallback: T, ms = 8_000): Pr
 let lastConfig: JuryConfig | undefined;
 
 async function load(id: number): Promise<Data | null> {
-  const view = await loadCase(id);
-  if (!view) return null;
-  // Independent reads go out together: one after another a case page took a quarter of a minute on Onyx.
-  const [earlier, people, height, config, appealFee, publicDraw, request, reasoner] = await Promise.all([
-    soft(Promise.all(Array.from({ length: Math.max(0, view.task.case.rounds - 1) }, (_, i) => getRound(id, i))), []),
-    Promise.all((view.round?.seats ?? []).map((s) => soft(getRater(s.juror), null))),
+  // First wave, all at once: the case, its first round (most cases have one), the block height and the settings.
+  const [task, round0, height, config] = await Promise.all([
+    getTask(id),
+    soft(getRound(id, 0), null),
     getHeight(),
     // The settings hardly ever change: a read that fails or hangs reuses the last good one.
     lastConfig ? soft(getConfig(), lastConfig) : getConfig(),
+  ]);
+  if (!task) return null;
+  const last = task.case.rounds - 1;
+  const view: CaseView = { task, round: task.case.rounds <= 0 ? null : last === 0 ? (round0 ?? await getRound(id, 0)) : await getRound(id, last) };
+  // Independent reads go out together: one after another a case page took a quarter of a minute on Onyx.
+  const [earlier, people, appealFee, publicDraw, request, reasoner] = await Promise.all([
+    soft(Promise.all(Array.from({ length: Math.max(0, view.task.case.rounds - 1) }, (_, i) => (i === 0 ? round0 : getRound(id, i)))), []),
+    Promise.all((view.round?.seats ?? []).map((s) => soft(getRater(s.juror), null))),
     view.task.case.phase === "appeal" ? soft(getAppealFee(id), null) : null,
     !IS_V2 && view.task.case.phase === "open" ? soft(getPublicDrawHeight(id), 0) : 0,
-    soft(postedRequest(view.task), null),
+    soft(postedRequest(view.task), null, 3_000),
     view.task.reasonBy ? soft(getRater(view.task.reasonBy), null) : null,
   ]);
   lastConfig = config;
