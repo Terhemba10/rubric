@@ -1,9 +1,11 @@
 import React from "react";
-import { AbsoluteFill, Composition, Easing, Img, interpolate, registerRoot, spring, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
+import { AbsoluteFill, Composition, Sequence, Easing, Img, interpolate, registerRoot, spring, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import { loadFont as loadInter } from "@remotion/google-fonts/Inter";
 import { loadFont as loadGrotesk } from "@remotion/google-fonts/SpaceGrotesk";
 import { loadFont as loadMono } from "@remotion/google-fonts/JetBrainsMono";
 import words from "./words.json";
+import v3 from "./v3.json";
+import v4 from "./v4.json";
 
 const inter = loadInter("normal", { weights: ["400", "500", "600", "700"], subsets: ["latin"] }).fontFamily;
 const grot = loadGrotesk("normal", { weights: ["500", "700"], subsets: ["latin"] }).fontFamily;
@@ -371,9 +373,216 @@ const Thumb: React.FC = () => (
   </AbsoluteFill>
 );
 
+const Thumb2: React.FC = () => (
+  <AbsoluteFill style={{ fontFamily: inter, background: C.bg, overflow: "hidden" }}>
+    <div style={{ position: "absolute", left: 1000, top: -400, width: 1300, height: 1300, borderRadius: 1300, background: "radial-gradient(circle,rgba(67,56,202,0.18),transparent 65%)" }} />
+    <div style={{ position: "absolute", left: 100, top: 90 }}><Wordmark size={96} /></div>
+    <div style={{ position: "absolute", left: 100, top: 300, fontFamily: grot, fontWeight: 700, fontSize: 190, lineHeight: 1, letterSpacing: -7, color: C.ink }}>Who checks<br /><span style={{ color: C.ind }}>the AI?</span></div>
+    <div style={{ position: "absolute", left: 100, top: 800, fontFamily: mono, fontWeight: 700, fontSize: 38, color: C.mute }}>Staked jury · humans + AI · Gno.land</div>
+    <AbsoluteFill style={{ perspective: 1800 }}>
+      <div style={{ position: "absolute", left: 1230, top: 90, width: 520, height: 900, transform: "rotateY(-20deg) rotateX(6deg) rotateZ(4deg)", borderRadius: 70, background: "#fff", border: "14px solid #1E1B4B", boxShadow: "0 70px 120px rgba(15,23,42,0.35), 0 0 120px rgba(67,56,202,0.35)", overflow: "hidden" }}>
+        <div style={{ background: C.ind, padding: "44px 28px 20px", color: "#fff", fontFamily: grot, fontWeight: 700, fontSize: 30 }}>Rubric Jury</div>
+        <div style={{ margin: "34px 22px 0", background: C.indSoft, border: `3px solid ${C.ind}`, borderRadius: 24, padding: 26, boxShadow: "0 0 50px rgba(67,56,202,0.35)" }}>
+          <div style={{ fontFamily: grot, fontWeight: 700, fontSize: 40, color: C.ink, lineHeight: 1.15 }}>You've been drawn</div>
+          <div style={{ fontSize: 27, color: C.mute, marginTop: 12, lineHeight: 1.35 }}>A case needs your vote.</div>
+          <div style={{ marginTop: 24, background: C.ind, color: "#fff", borderRadius: 16, textAlign: "center", padding: "16px 0", fontWeight: 700, fontSize: 28 }}>Open case</div>
+        </div>
+        <div style={{ margin: "26px 22px 0", border: `2px solid ${C.line}`, borderRadius: 24, padding: 22 }}>
+          <div style={{ fontFamily: grot, fontWeight: 700, fontSize: 30 }}>Leaderboard</div>
+          <div style={{ fontSize: 25, color: C.ind, fontWeight: 700, marginTop: 10 }}>Gemini judge · AI</div>
+          <div style={{ fontSize: 25, color: C.mute, marginTop: 6 }}>Test rater 1 · human</div>
+        </div>
+      </div>
+    </AbsoluteFill>
+  </AbsoluteFill>
+);
+
+/* ---------- rough cut (v3): one composition, a Sequence per shot, placeholder screens ---------- */
+type Shot = (typeof v3)[number];
+const LEAD = 0.4;
+const bnd = (i: number) => (i === 0 ? 0 : v3[i].start - LEAD);
+const ROUGH_TOTAL = v3[v3.length - 1].start + v3[v3.length - 1].dur + 0.8;
+const urlFor = (n: number) => (n <= 5 ? "rubric-jury.vercel.app/post" : n <= 12 ? "rubric-jury.vercel.app/cases" : n <= 15 ? "rubric-jury.vercel.app/apply" : "rubric-jury.vercel.app/leaderboard");
+const RSubs: React.FC<{ shot: Shot; lead: number }> = ({ shot, lead }) => {
+  const t = useT() - lead;
+  const l = shot.subs.find((x) => t >= x.a - 0.08 && t < x.b - 0.08);
+  return l ? (
+    <div style={{ position: "absolute", left: 0, right: 0, bottom: 40, display: "flex", justifyContent: "center" }}>
+      <div style={{ background: "rgba(15,23,42,0.92)", color: "#fff", fontFamily: inter, fontSize: 42, fontWeight: 600, padding: "14px 34px", borderRadius: 16, maxWidth: 1640, textAlign: "center", lineHeight: 1.25 }}>{l.text}</div>
+    </div>
+  ) : null;
+};
+const ChipRow: React.FC<{ items: string[]; from: number; top: number }> = ({ items, from, top }) => {
+  const t = useT();
+  return (
+    <div style={{ position: "absolute", left: 0, right: 0, top, display: "flex", justifyContent: "center", gap: 28 }}>
+      {items.map((x, i) => { const o = fade(t, from + i * 0.5, 0.5); return <div key={i} style={{ opacity: o, transform: `translateY(${(1 - o) * 20}px)`, background: C.card, border: `3px solid ${C.ind}`, color: C.ind, borderRadius: 999, padding: "16px 34px", fontFamily: grot, fontWeight: 700, fontSize: 44, boxShadow: "0 0 50px rgba(67,56,202,0.3)" }}>{x}</div>; })}
+    </div>
+  );
+};
+const RShot: React.FC<{ i: number }> = ({ i }) => {
+  const shot = v3[i], lead = shot.start - bnd(i), t = useT(), f = useCurrentFrame(), { fps } = useVideoConfig();
+  const at = (k: number) => lead + (k - shot.start);
+  const click = at(shot.click);
+  const n = shot.n;
+  let body: React.ReactNode;
+  if (n === 1) {
+    const sp = spring({ frame: f, fps, config: { damping: 15, stiffness: 55 } });
+    body = (
+      <AbsoluteFill style={{ alignItems: "center", paddingTop: 170, perspective: 1600 }}>
+        <div style={{ transform: `rotateY(${(1 - sp) * -95 + Math.sin(t * 0.8) * 6}deg) scale(${0.5 + sp * 0.5})`, opacity: Math.min(1, sp * 1.6), filter: "drop-shadow(0 40px 50px rgba(67,56,202,0.35))" }}><LogoMark size={300} /></div>
+        <div style={{ fontFamily: grot, fontWeight: 700, fontSize: 150, letterSpacing: -5, marginTop: 40, opacity: fade(t, 0.8, 0.7) }}>Who checks the AI?</div>
+      </AbsoluteFill>
+    );
+  } else if (n === 2) {
+    body = <><Headline from={0.1} top={150} size={64}>A staked jury, humans and AI</Headline><Cards w={450} h={330} top={330} gap={120} items={[{ icon: "💰", title: "Staked", body: "Tokens behind every vote", from: at(shot.click) }, { icon: "🎲", title: "Random", body: "Jurors drawn by chance", from: at(shot.click) + 1.2 }, { icon: "🧑‍⚖️", title: "Humans + AI judge", body: "One leaderboard", from: at(shot.click) + 2.4 }]} steps={[{ t: at(shot.click), p: 0 }, { t: at(shot.click) + 1.2, p: 1 }, { t: at(shot.click) + 2.4, p: 2 }]} /></>;
+  } else if (n === 13) {
+    body = <><Headline from={0.1} top={170} size={64}>Gemini on the leaderboard</Headline><ChipRow top={400} from={click} items={["7 of 7 matched the ruling", "4: only vote revealed (outage)"]} /></>;
+  } else if (n === 18) {
+    body = <><Headline from={0.1} top={170} size={64}>Real test, from the chain</Headline><ChipRow top={400} from={click} items={["15/15 sealed + revealed (#9–#13)", "25/33 overall"]} /></>;
+  } else if (n === 21) {
+    body = (
+      <AbsoluteFill style={{ alignItems: "center", paddingTop: 210 }}>
+        <LogoMark size={200} />
+        <div style={{ fontFamily: grot, fontWeight: 700, fontSize: 84, marginTop: 40, opacity: fade(t, 0.3, 0.6) }}>A reusable jury package for any Gno app</div>
+        <div style={{ marginTop: 40, background: C.card, border: `2px solid ${C.ind}`, borderRadius: 24, padding: "18px 44px", fontFamily: grot, fontWeight: 700, fontSize: 56, color: C.ind, opacity: fade(t, at(shot.click) + 0.8, 0.6), boxShadow: "0 0 70px rgba(67,56,202,0.28)" }}>rubric-jury.vercel.app</div>
+        <div style={{ fontFamily: mono, fontSize: 30, color: C.mute, marginTop: 22, opacity: fade(t, at(shot.click) + 1.6, 0.6) }}>github.com · Onyx testnet</div>
+      </AbsoluteFill>
+    );
+  } else {
+    const hasClick = !/^none/.test(shot.act);
+    const steps: Step[] = hasClick ? [{ t: click, p: 0, click: true }, { t: click + 1.4, p: 1 }] : [{ t: click, p: 0 }];
+    const sign = i % 2 ? 1 : -1;
+    body = (
+      <>
+        <Screen what={shot.story.slice(0, 70)} url={urlFor(n)} v2={false}
+          cams={[{ t: 0, x: 800, y: 450, z: 0.74, rx: 11, ry: 16 * sign }, { t: lead + 0.8, x: 800, y: 420, z: 0.98, rx: 4, ry: 5 * sign }, { t: lead + 6, x: 800, y: 430, z: 1.0, rx: 4, ry: -5 * sign }]}
+          panels={[{ x: 60, y: 90, w: 1480, h: 380, title: `Shot ${n}: real live-site recording goes here`, lines: [shot.story] }, { x: 60, y: 520, w: 1480, h: 260, title: "Cursor / action", lines: [shot.act] }]} steps={steps} />
+        {n === 17 && <ChipRow top={110} from={click} items={["5 drawn · 100% agreement", "No AI on #11, #12"]} />}
+      </>
+    );
+  }
+  return (
+    <AbsoluteFill style={{ fontFamily: inter, background: C.bg, color: C.ink }}>
+      <Bg />
+      <AbsoluteFill style={{ opacity: Math.min(fade(t, 0, 0.25), 1 - fade(t, Math.max(0.5, (i + 1 < v3.length ? bnd(i + 1) : ROUGH_TOTAL) - bnd(i) - 0.25), 0.25)) }}>
+        <Tag section={shot.section} />
+        {body}
+      </AbsoluteFill>
+      <RSubs shot={shot} lead={lead} />
+    </AbsoluteFill>
+  );
+};
+const Rough: React.FC = () => (
+  <AbsoluteFill>
+    {v3.map((s, i) => {
+      const from = Math.round(bnd(i) * FPS), end = Math.round((i + 1 < v3.length ? bnd(i + 1) : ROUGH_TOTAL) * FPS);
+      return <Sequence key={i} from={from} durationInFrames={end - from}><RShot i={i} /></Sequence>;
+    })}
+  </AbsoluteFill>
+);
+
+/* ---------- final cut (v4): real screenshots of the live site, 3D tilt, rings, cursor, ripples ---------- */
+type S4 = (typeof v4)[number];
+const bnd4 = (i: number) => (i === 0 ? 0 : v4[i].start - LEAD);
+const FINAL_TOTAL = v4[v4.length - 1].start + v4[v4.length - 1].dur + 0.8;
+type Img = { src: string; h: number };
+type R4 = { t: number; to?: number; x: number; y: number; w: number; h: number; img?: number };
+type Cur4 = { t: number; x: number; y: number; click?: boolean }[];
+type Cam4 = { t: number; x: number; y: number; z: number; rx: number; ry: number };
+const IW = 1440;
+const Real: React.FC<{ imgs: Img[]; swap?: number[]; rings: R4[]; cursor: Cur4; cams: Cam4[] }> = ({ imgs, swap = [], rings, cursor, cams }) => {
+  const t = useT(), f = useCurrentFrame(), { fps } = useVideoConfig();
+  const cur = swap.filter((x) => t >= x).length, img = imgs[Math.min(cur, imgs.length - 1)];
+  const cv = (k: "x" | "y" | "z" | "rx" | "ry") => interpolate(t, cams.map((c) => c.t), cams.map((c) => c[k]), { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: ease });
+  const enter = spring({ frame: f, fps, config: { damping: 20, stiffness: 70 } });
+  const px = cursor.length ? interpolate(t, cursor.flatMap((c, k) => [Math.max(k ? cursor[k - 1].t + 0.2 : 0, c.t - 0.9), c.t]), cursor.flatMap((c, k) => [k ? cursor[k - 1].x : IW - 160, c.x]), { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: ease }) : 0;
+  const py = cursor.length ? interpolate(t, cursor.flatMap((c, k) => [Math.max(k ? cursor[k - 1].t + 0.2 : 0, c.t - 0.9), c.t]), cursor.flatMap((c, k) => [k ? cursor[k - 1].y : 700, c.y]), { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: ease }) : 0;
+  const pulse = 1 + Math.sin(t * 4) * 0.05;
+  return (
+    <AbsoluteFill style={{ perspective: 2600 }}>
+      <div style={{ position: "absolute", left: 960, top: 500 + (1 - enter) * 60, width: 0, height: 0, transformStyle: "preserve-3d", transform: `rotateX(${cv("rx")}deg) rotateY(${cv("ry") + Math.sin(t * 0.6) * 1.2}deg) scale(${cv("z") * (0.9 + 0.1 * enter)})`, opacity: Math.min(1, enter * 1.5) }}>
+        <div style={{ position: "absolute", left: -cv("x"), top: -cv("y"), width: IW, height: img.h, borderRadius: 18, overflow: "hidden", boxShadow: "0 50px 120px rgba(15,23,42,0.25), 0 0 0 8px rgba(255,255,255,0.8)", background: "#fff" }}>
+          <Img src={staticFile(img.src)} style={{ width: IW, height: img.h, display: "block" }} />
+          {rings.filter((r) => (r.img ?? 0) === Math.min(cur, imgs.length - 1)).map((r, i) => {
+            const a = Math.min(fade(t, r.t, 0.35), 1 - fade(t, r.to ?? 999, 0.35));
+            return a > 0.01 ? <div key={i} style={{ position: "absolute", left: r.x - 6, top: r.y - 5, width: r.w + 12, height: r.h + 10, borderRadius: 12, border: `4px solid ${C.ind}`, boxShadow: `0 0 ${38 * pulse}px ${6 * pulse}px rgba(67,56,202,0.5)`, background: "rgba(67,56,202,0.05)", opacity: a, boxSizing: "border-box" }} /> : null;
+          })}
+          {cursor.filter((c) => c.click && t >= c.t && t < c.t + 0.8).map((c, i) => { const k = (t - c.t) / 0.8; return <div key={i} style={{ position: "absolute", left: c.x - 60 * k - 6, top: c.y - 60 * k - 6, width: 120 * k + 12, height: 120 * k + 12, borderRadius: 999, border: `4px solid ${C.ind}`, opacity: 1 - k, background: `rgba(67,56,202,${0.2 * (1 - k)})` }} />; })}
+          {cursor.length > 0 && <svg width="46" height="54" viewBox="0 0 24 28" style={{ position: "absolute", left: px - 3, top: py - 2, filter: "drop-shadow(0 6px 8px rgba(15,23,42,0.4))", transform: `scale(${cursor.some((c) => c.click && t >= c.t && t < c.t + 0.18) ? 0.82 : 1})`, transformOrigin: "3px 2px" }}><path d="M3 2l0 19 5-4.6 3.4 7.8 3-1.4-3.4-7.6 7-.2z" fill="#0F172A" stroke="#fff" strokeWidth="1.6" strokeLinejoin="round" /></svg>}
+        </div>
+      </div>
+    </AbsoluteFill>
+  );
+};
+const row = (y: number, h = 90) => ({ x: 281, y, w: 1118, h });
+const LB: Img = { src: "shots/leaderboard.png", h: 900 }, LBT: Img = { src: "shots/leaderboard-tall.png", h: 1331 }, C9: Img = { src: "shots/case9.png", h: 900 }, C9T: Img = { src: "shots/case9-tall.png", h: 1562 };
+const cam = (t: number, x: number, y: number, z: number, rx: number, ry: number): Cam4 => ({ t, x, y, z, rx, ry });
+function fcfg(n: number, F: (x: number) => number, lead: number, end: number) {
+  const sg = n % 2 ? 1 : -1, W = { x: 760, y: 450 };
+  const wide = (cx = W.x, cy = W.y, z = 0.78) => [cam(0, cx, cy, z - 0.12, 10, 15 * sg), cam(F(0.15), cx, cy, z, 3, 4 * sg), cam(end, cx, cy, z + 0.06, 3, -4 * sg)];
+  switch (n) {
+    case 3: return { imgs: [{ src: "shots/review-pending.png", h: 900 }], rings: [{ t: F(0.38), to: F(0.8), ...{ x: 280, y: 297, w: 1120, h: 110 } }, { t: F(0.6), ...{ x: 280, y: 183, w: 150, h: 41 } }], cursor: [{ t: F(0.45), x: 1333, y: 343, click: true }], cams: wide(840, 380, 0.88) };
+    case 4: return { imgs: [{ src: "shots/review-approved.png", h: 900 }], rings: [{ t: F(0.3), ...{ x: 280, y: 297, w: 1120, h: 93 } }, { t: F(0.62), ...{ x: 1168, y: 326, w: 118, h: 34 } }], cursor: [{ t: F(0.7), x: 1222, y: 343, click: true }], cams: wide(840, 400, 0.88) };
+    case 5: return { imgs: [C9], rings: [{ t: F(0.12), to: F(0.34), x: 280, y: 233, w: 1120, h: 148 }, { t: F(0.34), to: F(0.55), x: 280, y: 410, w: 1120, h: 121 }, { t: F(0.55), to: F(0.72), x: 280, y: 680, w: 1120, h: 90 }, { t: F(0.78), x: 305, y: 343, w: 560, h: 20 }], cursor: [{ t: F(0.2), x: 900, y: 290 }, { t: F(0.42), x: 700, y: 480 }, { t: F(0.62), x: 800, y: 735 }, { t: F(0.85), x: 700, y: 352 }], cams: wide(840, 450, 0.8) };
+    case 6: return { imgs: [C9], rings: [{ t: F(0.22), to: F(0.42), x: 280, y: 167, w: 273, h: 38 }, { t: F(0.42), to: F(0.6), x: 562, y: 167, w: 273, h: 38 }, { t: F(0.6), to: F(0.78), x: 844, y: 167, w: 273, h: 38 }, { t: F(0.78), x: 1126, y: 167, w: 274, h: 38 }], cursor: [{ t: F(0.25), x: 420, y: 190 }, { t: F(0.45), x: 700, y: 190 }, { t: F(0.62), x: 980, y: 190 }, { t: F(0.8), x: 1260, y: 190 }], cams: wide(840, 300, 0.95) };
+    case 7: return { imgs: [C9T], rings: [{ t: F(0.12), to: F(0.4), x: 280, y: 799, w: 1120, h: 83 }, { t: F(0.4), to: F(0.72), x: 280, y: 948, w: 415, h: 92 }, { t: F(0.72), x: 280, y: 1318, w: 1120, h: 86 }], cursor: [{ t: F(0.2), x: 700, y: 840 }, { t: F(0.5), x: 480, y: 1000 }, { t: F(0.78), x: 700, y: 1380 }], cams: [cam(0, 840, 800, 0.7, 10, 14), cam(F(0.15), 840, 860, 0.85, 3, 4), cam(F(0.45), 600, 1000, 0.88, 3, -4), cam(F(0.75), 840, 1330, 0.85, 3, 4), cam(end, 840, 1340, 0.85, 3, -3)] };
+    case 8: return { imgs: [C9T], rings: [{ t: F(0.22), x: 280, y: 1134, w: 1120, h: 116 }], cursor: [{ t: F(0.3), x: 900, y: 1200 }], cams: [cam(0, 840, 1100, 0.7, 10, -14), cam(F(0.2), 840, 1190, 0.86, 3, -4), cam(end, 840, 1190, 0.9, 3, 4)] };
+    case 9: return { imgs: [LB], rings: [{ t: F(0.45), ...row(367) }], cursor: [{ t: F(0.5), x: 560, y: 412 }], cams: wide(840, 400, 0.88) };
+    case 10: return { imgs: [LB], rings: [{ t: F(0.1), ...row(367) }], cursor: [], cams: wide(840, 400, 0.84) };
+    case 11: return { imgs: [LB], rings: [{ t: F(0.3), ...row(457) }, { t: F(0.62), x: 397, y: 509, w: 230, h: 26 }], cursor: [{ t: F(0.65), x: 510, y: 522 }], cams: [cam(0, 840, 450, 0.68, 10, 15), cam(F(0.25), 700, 500, 1.02, 3, 4), cam(end, 700, 500, 1.08, 3, -3)] };
+    case 12: return { imgs: [{ src: "shots/cases.png", h: 900 }, { src: "shots/case6.png", h: 900 }], swap: [F(0.62)], rings: [{ t: F(0.12), x: 280, y: 310, w: 1120, h: 62 }, { t: F(0.38), x: 280, y: 373, w: 1120, h: 62 }, { t: F(0.72), img: 1, x: 1048, y: 122, w: 92, h: 24 }], cursor: [{ t: F(0.18), x: 700, y: 341 }, { t: F(0.42), x: 700, y: 404 }], cams: wide(840, 380, 0.85) };
+    case 13: { const names: [number, number][] = [[742, 0.4], [612, 0.5], [457, 0.58], [677, 0.67], [937, 0.78], [547, 0.9]]; return { imgs: [LBT], rings: names.map(([y, f], i) => ({ t: F(f), to: i < 5 ? F(names[i + 1][1]) : undefined, ...row(y, y === 457 ? 90 : 65) })), cursor: names.map(([y, f]) => ({ t: F(f), x: 560, y: y + 30 })), cams: [cam(0, 840, 600, 0.52, 9, 14), cam(F(0.2), 840, 700, 0.66, 3, 4), cam(end, 840, 720, 0.68, 3, -3)] }; }
+    case 16: return { imgs: [{ src: "shots/outage-0.png", h: 900 }, { src: "shots/outage-2.png", h: 900 }], swap: [F(0.78)], rings: [{ t: F(0.2), to: F(0.75), x: 280, y: 31, w: 1120, h: 45 }, { t: F(0.82), img: 1, ...row(367) }], cursor: [{ t: F(0.3), x: 800, y: 54 }], cams: [cam(0, 840, 300, 0.7, 10, 15), cam(F(0.15), 840, 200, 1.0, 3, 4), cam(end, 840, 300, 0.85, 3, -3)] };
+    case 14: return { imgs: [LBT], rings: [], cursor: [], cams: [cam(0, 840, 600, 0.52, 9, -14), cam(F(0.2), 840, 640, 0.62, 3, -4), cam(end, 840, 640, 0.66, 3, 3)] };
+    default: return null;
+  }
+}
+const FShot: React.FC<{ i: number }> = ({ i }) => {
+  const shot = v4[i], lead = shot.start - bnd4(i), t = useT(), f = useCurrentFrame(), { fps } = useVideoConfig();
+  const n = shot.n, end = (i + 1 < v4.length ? bnd4(i + 1) : FINAL_TOTAL) - bnd4(i);
+  const F = (x: number) => lead + shot.dur * x, A = lead + shot.click - shot.start;
+  const c = fcfg(n, F, lead, end);
+  let body: React.ReactNode = null;
+  if (c) body = <Real imgs={c.imgs} swap={(c as { swap?: number[] }).swap} rings={c.rings} cursor={c.cursor} cams={c.cams} />;
+  if (n === 1) {
+    const sp = spring({ frame: f, fps, config: { damping: 15, stiffness: 55 } });
+    body = <AbsoluteFill style={{ alignItems: "center", paddingTop: 170, perspective: 1600 }}><div style={{ transform: `rotateY(${(1 - sp) * -95 + Math.sin(t * 0.8) * 6}deg) scale(${0.5 + sp * 0.5})`, opacity: Math.min(1, sp * 1.6), filter: "drop-shadow(0 40px 50px rgba(67,56,202,0.35))" }}><LogoMark size={300} /></div><div style={{ fontFamily: grot, fontWeight: 700, fontSize: 150, letterSpacing: -5, marginTop: 40, opacity: fade(t, 0.8, 0.7) }}>Who checks the AI?</div></AbsoluteFill>;
+  } else if (n === 2) {
+    body = <><Headline from={0.1} top={150} size={64}>A staked jury, humans and AI</Headline><Cards w={450} h={330} top={330} gap={120} items={[{ icon: "💰", title: "Staked", body: "Tokens behind every vote", from: A }, { icon: "🎲", title: "Random", body: "Jurors drawn by chance", from: A + 1.2 }, { icon: "🧑‍⚖️", title: "Humans + AI judge", body: "One leaderboard", from: A + 2.4 }]} steps={[{ t: A, p: 0 }, { t: A + 1.2, p: 1 }, { t: A + 2.4, p: 2 }]} /></>;
+  } else if (n === 10) {
+    body = <>{body}<ChipRow top={90} from={A} items={["7 of 7 matched the ruling", "4: only vote revealed (outage)"]} /></>;
+  } else if (n === 14) {
+    body = <>{body}<ChipRow top={90} from={A} items={["5 drawn · 100% agreement", "No AI on #11, #12"]} /></>;
+  } else if (n === 15) {
+    body = <><Headline from={0.1} top={190} size={64}>Real test, from the chain</Headline><ChipRow top={420} from={A} items={["15/15 sealed + revealed (#9–#13)", "25/33 overall"]} /></>;
+  } else if (n === 16) {
+    body = <>{body}<ChipRow top={90} from={A} items={["network blocked on purpose for this shot", "then unblocked: the page recovers"]} /></>;
+  } else if (n === 17) {
+    body = <AbsoluteFill style={{ alignItems: "center", paddingTop: 300 }}><div style={{ fontFamily: grot, fontWeight: 700, fontSize: 84, textAlign: "center", maxWidth: 1500, lineHeight: 1.1, opacity: fade(t, 0.3, 0.6) }}>Testers asked for clear warnings</div><div style={{ fontFamily: mono, fontWeight: 700, fontSize: 40, color: C.ind, marginTop: 40, opacity: fade(t, 1.2, 0.6) }}>locked wallet · network down · the site tells you</div></AbsoluteFill>;
+  } else if (n === 18) {
+    body = <AbsoluteFill style={{ alignItems: "center", paddingTop: 210 }}><LogoMark size={200} /><div style={{ fontFamily: grot, fontWeight: 700, fontSize: 84, marginTop: 40, opacity: fade(t, 0.3, 0.6) }}>A reusable jury package for any Gno app</div><div style={{ marginTop: 40, background: C.card, border: `2px solid ${C.ind}`, borderRadius: 24, padding: "18px 44px", fontFamily: grot, fontWeight: 700, fontSize: 56, color: C.ind, opacity: fade(t, A + 0.8, 0.6), boxShadow: "0 0 70px rgba(67,56,202,0.28)" }}>rubric-jury.vercel.app</div><div style={{ fontFamily: mono, fontSize: 30, color: C.mute, marginTop: 22, opacity: fade(t, A + 1.6, 0.6) }}>GitHub · Onyx testnet</div></AbsoluteFill>;
+  }
+  return (
+    <AbsoluteFill style={{ fontFamily: inter, background: C.bg, color: C.ink }}>
+      <Bg />
+      <AbsoluteFill style={{ opacity: Math.min(fade(t, 0, 0.25), 1 - fade(t, Math.max(0.5, end - 0.25), 0.25)) }}><Tag section={shot.section} />{body}</AbsoluteFill>
+      <RSubs shot={shot as unknown as Shot} lead={lead} />
+    </AbsoluteFill>
+  );
+};
+const Final: React.FC = () => (
+  <AbsoluteFill>
+    {v4.map((s, i) => { const from = Math.round(bnd4(i) * FPS), end = Math.round((i + 1 < v4.length ? bnd4(i + 1) : FINAL_TOTAL) * FPS); return <Sequence key={i} from={from} durationInFrames={end - from}><FShot i={i} /></Sequence>; })}
+  </AbsoluteFill>
+);
+
 const ALL = [S01, S02, S03, S04, S05, S06, S07, S08, S09, S10, S11, S12, S13, S14];
 registerRoot(() => (
   <>
+    <Composition id="final" component={Final} width={1920} height={1080} fps={FPS} durationInFrames={Math.ceil(FINAL_TOTAL * FPS)} />
+    <Composition id="rough" component={Rough} width={1920} height={1080} fps={FPS} durationInFrames={Math.ceil(ROUGH_TOTAL * FPS)} />
+    <Composition id="thumb2" component={Thumb2} width={1920} height={1080} fps={30} durationInFrames={1} />
     <Composition id="thumb" component={Thumb} width={1920} height={1080} fps={30} durationInFrames={1} />
     {ALL.map((Cmp, i) => <Composition key={i} id={`s${String(i + 1).padStart(2, "0")}`} component={Cmp} width={1920} height={1080} fps={FPS} durationInFrames={Math.ceil(D(i + 1) * FPS)} />)}
   </>

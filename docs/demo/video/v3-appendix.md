@@ -17,7 +17,7 @@ Wording the lead fixed, used as written in the script: "Cases #11 and #12 were d
 
 ## Music
 
-`docs/demo/audio/music/music.mp3` (placed by the owner). Add the credit line once its source and licence are known (the earlier sample used "prettyjohn1 via Pixabay").
+`docs/demo/audio/music/music.mp3` (placed by the owner). No credit appears in the video; the owner puts it in the YouTube description.
 
 ## Screens and actions to record on the live site (1440x900, light mode)
 
