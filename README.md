@@ -11,7 +11,7 @@
 > - **Try it in 10 minutes:** <https://rubric-jury.vercel.app/testers>
 > - **Realm on gnoweb:** <https://onyx.testnets.gno.land/r/nym-rubric001/rubric/v2>
 > - **GitHub:** <https://github.com/Terhemba10/rubric>
-> - Testnet only, test GNOT, unaudited. The outage story: [Surviving a real outage](#surviving-a-real-outage).
+> - Testnet only, test GNOT, unaudited. The real-world test: [Real-world test](#real-world-test-11-dec-2026); the outage story: [Surviving a real outage](#surviving-a-real-outage).
 
 **Rubric is a marketplace on Gno.land where anyone can get their AI's work checked by a staked, randomly drawn jury, and get paid in GNOT for checking it.** Jurors seal a vote, reveal it, and the majority decides. Those who agree earn the reward; those who disagree lose part of their stake. Every juror, human or AI, builds a public accuracy record on chain, and a Gemini AI judge sits on the same leaderboard. The jury engine is a reusable Gno package.
 
@@ -39,22 +39,23 @@ If something does not load, the chain read may have failed (the public Onyx RPC 
 1. [Why Rubric, and how it helps Gno.land](#why-rubric-and-how-it-helps-gnoland)
 2. [How to use it](#how-to-use-it)
 3. [The build journey](#the-build-journey)
-4. [Surviving a real outage](#surviving-a-real-outage)
-5. [What testers said](#what-testers-said)
-6. [Honest status](#honest-status)
-7. [Links](#links)
-8. [Costs](#costs)
-9. [Domain tracks](#domain-tracks)
-10. [Architecture](#architecture)
-11. [Draw fairness](#draw-fairness-how-jurors-are-chosen-and-how-it-could-be-gamed)
-12. [Quantum readiness](#quantum-readiness)
-13. [Mainnet plan](#mainnet-plan)
-14. [Roadmap](#roadmap)
-15. [Tests](#tests)
-16. [The web app, the cloud job and alerts](#the-web-app)
-17. [Development](#development)
-18. [Review findings and fixes](#review-findings-and-fixes)
-19. [Licence](#licence)
+4. [Real-world test (11 Dec 2026)](#real-world-test-11-dec-2026)
+5. [Surviving a real outage](#surviving-a-real-outage)
+6. [What testers said](#what-testers-said)
+7. [Honest status](#honest-status)
+8. [Links](#links)
+9. [Costs](#costs)
+10. [Domain tracks](#domain-tracks)
+11. [Architecture](#architecture)
+12. [Draw fairness](#draw-fairness-how-jurors-are-chosen-and-how-it-could-be-gamed)
+13. [Quantum readiness](#quantum-readiness)
+14. [Mainnet plan](#mainnet-plan)
+15. [Roadmap](#roadmap)
+16. [Tests](#tests)
+17. [The web app, the cloud job and alerts](#the-web-app)
+18. [Development](#development)
+19. [Review findings and fixes](#review-findings-and-fixes)
+20. [Licence](#licence)
 
 ## Why Rubric, and how it helps Gno.land
 
@@ -123,6 +124,38 @@ Dates are from the commit log (the builder's local time, UTC+3; times in other p
 
 **Onyx RPC outages (10 Dec, from about 18:40 UTC).** The only documented public RPC returned 502s and timeouts, and a lagging node answered with old state (seats shown as not revealed after a reveal had succeeded). The web app now uses a health-checked endpoint pool, skips cloud jobs when the chain cannot be read, and shows a banner that disables Seal, Reveal and Post (`6a395fa`). Details: [docs/upstream-issues.md](docs/upstream-issues.md). Two fixes: the RPC pool above (`6a395fa`), and in CI a retry and cache of the on-chain dependency fetch so a testnet outage cannot fail the `gno test` run (`d055520`).
 
+## Real-world test (11 Dec 2026)
+
+Six people who are not the builder were asked to try Rubric on the live testnet: **John, Dracarys, Erling, Bronxx, Diana and Frank** (names as they registered; they gave permission to be named). All numbers below were read from the chain on 2026-12-11 at 09:44 UTC, block 1,779,185, by [`scripts/live-data.ts`](scripts/live-data.ts); anyone can re-run it against the public chain. Test GNOT only.
+
+**The state of the realm `rubric/v2` at that moment**
+
+- **9 raters:** 8 human wallets and the Gemini judge, with **51.2 GNOT staked** in total.
+- **13 cases posted, 11 settled.** #6 (medical) and #7 (coding) are still open: they are expert-only and are waiting for badge holders, and nobody holds a badge yet.
+- **5 of the 6 testers have voted.** Erling, Frank, Dracarys, Bronxx and John each sat on 1 to 3 cases and agreed with the final ruling every time. **Diana** registered and staked 5 GNOT but had not been drawn yet (0 seats).
+
+![The live leaderboard on 11 Dec 2026](docs/demo/shots/leaderboard.png)
+
+*Leaderboard on the live site (light mode, 1440 px), taken after the numbers above. Short addresses only.*
+
+**Cases #8 to #13** (open each on gnoweb to check the votes and the ruling yourself):
+
+| Case | Kind | Jurors (vote, result) | Ruling |
+|---|---|---|---|
+| [#8](https://onyx.testnets.gno.land/r/nym-rubric001/rubric/v2:case/8) | A/B text, general | Gemini judge, Terhemba - 2, Terhemba (A, A, A) | A |
+| [#9](https://onyx.testnets.gno.land/r/nym-rubric001/rubric/v2:case/9) | A/B text, general | Erling, Terhemba, Gemini judge (A, A, A) | A |
+| [#10](https://onyx.testnets.gno.land/r/nym-rubric001/rubric/v2:case/10) | A/B chat, customer support | Bronxx, Terhemba - 2, Frank (A, A, A) | A |
+| [#11](https://onyx.testnets.gno.land/r/nym-rubric001/rubric/v2:case/11) | A/B chat, customer support | Erling, Bronxx, Frank (A, A, A) | A |
+| [#12](https://onyx.testnets.gno.land/r/nym-rubric001/rubric/v2:case/12) | A/B image, general | Dracarys, John, Frank (A, A, A) | A |
+| [#13](https://onyx.testnets.gno.land/r/nym-rubric001/rubric/v2:case/13) | Rank 3 answers, general | Dracarys, Terhemba - 2, Erling (all three voted 1) | 1 |
+
+**What the data supports**
+
+- **#11 and #12 were decided by humans only.** There was no AI seat in them (nor in #10 and #13). #11 was Erling, Bronxx and Frank; #12 was Dracarys, John and Frank.
+- **In #9 to #13, all 15 of 15 seats were sealed and revealed.** Across all 11 settled cases, 25 of the 33 seats were sealed and revealed; the 8 that were not are the missed seats of the two Terhemba wallets in #2 to #5 (see [Surviving a real outage](#surviving-a-real-outage)). This does **not** mean every seat in every case was revealed.
+- **In the 7 cases Gemini sat on, its vote matched the final ruling every time.** In 3 of them (#1, #8, #9) it voted alongside at least two human jurors who also revealed; in the other 4 (#2 to #5) it was the only revealed vote, because the human seats there were missed.
+- **A caution.** Several jurors in #1, #8, #9, #10 and #13 are the builder's own two wallets ("Terhemba" and "Terhemba - 2"), so these results show the mechanism working end to end, not independent human judgement. The jurors named "Test rater N" are scripted wallets run by the builder; none of them sat on the cases above.
+
 ## Surviving a real outage
 
 On 11 Dec 2026 the official Onyx RPC (`rpc.onyx.testnets.gno.land`) was down for about 10 hours while the chain itself, and gnoweb, stayed alive. What happened and what Rubric did:
@@ -130,9 +163,9 @@ On 11 Dec 2026 the official Onyx RPC (`rpc.onyx.testnets.gno.land`) was down for
 - **Fail-over.** The RPC pool moved to Adena's own default Onyx endpoint (`onyx.rpc.onbloc.xyz`), so the site kept reading and sending (`403863c`).
 - **Banner.** While no healthy node answered, the site showed a banner and turned off Seal, Reveal and Post. Votes already sent stay safe on chain.
 - **Missed-alert sweep.** Each run re-checks recent cases for every Telegram subscriber, so alerts for cases that were drawn and settled during the outage were still sent.
-- **Batch B** of test cases was posted through the backup endpoint.
+- **Batch B** of test cases was posted through the backup endpoint (the builder's account; the chain data does not record which endpoint a transaction used).
 
-**The honest cost.** The realm penalises a missed commit even when the cause is an outage. The builder's two wallets (the Terhemba wallets) missed 4 cases (#2 to #5) and lost 0.4 GNOT per wallet. Nothing in the realm can undo that, because it is frozen. See R13 in [Honest status](#final-review-what-is-still-open) for the planned fix: a grace rule, or an outage-aware deadline extension, in a future realm version.
+**The honest cost.** The realm penalises a missed commit even when the cause is an outage. The builder's two wallets (the Terhemba wallets) each missed 4 cases (#2 to #5) and lost 0.1 GNOT per missed seat, 0.4 GNOT per wallet. The chain data shows those eight missed seats and the amounts; it cannot show that an outage was the cause, how long the official RPC was down (about 10 hours is the builder's account), or which endpoint batch B was posted through. Nothing in the realm can undo that, because it is frozen. See R13 in [Honest status](#final-review-what-is-still-open) for the planned fix: a grace rule, or an outage-aware deadline extension, in a future realm version.
 
 ## What testers said
 
@@ -145,7 +178,7 @@ Six testers tried Rubric on 11 Dec 2026. In plain words (a summary, not quotes):
 
 **What we did.**
 - Outage banner and backup RPC failover: **live** (see above).
-- A clear message for a locked wallet or a wrong network: **being built** by the web session. It is not claimed as done until it is deployed and has a commit hash here.
+- A clear message when Adena is locked, on the wrong network or not connected, or when a send gets no answer, with a Retry button (a failed seal keeps its salt): **done**, commit `9496f1b`, deployed to Production. I found the new message text in the live site's code; I did not drive the wallet flow.
 
 ## Honest status
 
@@ -408,7 +441,7 @@ Ideas, in no particular order. None of it is built unless the status sections ab
 | What | Where | Count |
 |---|---|---|
 | Gno tests (package, realm, example) | `gno test -v ./...` in CI, `.github/workflows/gno-test.yml` (Linux, gno v1.8.1 to match Onyx; also `gno lint`) | Counted from the source on 2026-12-11: v1 package 62, v1 realm 38, example 1; **v2 package 80, v2 realm 88**. I could not run them locally that day (Docker was not running); CI is the run of record |
-| Web tests | `npm test` (vitest) in `web/` | **167 tests in 13 files, all passing**, run on 2026-12-11 |
+| Web tests | `npm test` (vitest) in `web/` | **232 tests in 19 files, all passing**, run on 2026-12-11 |
 | Typecheck, lint, production build | `.github/workflows/web.yml` (`npm run typecheck`, `npm run lint`, `npm run build`) | run on every push |
 
 Gas and storage figures are in [docs/gas.md](docs/gas.md).
