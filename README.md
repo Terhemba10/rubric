@@ -195,7 +195,7 @@ Six testers tried Rubric on 11 Dec 2026. They gave their feedback verbally, so t
 | **In progress** | `/demo` practice mode on the demo realm `rubricdemo/v1` (shortened timers: commit about 8 minutes, reveal about 6, appeal about 1, draw about 8, stake activation about 1 minute) |
 | **Roadmap, nothing built** | hidden gold questions, an AI interview, verified credentials, per-domain AI judges |
 
-- **Testers (as of 2026-12-11):** 0 real testers so far. This counts wallets that registered on `rubric/v2`, excluding the two Terhemba wallets, the "Test rater N" wallets, the Gemini judge, the owner and the drawers. It will be quoted from the site's stats once that endpoint exists. Log: [docs/testers-log.md](docs/testers-log.md).
+- **Testers (as of 2026-12-11):** 6 real testers registered on `rubric/v2` (John, Dracarys, Erling, Bronxx, Diana and Frank), 5 of whom have voted. This excludes the two Terhemba wallets, the Gemini judge, the owner and the drawers. Source: [docs/demo/live-data-public.json](docs/demo/live-data-public.json). Log: [docs/testers-log.md](docs/testers-log.md).
 - **Scripted test raters.** Some test jurors ("Test rater N") are wallets run by the builder, voting from scripts to fill juries. Leaderboard numbers on test realms show the mechanism working, not independent human judgement or how accurate real raters are.
 - **The AI judge abstains on ranking tasks** (no reward, no penalty), and its shadow vote skips them.
 - **Rubric does not detect AI use.** It cannot tell whether a juror used an AI to vote.
