@@ -233,3 +233,13 @@ describe("job errors", () => {
     expect(errorText(new Error("plain"))).toBe("plain");
   });
 });
+
+describe("the note where the AI judge's reasoning goes", () => {
+  it("says nothing when no AI judge sat on the case, and the right thing when one did", async () => {
+    const { reasoningNote } = await import("../lib/cases");
+    expect(reasoningNote("final", false)).toBeNull();
+    expect(reasoningNote("commit", false)).toBeNull();
+    expect(reasoningNote("final", true)).toBe("The AI judge has not added its reasoning yet.");
+    expect(reasoningNote("reveal", true)).toMatch(/after the count/);
+  });
+});

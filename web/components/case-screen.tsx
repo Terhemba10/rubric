@@ -5,7 +5,7 @@ import { explainSeat } from "@/lib/front-door";
 import { domainLabel, domainOf, isSensitive, resultLabel, SENSITIVE_BANNER, waitingForExperts } from "@/lib/domains";
 import Link from "next/link";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { type CaseView } from "@/lib/cases";
+import { reasoningNote, type CaseView } from "@/lib/cases";
 import { getAppealFee, getConfig, getHeight, getPublicDrawHeight, getRater, getRequest, getRequestForCase, getRound, getTask } from "@/lib/chain/reads";
 import type { JuryConfig, RaterInfo, RequestInfo, RoundInfo, SeatInfo, TaskInfo } from "@/lib/chain/types";
 import { commitHash, downloadVote, loadVotes, markFinal, parseBackup, prepareSeal, revealCandidates, saveVote, type SealedVote } from "@/lib/client/salt";
@@ -445,15 +445,9 @@ function WaitingBox({
 /** The AI judge's short note. Shown only once the realm has it, which is after the count. */
 function Reasoning({ data }: { data: Data }) {
   const { task } = data.view;
-  const counted = task.case.phase === "appeal" || task.case.phase === "final";
   if (!task.reasoning) {
-    return (
-      <p className="small muted">
-        {counted
-          ? "The AI judge has not added its reasoning yet."
-          : "The AI judge's reasoning is shown after the count, never before."}
-      </p>
-    );
+    const note = reasoningNote(task.case.phase, [...data.jurors.values()].some((r) => r.ai));
+    return note ? <p className="small muted">{note}</p> : null;
   }
   return (
     <section className="section" aria-label="AI judge reasoning">

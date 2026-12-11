@@ -41,5 +41,11 @@ export function myAction({ task, round }: CaseView, address: string): "Vote" | "
   return null;
 }
 
+/** What to say where the AI judge's reasoning goes, when there is none yet: nothing at all if no AI judge sat on the case. */
+export function reasoningNote(phase: string, aiOnCase: boolean): string | null {
+  if (!aiOnCase) return null;
+  return phase === "appeal" || phase === "final" ? "The AI judge has not added its reasoning yet." : "The AI judge's reasoning is shown after the count, never before.";
+}
+
 /** A case no jury has been drawn for yet: it waits until enough raters are ready. */
 export const isUpcoming = ({ task }: CaseView) => task.case.phase === "open" && task.case.rounds === 0;
