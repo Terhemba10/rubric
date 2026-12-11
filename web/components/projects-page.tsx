@@ -6,7 +6,7 @@ import { getProjectsOf } from "@/lib/chain/reads";
 import { useRealmFeatures } from "@/lib/client/features";
 import { useQuery } from "@/lib/client/useQuery";
 import { PROJECT_LIMITS, validateProject } from "@/lib/front-door";
-import { Footer, Loadable, PageHeader, WalletButton } from "./ui";
+import { Footer, Loadable, PageHeader, WalletButton, ErrorAlert } from "./ui";
 import { useAction } from "./use-action";
 import { useWallet } from "./wallet";
 
@@ -48,7 +48,7 @@ export function ProjectsPage() {
               <textarea className={tried && errors.guidelines ? "invalid" : ""} rows={6} value={guidelines} onChange={(e) => setGuidelines(e.target.value)} />
               {tried && errors.guidelines && <span className="field-error" role="alert">{errors.guidelines}</span>}
             </label>
-            {error && <p className="alert loss" role="alert">{error}</p>}
+            <ErrorAlert error={error} />
             <div className="actions">
               <button
                 type="button"

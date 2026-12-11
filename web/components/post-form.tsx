@@ -29,7 +29,7 @@ import { HOURLY_NOTE, hourlyRate, hourlyText, MINUTES, minRewardFor } from "@/li
 import type { ProjectInfo } from "@/lib/chain/types";
 import { withRetry } from "@/lib/client/useQuery";
 import { Conversation } from "./task-view";
-import { WalletButton } from "./ui";
+import { WalletButton, ErrorAlert } from "./ui";
 import { useAction } from "./use-action";
 import { useWallet } from "./wallet";
 
@@ -396,7 +396,7 @@ export function PostTask() {
           <input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} style={{ marginTop: 3 }} />
           <span>I confirm this task has no personal data and no client or confidential work, and that the content is mine or openly licensed with credit.</span>
         </label>
-        {error && <p className="alert loss" role="alert">{error}</p>}
+        <ErrorAlert error={error} />
         {tried && Object.keys(errors).length > 0 && !error && <p className="alert loss" role="alert">Fix the fields marked in red.</p>}
         <div className="actions">
           <button type="submit" className="button primary" disabled={busy || chainDown}>

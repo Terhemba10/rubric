@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { APPLY_DOMAINS, LIMITS } from "@/lib/applications";
 import { domainLabel, type DomainId } from "@/lib/domains";
-import { Footer, PageHeader, WalletButton } from "./ui";
+import { Footer, PageHeader, WalletButton, ErrorAlert } from "./ui";
 import { useAction } from "./use-action";
 import { useWallet } from "./wallet";
 
@@ -96,7 +96,7 @@ export function ApplyPage() {
               </label>
             ))
           )}
-          {error && <p className="alert loss" role="alert">{error}</p>}
+          <ErrorAlert error={error} />
           <div className="actions">
             <button type="button" className="button primary" disabled={busy || !questions || questions.length === 0} onClick={submit}>
               {busy ? "Waiting for Adena…" : "Sign and send application"}

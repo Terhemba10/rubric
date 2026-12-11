@@ -1,13 +1,14 @@
 "use client";
 
 // The Adena browser extension signs every write. The app never sees a key.
+import { describeAdena, describeThrown, WRONG_NETWORK_TEXT } from "@/lib/wallet-errors";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { pool } from "@/lib/chain/reads";
 import { currentRealm } from "@/lib/chain/realm";
 import { assertCaller } from "@/lib/client/caller";
 import { CHAIN_ID, CHAIN_NAME, RPC_URL } from "@/lib/config";
 
-type AdenaReply = { status: "success" | "failure"; type: string; message: string; data?: Record<string, unknown> };
+type AdenaReply = { status: "success" | "failure"; type: string; code?: number; message: string; data?: Record<string, unknown> };
 type Adena = {
   AddEstablish(name: string): Promise<AdenaReply>;
   GetAccount(): Promise<AdenaReply>;
@@ -49,8 +50,7 @@ export function useWallet(): Wallet {
 }
 
 function failure(reply: AdenaReply): Error {
-  const detail = reply.data?.log ?? reply.data?.error;
-  return new Error(typeof detail === "string" && detail ? `${reply.message} ${detail.slice(0, 300)}` : reply.message);
+  return new Error(describeAdena(reply));
 }
 
 async function account(adena: Adena): Promise<string> {
@@ -58,14 +58,16 @@ async function account(adena: Adena): Promise<string> {
   if (reply.status !== "success") throw failure(reply);
   if (reply.data?.chainId !== CHAIN_ID) {
     const switched = await adena.SwitchNetwork(CHAIN_ID);
+    if (switched.status !== "success" && switched.type === "WALLET_LOCKED") throw failure(switched);
     if (switched.status !== "success" && switched.type === "UNADDED_NETWORK") {
       const added = await adena.AddNetwork({ chainId: CHAIN_ID, chainName: CHAIN_NAME, rpcUrl: RPC_URL });
       if (added.status !== "success") throw failure(added);
       await adena.SwitchNetwork(CHAIN_ID);
     }
     reply = await adena.GetAccount();
-    if (reply.status !== "success" || reply.data?.chainId !== CHAIN_ID) {
-      throw new Error(`Switch Adena to ${CHAIN_NAME} (${CHAIN_ID}) and try again.`);
+    if (reply.status !== "success") throw failure(reply);
+    if (reply.data?.chainId !== CHAIN_ID) {
+      throw new Error(WRONG_NETWORK_TEXT);
     }
   }
   return String(reply.data.address);
@@ -98,7 +100,7 @@ export function WalletProvider({ children }: { children: ReactNode }) {
       setStatus("connected");
       remember(true);
     } catch (err) {
-      setError(err instanceof Error ? err.message : String(err));
+      setError(describeThrown(err));
     }
   }, []);
 

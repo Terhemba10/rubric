@@ -1,5 +1,6 @@
 "use client";
 
+import { ErrorAlert } from "./ui";
 import { useState } from "react";
 import { REALM_URL } from "@/lib/config";
 import type { RaterInfo } from "@/lib/chain/types";
@@ -47,7 +48,7 @@ function SuspensionNotice({ address }: { address: string }) {
           </div>
         </>
       ) : null}
-      {error && <p className="alert loss" role="alert">{error}</p>}
+      <ErrorAlert error={error} />
     </section>
   );
 }

@@ -9,7 +9,7 @@ import { useQuery } from "@/lib/client/useQuery";
 import { DOMAINS, domainLabel, type DomainId } from "@/lib/domains";
 import { MOBILE_NOTE, QUIZ_PASS, QUIZ_SIZE, quizOpen, quizOptions, quizWait, submitQuizArgs } from "@/lib/front-door";
 import { roughly } from "@/lib/format";
-import { Footer, Loadable, PageHeader, WalletButton } from "./ui";
+import { Footer, Loadable, PageHeader, WalletButton, ErrorAlert } from "./ui";
 import { useAction } from "./use-action";
 import { useWallet } from "./wallet";
 
@@ -110,7 +110,7 @@ export function QuizPage() {
                   )}
                   {result === "passed" && <p className="alert" role="status">Passed. You now hold a provisional {domainLabel(domain)} expert badge.</p>}
                   {result === "failed" && <p className="alert loss" role="status">Not passed this time. The number right is not shown.</p>}
-                  {error && <p className="alert loss" role="alert">{error}</p>}
+                  <ErrorAlert error={error} />
                 </section>
               );
             }}

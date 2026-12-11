@@ -14,7 +14,7 @@ import { CHAIN_NAME, IS_V2, REALM_URL, RECLAIM_BLOCKS, VOTE_ABSTAIN } from "@/li
 import { caseLabel, gnot, kindLabel, PHASE_LABEL, roughly, shortAddress, signedGnot, voteLabel } from "@/lib/format";
 import { timeLeft } from "./cases";
 import { Answers, Guidelines, PromptCard, Rubric } from "./task-view";
-import { Footer, Loadable, Pill, WalletButton, WalletError } from "./ui";
+import { ErrorAlert, Footer, Loadable, Pill, WalletButton, WalletError } from "./ui";
 import { useAction } from "./use-action";
 import { useChainDown } from "./chain-banner";
 import { WalletBar } from "./wallet-bar";
@@ -288,15 +288,11 @@ function Action({
       {phase === "appeal" ? "Settle the case" : "Move the case on"}
     </button>
   );
-  const problem = error && (
-    <p className="alert loss" role="alert">
-      {error}
-    </p>
-  );
-  const wrap = (box: ReactNode) => (
+  const problemWith = (retry?: () => void) => <ErrorAlert error={error} onRetry={retry} />;
+  const wrap = (box: ReactNode, retry?: () => void) => (
     <>
       {box}
-      {problem}
+      {problemWith(retry)}
     </>
   );
 
@@ -329,6 +325,7 @@ function Action({
           Keep your salt. Without it you cannot reveal, and you lose part of your stake. After sealing, download a backup.
         </p>
       </>,
+      seal,
     );
   }
 

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { describeThrown } from "@/lib/wallet-errors";
 
 /** Runs one wallet action at a time and keeps what went wrong. */
 export function useAction() {
@@ -12,7 +13,7 @@ export function useAction() {
     try {
       await action();
     } catch (err) {
-      setError(err instanceof Error ? err.message : String(err));
+      setError(describeThrown(err));
     } finally {
       setBusy(false);
     }

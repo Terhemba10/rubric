@@ -1,5 +1,6 @@
 "use client";
 
+import { isWalletStateText } from "@/lib/wallet-errors";
 import Link from "next/link";
 import { type ReactNode, useEffect, useState } from "react";
 import { FAUCET_URL } from "@/lib/config";
@@ -40,9 +41,29 @@ export function WalletButton() {
 }
 
 /** The wallet's last error (wrong network, declined connect), for pages that have no PageHeader. */
+/** An error under an action. A locked wallet, wrong network or missing connection gets a Retry button. */
+export function ErrorAlert({ error, onRetry }: { error: string | null; onRetry?: () => void }) {
+  const { connect } = useWallet();
+  if (!error) return null;
+  const retry = isWalletStateText(error) ? (onRetry ?? (() => void connect())) : null;
+  return (
+    <p className="alert loss" role="alert">
+      {error}
+      {retry && (
+        <>
+          {" "}
+          <button type="button" className="button" onClick={retry}>
+            Retry
+          </button>
+        </>
+      )}
+    </p>
+  );
+}
+
 export function WalletError() {
   const { error } = useWallet();
-  return error ? <p className="alert loss" role="alert">{error}</p> : null;
+  return <ErrorAlert error={error} />;
 }
 
 export function PageHeader({ title, intro, eyebrow, walletBar }: { title: string; intro?: ReactNode; eyebrow?: ReactNode; walletBar?: boolean }) {

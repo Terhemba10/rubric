@@ -16,7 +16,7 @@ import { MAX_DRAWERS, SMALL_TX_UGNOT, SPAM_FEE_UGNOT } from "@/lib/config";
 import { caseLabel, gnot, kindLabel, shortAddress } from "@/lib/format";
 import { isSha256 } from "@/lib/post/validate";
 import { Answers, Guidelines, PromptCard, Rubric } from "./task-view";
-import { Footer, Loadable, PageHeader, Pill, type Tone } from "./ui";
+import { Footer, Loadable, PageHeader, Pill, type Tone, ErrorAlert } from "./ui";
 import { useAction } from "./use-action";
 import { useWallet } from "./wallet";
 
@@ -36,7 +36,7 @@ function Actions({ children, error }: { children: ReactNode; error: string | nul
   return (
     <>
       <div className="actions">{children}</div>
-      {error && <p className="alert loss" role="alert">{error}</p>}
+      <ErrorAlert error={error} />
     </>
   );
 }
@@ -197,7 +197,7 @@ function OwnerPanel({ moderators, drawers, fees }: { moderators: string[]; drawe
           </button>
         </div>
       </div>
-      {error && <p className="alert loss" role="alert">{error}</p>}
+      <ErrorAlert error={error} />
     </section>
   );
 }

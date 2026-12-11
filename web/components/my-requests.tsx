@@ -8,7 +8,7 @@ import { DEPOSIT_UGNOT, RECLAIM_BLOCKS, SMALL_TX_UGNOT, SPAM_FEE_UGNOT } from "@
 import { caseLabel, gnot, kindLabel, roughly, voteLabel } from "@/lib/format";
 import { requestStage, REQUEST_STAGES } from "@/lib/front-door";
 import { STATUS_TONE } from "./review-queue";
-import { Footer, Loadable, PageHeader, Pill, WalletButton } from "./ui";
+import { Footer, Loadable, PageHeader, Pill, WalletButton, ErrorAlert } from "./ui";
 import { useAction } from "./use-action";
 import { useWallet } from "./wallet";
 
@@ -110,7 +110,7 @@ function Row({ row, height }: { row: Mine; height: number }) {
       )}
       {r.status === "reclaimed" && <span className="small">No jury was drawn in time, so the reward and the deposit were sent back to you.</span>}
       {r.status === "cancelled" && <span className="small">You cancelled this request and got everything back.</span>}
-      {error && <p className="alert loss" role="alert">{error}</p>}
+      <ErrorAlert error={error} />
     </div>
   );
 }

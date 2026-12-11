@@ -4,7 +4,7 @@ import { useState } from "react";
 import { APPLY_DOMAINS, LIMITS } from "@/lib/applications";
 import { domainLabel, type DomainId } from "@/lib/domains";
 import { postApplications } from "./apply-page";
-import { Footer, PageHeader, WalletButton } from "./ui";
+import { Footer, PageHeader, WalletButton, ErrorAlert } from "./ui";
 import { useAction } from "./use-action";
 import { useWallet } from "./wallet";
 
@@ -67,12 +67,12 @@ export function ReviewApplications() {
       ) : !session ? (
         <div className="card panel">
           <button type="button" className="button primary" disabled={busy} onClick={signIn}>{busy ? "Waiting for Adena…" : "Sign in to review"}</button>
-          {error && <p className="alert loss" role="alert">{error}</p>}
+          <ErrorAlert error={error} />
         </div>
       ) : (
         <>
           {note && <p className="alert" role="status">{note}</p>}
-          {error && <p className="alert loss" role="alert">{error}</p>}
+          <ErrorAlert error={error} />
           <section className="section" aria-label="Questions">
             <h2>Questions for a domain</h2>
             <select value={domain} onChange={(e) => setDomain(e.target.value)}>

@@ -10,7 +10,7 @@ import { DEMO_TIMERS, PER_DAY, PER_WALLET_MS } from "@/lib/demo";
 import { roughly } from "@/lib/format";
 import { CaseScreen } from "./case-screen";
 import { PostTask } from "./post-form";
-import { Footer, PageHeader, WalletButton } from "./ui";
+import { Footer, PageHeader, WalletButton, ErrorAlert } from "./ui";
 import { useAction } from "./use-action";
 import { useWallet } from "./wallet";
 
@@ -144,7 +144,7 @@ function Live({ realm }: { realm: string }) {
           {!staked && address && <span className="small muted">Stake first, then wait until it is active.</span>}
         </li>
       </ol>
-      {error && <p className="alert loss" role="alert">{error}</p>}
+      <ErrorAlert error={error} />
       {caseId !== null && (
         <section className="section" aria-label="Your practice case">
           <h2>Your practice case (practice realm)</h2>

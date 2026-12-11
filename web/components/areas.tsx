@@ -1,5 +1,6 @@
 "use client";
 
+import { ErrorAlert } from "./ui";
 import Link from "next/link";
 import { useState } from "react";
 import { useAreas } from "@/lib/client/areas";
@@ -91,7 +92,7 @@ function ChainAreas(props: Props) {
         </button>
         {done && <span className="small success-text">Saved on chain.</span>}
       </div>
-      {error && <p className="alert loss" role="alert">{error}</p>}
+      <ErrorAlert error={error} />
       <span className="small muted">You are drawn only for the areas you choose. Jurors are drawn at random, so choosing an area does not guarantee a job.</span>
     </div>
   );
