@@ -100,6 +100,8 @@ export class RpcPool<P> {
     const now = this.o.now();
     const urls = [...this.o.urls].sort((a, b) => Number((this.badUntil.get(a) ?? 0) > now) - Number((this.badUntil.get(b) ?? 0) > now));
     let reason = "no endpoint";
+    // A lagging endpoint is kept as a last resort while the others are tried: one slow node must not hold everything up.
+    let lagging: { url: string; status: NodeStatus; behind: boolean } | null = null;
     for (const url of urls) {
       try {
         const status = await withTimeout(this.o.status(url), 6_000);
@@ -113,7 +115,9 @@ export class RpcPool<P> {
         if (status.height < floor) {
           // Probably the load balancer handed us a lagging node: the next request may land on a good one.
           reason = `node is behind (height ${status.height}, seen ${this.top()})`;
-          return { url, status, behind: true };
+          if (!lagging || status.height > lagging.status.height) lagging = { url, status, behind: true };
+          this.badUntil.set(url, this.o.now() + 5_000);
+          continue;
         }
         this.seen.push({ height: status.height, at: this.o.now() });
         return { url, status, behind: false };
@@ -122,6 +126,7 @@ export class RpcPool<P> {
         this.badUntil.set(url, this.o.now() + 15_000);
       }
     }
+    if (lagging) return lagging;
     throw new ChainUnavailable(reason);
   }
 

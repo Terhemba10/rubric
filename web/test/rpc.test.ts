@@ -136,6 +136,12 @@ describe("rpc pool", () => {
     expect(parseUrls("https://x.example", cfg.RPC_URL)).toEqual(["https://x.example"]);
   });
 
+  it("a lagging first endpoint does not hold reads up: the second, current one is used", async () => {
+    const { read } = make({ a: [ok(100), ok(50)], b: [ok(100)] });
+    expect(await read()).toBe("answer from a");
+    expect(await read()).toBe("answer from b");
+  });
+
   it("accepts a configured list and ignores bad entries", () => {
     expect(parseUrls("https://a.example/, ftp://x, https://b.example", "https://d")).toEqual(["https://a.example", "https://b.example"]);
     expect(parseUrls(undefined, "https://d")).toEqual(["https://d"]);

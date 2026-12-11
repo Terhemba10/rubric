@@ -42,20 +42,36 @@ async function postedRequest(task: TaskInfo): Promise<RequestInfo | null> {
   return requestId > 0 ? getRequest(requestId) : null;
 }
 
+/** An extra read: if it fails or is slow the page still shows, with a placeholder for that part only. */
+export async function soft<T>(read: Promise<T> | T, fallback: T, ms = 8_000): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    return await Promise.race([Promise.resolve(read), new Promise<T>((resolve) => { timer = setTimeout(() => resolve(fallback), ms); })]);
+  } catch {
+    return fallback;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+let lastConfig: JuryConfig | undefined;
+
 async function load(id: number): Promise<Data | null> {
   const view = await loadCase(id);
   if (!view) return null;
   // Independent reads go out together: one after another a case page took a quarter of a minute on Onyx.
   const [earlier, people, height, config, appealFee, publicDraw, request, reasoner] = await Promise.all([
-    Promise.all(Array.from({ length: Math.max(0, view.task.case.rounds - 1) }, (_, i) => getRound(id, i))),
-    Promise.all((view.round?.seats ?? []).map((s) => getRater(s.juror))),
+    soft(Promise.all(Array.from({ length: Math.max(0, view.task.case.rounds - 1) }, (_, i) => getRound(id, i))), []),
+    Promise.all((view.round?.seats ?? []).map((s) => soft(getRater(s.juror), null))),
     getHeight(),
-    getConfig(),
-    view.task.case.phase === "appeal" ? getAppealFee(id).catch(() => null) : null,
-    !IS_V2 && view.task.case.phase === "open" ? getPublicDrawHeight(id) : 0,
-    postedRequest(view.task),
-    view.task.reasonBy ? getRater(view.task.reasonBy) : null,
+    // The settings hardly ever change: a read that fails or hangs reuses the last good one.
+    lastConfig ? soft(getConfig(), lastConfig) : getConfig(),
+    view.task.case.phase === "appeal" ? soft(getAppealFee(id), null) : null,
+    !IS_V2 && view.task.case.phase === "open" ? soft(getPublicDrawHeight(id), 0) : 0,
+    soft(postedRequest(view.task), null),
+    view.task.reasonBy ? soft(getRater(view.task.reasonBy), null) : null,
   ]);
+  lastConfig = config;
   const rounds = [...earlier, view.round].filter((r): r is RoundInfo => r !== null);
   return {
     view,
